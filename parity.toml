@@ -16,6 +16,7 @@ php = "8.4"
 
 [environment.packages]
 "fahlisaputra/laravel-minify" = "v1.2.5"
+"laravel/framework" = "v13.45.0"
 
 [regenerate]
 setup = "install-php-extensions @composer >/dev/null"
@@ -23,6 +24,7 @@ command = "conformance/generate.sh"
 outputs = ["conformance/fixtures"]
 
 [fixtures]
+# The number of cases across conformance/fixtures/*.json.
 count = 0
 source = "self"
 
@@ -30,12 +32,368 @@ source = "self"
 level = "partial"
 verified = 2026-12-05
 
-# One row per upstream ability, all `planned` at first. Mark at least one row core = true.
-# A covered ability names specific tests or cases, for example:
-# tests = ["tests/limit.rs::multibyte_ellipsis", "conformance/cases/str.json#limit-multibyte"]
-# See the php-parity skill.
+# One row per upstream ability. The plan is design/PLAN.md; the guards of its section 4 are the
+# rows whose id starts with `guard.`, and they become `diverged` with their reason and tests.
+
+# ---- Middleware ----------------------------------------------------------------------------------
+
 [[ability]]
-id = "example"
-upstream = "Replace with the first ability of fahlisaputra/laravel-minify"
+id = "middleware.html"
+upstream = "Fahlisaputra\\Minify\\Middleware\\MinifyHtml"
 status = "planned"
 core = true
+
+[[ability]]
+id = "middleware.css"
+upstream = "Fahlisaputra\\Minify\\Middleware\\MinifyCss"
+status = "planned"
+core = true
+
+[[ability]]
+id = "middleware.javascript"
+upstream = "Fahlisaputra\\Minify\\Middleware\\MinifyJavascript"
+status = "planned"
+core = true
+
+[[ability]]
+id = "middleware.skip.enabled"
+upstream = "Minifier::shouldProcessMinify: config('minify.enabled')"
+status = "planned"
+core = true
+
+[[ability]]
+id = "middleware.skip.json"
+upstream = "Minifier::shouldProcessMinify: JsonResponse"
+status = "planned"
+
+[[ability]]
+id = "middleware.skip.file"
+upstream = "Minifier::shouldProcessMinify: BinaryFileResponse"
+status = "planned"
+
+[[ability]]
+id = "middleware.skip.streamed"
+upstream = "Minifier::shouldProcessMinify: StreamedResponse"
+status = "planned"
+
+[[ability]]
+id = "middleware.skip.view-data"
+upstream = "Minifier::shouldProcessMinify: view data ignore_minify === true"
+status = "planned"
+core = true
+
+[[ability]]
+id = "middleware.skip.ignore"
+upstream = "Minifier::shouldProcessMinify: config('minify.ignore') with $request->is()"
+status = "planned"
+core = true
+
+[[ability]]
+id = "middleware.skip.empty"
+upstream = "Minifier::shouldProcessMinify: empty or whitespace-only content"
+status = "planned"
+
+[[ability]]
+id = "middleware.skip.valid-html"
+upstream = "Minifier::shouldProcessMinify: Minifier::REGEX_VALID_HTML"
+status = "planned"
+core = true
+
+[[ability]]
+id = "middleware.ignore-attribute"
+upstream = "Minifier::getByTag: the ignore--minify attribute on style and script"
+status = "planned"
+core = true
+
+[[ability]]
+id = "middleware.skip.ld-json"
+upstream = "MinifyJavascript::isLdJsonScript with config('minify.skip_ld_json')"
+status = "planned"
+core = true
+
+[[ability]]
+id = "middleware.insert-semicolon"
+upstream = "config('minify.insert_semicolon.css') and config('minify.insert_semicolon.js')"
+status = "planned"
+
+[[ability]]
+id = "middleware.obfuscate"
+upstream = "MinifyJavascript: config('minify.obfuscate')"
+status = "planned"
+core = true
+
+[[ability]]
+id = "middleware.remove-comments"
+upstream = "MinifyHtml: config('minify.remove_comments')"
+status = "planned"
+core = true
+
+[[ability]]
+id = "middleware.pipeline-order"
+upstream = "the shared state of the three middleware (Minifier::state)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "middleware.state-per-request"
+upstream = "Minifier: the minification state lives per request"
+status = "planned"
+
+# ---- Directive replacement ----------------------------------------------------------------------
+
+[[ability]]
+id = "directives.replace"
+upstream = "Minifier::replaceDirectives: config('minify.enable_directive_replacement')"
+status = "planned"
+
+# ---- Helpers ------------------------------------------------------------------------------------
+
+[[ability]]
+id = "css.replace"
+upstream = "Fahlisaputra\\Minify\\Helpers\\CSS::replace($value, $allowInsertSemicolon = true)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "css.insert-semicolon"
+upstream = "CSS::insertSemicolon($value)"
+status = "planned"
+
+[[ability]]
+id = "javascript.replace"
+upstream = "Fahlisaputra\\Minify\\Helpers\\Javascript::replace($value, $allowInsertSemicolon = true)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "javascript.insert-semicolon"
+upstream = "Javascript::insertSemicolon($value)"
+status = "planned"
+
+[[ability]]
+id = "javascript.obfuscate"
+upstream = "Javascript::obfuscate($value)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "obfuscator.obfuscate"
+upstream = "JsObfuscator::__construct($Code, $html = false) and JsObfuscator::Obfuscate()"
+status = "planned"
+
+[[ability]]
+id = "obfuscator.set-expiration"
+upstream = "JsObfuscator::setExpiration($expireTime)"
+status = "planned"
+
+[[ability]]
+id = "obfuscator.add-domain-name"
+upstream = "JsObfuscator::addDomainName($domainName)"
+status = "planned"
+
+# ---- Asset route and helper ---------------------------------------------------------------------
+
+[[ability]]
+id = "route.assets"
+upstream = "GET /{assets_route}/{file?} named minify.assets (HttpConnectionHandler)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "route.assets-disabled"
+upstream = "MinifyServiceProvider::registerRoutes: no route when config('minify.assets_enabled') is false"
+status = "planned"
+
+[[ability]]
+id = "route.content-types"
+upstream = "HttpConnectionHandler: Content-Type and X-Content-Type-Options headers"
+status = "planned"
+
+[[ability]]
+id = "route.only-css-js"
+upstream = "HttpConnectionHandler: only .css and .js files are served"
+status = "planned"
+core = true
+
+[[ability]]
+id = "route.traversal"
+upstream = "HttpConnectionHandler: NUL byte, path traversal and symlinks outside the storage directory answer 404"
+status = "planned"
+core = true
+
+[[ability]]
+id = "route.minify"
+upstream = "HttpConnectionHandler: served CSS and JS are minified, JS obfuscated when configured"
+status = "planned"
+core = true
+
+[[ability]]
+id = "helper.minify"
+upstream = "minify(string $file): the URL of the asset route"
+status = "planned"
+core = true
+
+[[ability]]
+id = "helper.minify-errors"
+upstream = "minify(): throws when assets are disabled or the file is missing"
+status = "planned"
+
+# ---- Config keys and defaults -------------------------------------------------------------------
+
+[[ability]]
+id = "config.enabled"
+upstream = "config('minify.enabled'), default true"
+status = "planned"
+core = true
+
+[[ability]]
+id = "config.assets-enabled"
+upstream = "config('minify.assets_enabled'), default true"
+status = "planned"
+
+[[ability]]
+id = "config.assets-route"
+upstream = "config('minify.assets_route'), default '_minify'"
+status = "planned"
+
+[[ability]]
+id = "config.assets-storage"
+upstream = "config('minify.assets_storage'), default 'resources'"
+status = "planned"
+
+[[ability]]
+id = "config.insert-semicolon"
+upstream = "config('minify.insert_semicolon.css') and ['js'], default false"
+status = "planned"
+
+[[ability]]
+id = "config.remove-comments"
+upstream = "config('minify.remove_comments'), default true"
+status = "planned"
+core = true
+
+[[ability]]
+id = "config.obfuscate"
+upstream = "config('minify.obfuscate'), default true"
+status = "planned"
+
+[[ability]]
+id = "config.skip-ld-json"
+upstream = "config('minify.skip_ld_json'), default true"
+status = "planned"
+
+[[ability]]
+id = "config.ignore"
+upstream = "config('minify.ignore'), default []"
+status = "planned"
+
+[[ability]]
+id = "config.enable-directive-replacement"
+upstream = "config('minify.enable_directive_replacement'), default false"
+status = "planned"
+
+[[ability]]
+id = "config.directives"
+upstream = "config('minify.directives'), default ['@' => 'x-on:']"
+status = "planned"
+
+[[ability]]
+id = "config.keep-directives"
+upstream = "config('minify.keep_directives'), default ['@vite']"
+status = "planned"
+
+# ---- Service provider ---------------------------------------------------------------------------
+
+[[ability]]
+id = "provider.config"
+upstream = "MinifyServiceProvider::registerConfig: mergeConfigFrom and the publishable config/minify.php"
+status = "planned"
+
+[[ability]]
+id = "provider.routes"
+upstream = "MinifyServiceProvider::registerRoutes"
+status = "planned"
+
+# ---- Guards: PHP behaviour the port deliberately doesn't reproduce (design/PLAN.md, section 4) --
+
+[[ability]]
+id = "guard.dom-round-trip"
+upstream = "Minifier::loadDom and saveHtml: libxml2 parses and serializes the page again"
+status = "planned"
+core = true
+
+[[ability]]
+id = "guard.pre-textarea"
+upstream = "MinifyHtml::replace collapses whitespace in pre, textarea, xmp, plaintext and listing"
+status = "planned"
+core = true
+
+[[ability]]
+id = "guard.comment-glue"
+upstream = "MinifyHtml::removeComment removes the whitespace around a comment"
+status = "planned"
+core = true
+
+[[ability]]
+id = "guard.ld-json"
+upstream = "MinifyHtml::apply collapses whitespace inside skipped application/ld+json scripts"
+status = "planned"
+
+[[ability]]
+id = "guard.inline-literals"
+upstream = "MinifyHtml::replace runs over minified script and style contents, inside literals too"
+status = "planned"
+core = true
+
+[[ability]]
+id = "guard.ignored-script"
+upstream = "MinifyHtml::apply restores an ignored script only when an ignored style exists"
+status = "planned"
+
+[[ability]]
+id = "guard.js-whitespace"
+upstream = "Javascript::replace whitespace around signs, dots and line breaks"
+status = "planned"
+core = true
+
+[[ability]]
+id = "guard.js-literals"
+upstream = "Javascript::replace and insertSemicolon change template, string and regex literal contents"
+status = "planned"
+core = true
+
+[[ability]]
+id = "guard.js-comment-glue"
+upstream = "Javascript::replace removes a block comment with the whitespace around it"
+status = "planned"
+
+[[ability]]
+id = "guard.css-strings"
+upstream = "CSS::replace minifies inside strings and comments and unquotes @charset and grid-template-areas values"
+status = "planned"
+core = true
+
+[[ability]]
+id = "guard.attribute-values"
+upstream = "MinifyHtml::replace collapses whitespace runs inside attribute values"
+status = "planned"
+
+[[ability]]
+id = "guard.integrity-headers"
+upstream = "Minifier::shouldProcessMinify minifies partial responses and responses with body checksum headers"
+status = "planned"
+
+[[ability]]
+id = "guard.ignore-patterns"
+upstream = "$request->is() compares ignore patterns with the path without its leading slash and accepts regex patterns"
+status = "planned"
+
+[[ability]]
+id = "guard.size-limits"
+upstream = "MinifyHtml::replace stops at PHP's pcre.backtrack_limit (about 1.4 MB) and serves the page unminified"
+status = "planned"
+
+[[ability]]
+id = "guard.directive-truncation"
+upstream = "Minifier::replaceDirectives drops the content after a second '<body'"
+status = "planned"
