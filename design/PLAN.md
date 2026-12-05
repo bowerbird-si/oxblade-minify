@@ -4,18 +4,19 @@ A Rust port of [`fahlisaputra/laravel-minify`](https://github.com/fahlisaputra/l
 v1.2.5 (commit `5b7e810a1f51334a4343404ee387608b719fdd7a`, MIT) for Laravel for Rust 0.2.
 Linear issue: GIN-4788.
 
-Status: draft for review. Everything under "What PHP 1.2.5 does" was produced by running the
-pinned PHP package locally with PHP 8.5.12, libxml2 2.9.14 and PCRE2 10.45; the committed fixtures
-come from the image pinned in `parity.toml`.
+Revision 2, after the read-only review by Codex `gpt-6.2-sol` (xhigh); section 9 lists what changed.
+"Verified" below means: produced by running the pinned PHP package locally on PHP 8.5.12 with
+libxml2 2.9.14 and PCRE2 10.45, or read from its source at the pinned commit. Committed fixtures
+come from the image pinned in `parity.toml` (PHP 8.4, PCRE2 10.44, libxml2 2.9.14).
 
 ## 1. Goal
 
 - Response middleware that minifies HTML, inline CSS and inline JS, the routes and paths it skips,
-  its configuration, the asset route for CSS and JS files, the `minify()` URL helper, and the
-  optional JS obfuscation.
+  its configuration, the asset route for CSS and JS files, and the `minify()` URL helper.
 - Byte-identical to PHP's output where PHP's output is correct. Where PHP is lossy or buggy, the
   port keeps correct output and records a deliberate difference (section 4).
-- Linear-time work, bounded on large responses: this code touches every response.
+- Linear-time work with input and output budgets: this code touches every response.
+- Not ported: JavaScript obfuscation (section 3.10).
 
 ## 2. What PHP 1.2.5 does
 
@@ -23,96 +24,145 @@ Three middleware share a per-request state object: `MinifyHtml`, `MinifyCss`, `M
 
 1. **Skipping** (`Minifier::shouldProcessMinify`), in this order: `minify.enabled` is false; the
    response is a `JsonResponse`, `BinaryFileResponse` or `StreamedResponse`; the response's
-   original view data has `ignore_minify === true`; the decoded request path matches a pattern in
-   `minify.ignore` (`$request->is()`: `Str::is` over the path without its leading slash, `*` is a
-   wildcard, anchored, case-sensitive); the content is empty or whitespace-only; the content
-   doesn't match
+   original view data has `ignore_minify === true` (strict); a pattern in `minify.ignore` matches
+   the request (`$request->is()`): the path is percent-decoded once, trimmed of slashes at both
+   ends (`/` for the root page), and matched anchored and case-sensitive, with `*` as a wildcard.
+   Verified: `admin/*` matches `/admin/users`; `/admin` does not match `/admin`; `a/b` matches
+   `/a%2Fb`; `*`, `/` and `/*` match `/`, an empty pattern doesn't. Then: empty or whitespace-only
+   content; content that doesn't match
    `/<html[^>]*>.*<head[^>]*>.*<\/head[^>]*>.*<body[^>]*>.*<\/body[^>]*>.*<\/html[^>]*>/is`.
+   `enabled` and `ignore` are cached in static properties, so a long-running worker keeps the first
+   request's values, and once the shared DOM exists a later `false` from this check is ignored.
 2. **Directive replacement** when `enable_directive_replacement` is true: only the part after the
-   first `<body`. Keep directives (`keep_directives`) are masked, the `directives` map is applied
-   with plain string replacement, the masks are removed.
-3. **DOM**: the HTML is parsed with `DOMDocument::loadHTML` (libxml2, an HTML 4 parser) and
-   serialized again with `saveHtml()` after each middleware.
+   first lowercase `<body` found by `explode` (source: `Minifier::replaceDirectives`; the review
+   confirmed by running it that uppercase `<BODY>` is not found and that the content after a
+   second `<body`, even inside a script string, is dropped). Keep directives are
+   masked, the `directives` map is applied with plain string replacement, the masks are removed.
+   Each middleware calls it, but once the shared DOM exists the result is discarded, so it applies
+   once per response.
+3. **DOM**: `DOMDocument::loadHTML` (libxml2, an HTML 4 parser) and `saveHtml()` after each
+   middleware.
 4. **Stages** on the response path (the reverse of the registration order):
-   - `MinifyJavascript`: every non-empty `<script>` without `ignore--minify`; skipped for
-     `type="application/ld+json"` when `skip_ld_json`; `Javascript::replace($value,
-     insert_semicolon.js)`, then `Javascript::obfuscate` when `obfuscate` is true.
-   - `MinifyCss`: every non-empty `<style>` without `ignore--minify`;
-     `CSS::replace($value, insert_semicolon.css)`.
+   - `MinifyJavascript`: every non-empty `<script>` without `ignore--minify`, of any type: verified,
+     an `application/json` data block, a module and an import map are all minified and packed.
+     Only `type="application/ld+json"` is skipped, when `skip_ld_json` is true. Then
+     `Javascript::obfuscate` when `obfuscate` is true (the default).
+   - `MinifyCss`: every non-empty `<style>` without `ignore--minify`. It passes the wrong flag
+     (`$this->state->minifyCssHasBeenUsed`, just set to `true`), so `CSS::replace` always inserts
+     semicolons in inline styles, whatever `insert_semicolon.css` says. Verified on valid CSS:
+     `a:hover,\na:focus {…}` becomes `a:hover,;a:focus{…}` (the rule no longer applies) and
+     `color: red; /* primary */` becomes `color:red;;`. The asset route honours the setting.
    - `MinifyHtml`: comments removed unless `remove_comments` is false, then ten regular
-     expressions over the serialized document, with `<script>` and `<style>` contents backed up
-     and restored only when the other middleware did not already run for them.
+     expressions over the serialized document. `<script>` and `<style>` contents are backed up and
+     restored only when the other middleware did not already run for them.
 5. **Order dependence.** With the README's Laravel 11+ order (`MinifyHtml, MinifyCss,
    MinifyJavascript` appended to `web`) the response path is JS, CSS, HTML, and the HTML
    expressions also run over the already-minified script and style contents: remaining whitespace
-   runs collapse to one space, including inside string literals (`'a  b'` becomes `'a b'`). With
-   the README's Laravel 10 order the response path is HTML first, and script and style contents
-   are restored byte for byte before the JS or CSS stage runs over them.
-6. **Size.** The HTML expressions hit PHP's `pcre.backtrack_limit` at about 1.4 MB for ordinary
-   markup; `preg_replace` then returns `null` and PHP sends the page with the HTML stage skipped.
-   The CSS and JS expressions stay linear up to several megabytes.
-7. **Asset route** `GET /{assets_route}/{file?}` with `where('file', '(.*)')`, named
+   runs collapse to one space, inside literals too (`'a  b'` becomes `'a b'`); verified,
+   `let a = 1\nlet b = 2` becomes `let a=1 let b=2`. With the README's Laravel 10 order, HTML runs
+   first and restores element contents byte for byte. With `MinifyJavascript` alone the newline
+   stays.
+6. **HTML expressions.** Verified rules for a document without raw `<` or `>` in its text:
+   - A whitespace run between two tags is removed when it contains a newline or has two or more
+     characters. One other character is kept between an end tag and a start tag, removed between
+     any other pair.
+   - A run after a start tag is removed (leading whitespace in an element) and a run before an end
+     tag is removed. Any other run becomes one space.
+   - The "start tag" of these rules is `(<[^\/]*?>)`: a start tag with a `/` before its `>` doesn't
+     count, so after `<a href="/foo">` a single space stays (verified:
+     `<a href="/foo"> before </a>` becomes `<a href="/foo"> before</a>`).
+   - `img` and `input` are wrapped in a dummy end tag, so a single space after them stays.
+   - Comment removal takes the whitespace around the comment with it: `Hello <!-- c --> world`
+     becomes `Helloworld`; `</span> <!-- c --> <span>` becomes `</span><span>`.
+   - Kept comments lose their inner whitespace runs; the whitespace around them depends on what
+     precedes them.
+   - Whitespace runs collapse everywhere, inside attribute values too; `&nbsp;&nbsp;&nbsp;x`
+     becomes `&nbsp; &nbsp;x`.
+   - `MinifyHtml::replace` applies its expressions to script and style contents when those stages
+     already ran (see 5), so `'a  b'` in a script becomes `'a b'`.
+7. **Helpers.** `CSS::replace` and `Javascript::replace` are regular-expression passes. Verified
+   where they are wrong:
+   - CSS: `'a\'b'` destroys the rest of the rule; `url("x(y).png")` becomes the invalid
+     `url(x(y).png)`; `@charset "UTF-8"` becomes `@charset UTF-8`; `grid-template-areas: "a"`
+     loses its required quotes; strings and comments are rewritten by the later rules
+     (`content: " 0.5 0px #aabbcc"` becomes `" .5 0 #abc"`); `--origin: 0 0` becomes `--origin: 0`.
+   - JS: `1 - -1` becomes `1--1`, `b + +c` becomes `b++c`; `x\n!y` becomes `x!y`, `x\n'strict'`
+     becomes `x'strict'`, `x\n++y` becomes `x++y`, `x\n/re/` becomes `x/re/`, `return\n{…}`
+     becomes `return{…}`, `x++\n(y)` becomes `x++(y)`; `1 .toString()` and `1\n.toString()` become
+     `1.toString()`; `x +/* note */+y` becomes `x++y` and `b\n/* note */c` becomes `bc`; `/;}/`
+     becomes `/}/` and `"a;}"` becomes `"a}"`; template text is rewritten
+     (`` `hi ${ x } there` `` becomes `` `hi ${x}there` ``); with `insert_semicolon`, newlines go
+     inside template literals and `'a//b'` loses its end.
+8. **Size.** The HTML expressions stop at PHP's `pcre.backtrack_limit` and the page is then sent
+   with the HTML stage skipped. Where that happens depends on the content: between 0.7 MB and
+   1.4 MB in our probes and the review's.
+9. **Asset route** `GET` and `HEAD /{assets_route}/{file?}` with `where('file', '(.*)')`, named
    `minify.assets`, registered without middleware when `assets_enabled` is true. The controller
    rejects a NUL byte, resolves the storage directory and the file with `realpath`, serves only a
    regular file whose resolved path is inside the resolved storage directory and whose lowercase
-   extension is `css` or `js`, and answers 404 otherwise. Content type `text/css; charset=UTF-8`
-   or `application/javascript; charset=UTF-8`, plus `X-Content-Type-Options: nosniff`. With
-   `assets_enabled` false the file is sent as it is; the route isn't registered then, so this is
-   only reachable when the configuration changes after boot.
-8. **Helper** `minify($file)`: throws when assets are disabled or the file doesn't exist under
-   the storage directory, otherwise returns `route('minify.assets', ['file' => $file])` with
-   leading slashes and backslashes removed from `$file`.
-9. **Obfuscator** `JsObfuscator` (from nicxlau/hunter-php-javascript-obfuscator, as shipped in the
-   PHP package): an `eval` packer. Its randomness comes from `mt_rand`, so `mt_srand($seed)`
-   makes it deterministic.
-10. **Provider**: merges `config/minify.php` and registers the route.
+   extension is `css` or `js` (`pathinfo`: `.css` has extension `css`), and answers 404 otherwise.
+   Content type `text/css; charset=UTF-8` or `application/javascript; charset=UTF-8`, plus
+   `X-Content-Type-Options: nosniff`. With `assets_enabled` false at request time the file is sent
+   as it is. The capture is decoded once by Laravel. The bare `/_minify` raises
+   `ArgumentCountError` in Laravel 13 (a 500). A read failure sends an empty 200.
+10. **Helper** `minify($file)`: throws when assets are disabled or `file_exists` fails for the file
+    under the storage directory, otherwise returns `route('minify.assets', ['file' => $file])` with
+    leading slashes and backslashes removed. It checks existence only, not type, extension or
+    containment.
+11. **Provider**: merges `config/minify.php`, registered by Composer's package discovery.
+12. **Obfuscator** `JsObfuscator`: its header names
+    nicxlau/hunter-php-javascript-obfuscator as the source. That repository has no licence file.
 
 ## 3. Design
 
 ### 3.1 Principles
 
 1. **No DOM round trip.** PHP's output is libxml2's serialization of the page: `é` becomes
-   `&eacute;`, `viewBox` becomes `viewbox`, `<br/>` loses its slash, `<path/>` becomes
-   `<path></path>`, `<source>` swallows its siblings, text in `<head>` is wrapped in `<p>`, and
-   attributes called `@click` are dropped. The port tokenizes the document and copies every byte
-   it doesn't minify. **Byte parity holds for every document that round-trips through PHP's DOM
-   unchanged** (`saveHtml(loadHtml($x)) === $x`); the generator records that flag for each
-   document fixture.
-2. **PHP's rules, implemented as hand-written linear-time scanners.** No regex engine: `regex`
-   can't express the lookarounds, `fancy-regex` and PCRE2 backtrack (the 1.2.5 release is a ReDoS
-   security release of these very expressions), and a C dependency doesn't belong in a middleware.
-   Each PHP expression becomes one pass with the same leftmost-first alternative order. A local
-   differential harness feeds random inputs to PHP and to the port and must report zero
-   differences outside the guards.
+   `&eacute;` (or `&Atilde;&copy;` when the document doesn't declare UTF-8), `viewBox` becomes
+   `viewbox`, `<br/>` loses its slash, `<path/>` becomes `<path></path>`, `<source>` swallows its
+   siblings, stray text in `<head>` is moved into a `<p>` in `<body>`, and `@click` attributes are
+   dropped. The port tokenizes the document and copies every byte it doesn't minify. **Byte parity
+   with PHP is claimed only for documents that round-trip through PHP's DOM unchanged**
+   (`saveHtml(loadHtml($x)) === $x`) and contain none of the constructs of section 4; the generator
+   records the first flag for each document fixture and cases cover documents on both sides of it.
+2. **PHP's rules as hand-written linear-time scanners.** No regex engine: `regex` can't express
+   the lookarounds, `fancy-regex` and PCRE2 backtrack (the 1.2.5 release is a ReDoS security
+   release of these expressions), and a C dependency doesn't belong in a middleware. Each PHP
+   expression becomes one pass with the same leftmost-first alternative order and the same
+   consumption of prior matches. Where a rule's applicability depends on syntax PHP can't see
+   (a regex literal or a template in JS, a string in CSS), a lexer decides; ambiguous constructs
+   are left unchanged. Every scanner is covered by a committed differential corpus (5.3) and a
+   step-count test, not by a claim.
 3. **Guards only where PHP's output is wrong.** Each guard is one deliberate difference with a
    fixture that shows PHP's output and a test that shows the port's.
-4. **Bytes in, bytes out.** PHP minifies bytes, so the engine works on `&[u8]` and treats
-   whitespace as the six ASCII characters PCRE's `\s` matches. `&str` wrappers return `String`.
-5. **Bounded work.** One pass per stage, one output buffer of at most the input's length (plus
-   the obfuscator's constant factor), no recursion without a depth cap, and a size limit after
-   which a response or asset is sent as it is.
+4. **Bytes in, bytes out.** PHP minifies bytes: the engine works on `&[u8]` and treats whitespace
+   as the six ASCII characters PCRE's `\s` matches. `&str` wrappers return `String`.
+5. **Bounded work.** One pass per stage, no recursion without a depth cap, an input limit and an
+   output budget after which a response or asset is sent as it is.
 
-### 3.2 Crate
+### 3.2 Crate and name
 
-One crate, `oxblade-minify`, as oxblade-icons does it. The minifiers have no dependencies; the
-Laravel adapter is a Cargo feature.
+One crate, `oxblade-minify`. The minifiers have no dependencies; the Laravel adapter is a Cargo
+feature. Decision `0001` records the exception to the kit's naming rule (`laravel-rust-<thing>`):
+the maintainers approved `oxblade-<thing>` for ports of the Blade ecosystem packages.
 
 | Feature | Adds | Default |
 | --- | --- | --- |
-| `laravel` | `laravel-rust = { version = "0.2", default-features = false }`, `http-body-util = "0.1"`: the three middleware, the service provider, the asset route handler, the `minify` URL helper, `MinifyConfig` | yes |
-| `blade` | `oxblade-laravel = "0.2"`: the `minify()` function for oxblade templates, registered by the provider through `register_blade_extensions` | yes |
+| `laravel` | `laravel-rust = { version = "0.2", default-features = false }`, `http-body-util = "0.1"`, `cap-std = "4"`, `futures-core = "0.3"`, `tokio = { version = "1", features = ["rt", "sync"] }`: middleware, provider, asset route handler, `minify`, `MinifyConfig` | yes |
+| `blade` | `laravel`, `oxblade-laravel = "0.2"`: the `minify()` function for oxblade templates | no |
+
+All five dependencies are already in the framework's dependency graph.
 
 ```text
 crates/oxblade-minify/src/
   lib.rs          re-exports, Error
-  css.rs          CSS::replace           (11 passes and insert_semicolon)
-  javascript/     Javascript::replace    (lexer, token rewrite, insert_semicolon)
-  obfuscate.rs    JsObfuscator, and PHP's generator (mt19937.rs)
-  html.rs         tokenizer and the whitespace and comment rules of MinifyHtml
+  css.rs          CSS::replace: 11 passes and the semicolon inserter
+  javascript/     Javascript::replace: lexer, token rewrite, semicolon inserter
+  html.rs         tokenizer, whitespace policies, comment rules
   document.rs     the whole-document pipeline the middleware share
-  laravel/        MinifyHtml, MinifyCss, MinifyJavascript, MinifyServiceProvider,
-                  MinifyConfig, the assets handler, minify(), blade.rs
-fuzz/             libFuzzer targets with committed corpora
+  laravel/        MinifyHtml, MinifyCss, MinifyJavascript, MinifyServiceProvider, MinifyConfig,
+                  assets handler, minify(), blade.rs
+fuzz/             separate workspace: libFuzzer targets with committed corpora
 ```
 
 ### 3.3 Public API (names go to the Opus pass)
@@ -121,114 +171,153 @@ fuzz/             libFuzzer targets with committed corpora
 | --- | --- |
 | `CSS::replace($css, $allowInsertSemicolon)` | `oxblade_minify::css::replace(&[u8], insert_semicolon) -> Vec<u8>` |
 | `Javascript::replace($js, $allowInsertSemicolon)` | `javascript::replace(&[u8], insert_semicolon) -> Vec<u8>` |
-| `Javascript::obfuscate($js)` | `javascript::obfuscate(&[u8], seed: u32) -> Vec<u8>` |
-| `new JsObfuscator($code, $html)` | `JsObfuscator::new(&[u8]).html(bool)` |
-| `JsObfuscator::Obfuscate()` | `.seed(u32).obfuscate() -> Vec<u8>` |
-| `setExpiration`, `addDomainName` | `.expiration(u64)`, `.domain(&str)` |
+| `MinifyHtml::replace` (protected) | `html::replace(&[u8], &HtmlOptions) -> Vec<u8>` |
+| the three middleware together | `document::minify(&[u8], &Options) -> Vec<u8>` with `Options::html()`, `::css()`, `::javascript()` and their combinations |
 | `MinifyHtml`, `MinifyCss`, `MinifyJavascript` | `oxblade_minify::laravel::{MinifyHtml, MinifyCss, MinifyJavascript}` |
 | `MinifyServiceProvider` | `laravel::MinifyServiceProvider` |
 | `HttpConnectionHandler` | `laravel::assets(Params(file): Params<String>, Section<MinifyConfig>)` |
 | `minify($file)` | `laravel::minify(file) -> Result<String>`; in Blade `{{ minify("css/app.css") }}` |
-| `config('minify.*')` | `MinifyConfig`, a typed section with PHP's `MINIFY_*` variables |
-
-The obfuscator takes a seed because its output must be reproducible in tests; the middleware
-derive one per script from the clock, an atomic counter and the address of a stack value. The
-seed is not a secret: the packer isn't protection, as in PHP.
+| `config('minify.*')` | `MinifyConfig`, a typed section |
 
 ### 3.4 HTML stage (`html.rs`)
 
-Tokenizer: text, start tag (attribute values may contain `>`), end tag, comment (`<!--` to
-`-->`), doctype and other `<!…>` and `<?…>` constructs, raw text (`script`, `style` until the
-matching end tag), protected text (`textarea`, `pre`, `xmp`, `plaintext`, `listing` until the
-matching end tag, with a depth counter for `pre`). Anything the tokenizer can't end (no `>` before
-the end of the input) is copied unchanged.
+**Tokenizer.** Text; start tag (attribute values may contain `>`); end tag; comment (`<!--` to
+`-->`); doctype and other `<!…>` and `<?…>` constructs; raw text (`script`, `style`, `xmp`,
+`iframe`, `noembed`, `noframes`, until the matching end tag); RCDATA (`title`, `textarea`);
+`plaintext` to the end of the input. Anything the tokenizer can't end (no `>` before the end of
+the input) is copied unchanged. An element with the attribute `ignore--minify` that isn't a
+`script` or `style` keeps its whole subtree as it is (an addition: PHP honours the attribute on
+`script` and `style` only), which is the way out for `white-space: pre` content.
 
-Whitespace rules, derived from PHP's ten expressions and checked by the differential harness:
+**Whitespace policies.** The tokenizer produces a stream of tokens with, for each whitespace run,
+its left and right neighbours. Two policies decide every run; the default one is new, the other
+is PHP's.
 
-| Between | Whitespace | Result |
-| --- | --- | --- |
-| two tags, or a tag and a doctype or `<!…>` | contains a newline, or two or more characters | removed |
-| an end tag and a start tag | one space or tab | kept as one space |
-| any other pair of tags | one space or tab | removed |
-| a start tag and text | any | removed (leading whitespace in an element) |
-| text and an end tag | any | removed |
-| text and a start tag, an end tag and text, inside text | any run | one space |
+*Safe (default).* A run is removed when whitespace there is insignificant under the default
+stylesheet's block and inline model, and collapses to one space everywhere else.
 
-- `<!DOCTYPE …>` and `<!…>` behave as start tags. `img` and `input` behave as start tags on
-  their left and as end tags on their right: PHP wraps them in a dummy end tag.
-- Comments, when `remove_comments` is true: a comment goes with the whitespace next to it, except
-  for guard D3. Conditional comments (`<!--[if …`) stay, with whitespace runs inside them
-  collapsed to one space and the tag rules applied around them.
-- When `remove_comments` is false, a comment is an opaque token with the tag rules around it.
-- Whitespace runs inside a start tag collapse to one space, outside quoted values (D11).
-- `&nbsp;&nbsp;` followed by neither whitespace nor `<` becomes `&nbsp; `, PHP's own rule, kept
-  in text.
-- The document is trimmed.
-- The port applies the rules at token boundaries only; PHP's `(<[^\/]*?>)` spans text, so on the
-  expression level `5 > 3` becomes `5 >3`.
+| Element class | Examples | Before the start tag and after the end tag | After the start tag and before the end tag |
+| --- | --- | --- | --- |
+| block | `div`, `p`, `ul`, `li`, `h1`, `table`, `tr`, `td`, `form`, `body`, `html`, `option` | a run next to it is removed | a run next to it is removed |
+| inline block container | `button`, `select`, `object`, `iframe`, `canvas`, `video`, `svg`, `math` | as inline content | a run next to it is removed |
+| inline text | `a`, `span`, `b`, `em`, `label`, `code`, and every unknown element such as `x-alert` | as inline content | as inline content |
+| inline void | `img`, `input`, `wbr`, `embed` | as inline content; after `br` and `hr` a run is removed | none |
+| invisible | `script`, `style`, `link`, `meta`, `title`, `base`, `template`, kept comments | transparent: the run is decided by the content around them | not text |
+
+"Inline content" means: a run between two inline parts collapses to one space. So `</a>\n<a>`
+keeps one space and `<a> x </a>` keeps its spaces, where PHP removes them (D17), and
+`</div>\n<div>`, `<p>\n text` and `text\n</p>` lose their whitespace as in PHP.
+
+*PHP.* The rules of section 2.6, including the `/` rule for start tags and the `img` and `input`
+dummy end tags. `HtmlOptions::php_whitespace()` selects it. It is what the differential corpus
+and the `html.json` fixtures test, and it is available to anyone who wants PHP's exact bytes.
+
+**Comments.** With `remove_comments` (the default) a comment is transparent: the runs on its two
+sides are decided as one run between its neighbours. Under the safe policy that never glues two
+inline parts (D3); under PHP's policy the result is PHP's. Conditional comments (`<!--[if …`)
+and, when `remove_comments` is false, all comments are kept as invisible tokens. PHP mode
+collapses whitespace runs inside them as PHP does; the safe policy leaves them as they are (D22).
+
+**Other rules, both policies.** Whitespace runs inside a start tag collapse to one space outside
+quoted values (D11); `&nbsp;&nbsp;` followed by neither whitespace nor `<` becomes `&nbsp; ` in
+text; the document is trimmed; the port never applies a rule to a `<` or `>` that is text.
 
 ### 3.5 Document pipeline (`document.rs`)
 
-One tokenization finds the `script` and `style` elements with their attributes and computes their
-new contents; the HTML stage runs over the same tokens.
+One tokenization finds the `script`, `style`, `pre`, `textarea` and `ignore--minify` regions; the
+enabled stages run over it in a fixed order, the HTML stage last.
 
-| Stage | Content of a `script` or `style` element |
+| Stage | What it does |
 | --- | --- |
-| JS | empty or `ignore--minify`: unchanged. `type` is `application/ld+json` and `skip_ld_json`: unchanged (D4). Otherwise `javascript::replace`, then `obfuscate` when enabled, then, when the HTML stage has not run yet, whitespace runs outside literals collapse to one space and the ends are trimmed |
-| CSS | empty or `ignore--minify`: unchanged; otherwise `css::replace`, then the same collapse outside strings and comments when the HTML stage has not run yet |
-| HTML | the rules of 3.4; `script` and `style` contents are opaque |
+| JS | A `script` that is empty, has `ignore--minify`, or has a `type` that isn't a JavaScript MIME type (`text/javascript`, `application/javascript`, `text/ecmascript`, `application/ecmascript`, `module`) or empty is left as it is (D4, D19). Otherwise `javascript::replace`. |
+| CSS | A `style` that is empty or has `ignore--minify` is left as it is; otherwise `css::replace` with `insert_semicolon.css` (D18). |
+| HTML | The rules of 3.4. `script` and `style` contents are opaque, except that whitespace runs outside literals collapse to one space and the ends are trimmed when the JS or CSS stage already ran for that element, which is what PHP's HTML expressions do to an already-minified element (D5). |
 
-The collapse step reproduces what PHP's HTML expressions do to an already-minified script or
-style in the README's Laravel 11+ order; the literal awareness is guard D5.
+Each stage remembers which elements it changed, in the pipeline's own state. The middleware share
+that state through the request (3.6), so the order rule of PHP's shared DOM holds: the HTML stage
+only rewrites the contents of elements an earlier JS or CSS stage on the response path processed.
+With the HTML middleware alone, or registered before the others, element contents stay as they
+are; with `MinifyJavascript` alone only `javascript::replace` runs.
 
-### 3.6 Middleware state machine (`laravel/`)
+### 3.6 Middleware (`laravel/`)
 
-Each middleware has the same three steps as PHP:
+Each middleware has the same steps:
 
-1. Before `next.run(request)`: insert a shared `Arc<AtomicU8>` into the request extensions when
-   it isn't there yet, keep a clone, and keep the request path. PHP keeps its state in the request
-   attributes; Rust middleware no longer own the request on the way back.
+1. Before `next.run(request)`: put the shared state (`Arc<Mutex<PipelineState>>`: the stage flags,
+   `directives_done`) into the request extensions when it isn't there yet, keep a clone, and keep
+   the request path. Rust middleware no longer own the request on the way back.
 2. After `next.run`: decide whether to process (below). If not, return the response as it is.
-   Otherwise read the body, run the pipeline with the stage enabled, set the stage's flag, and
-   return a new body.
-3. The flags carry PHP's order dependence: JS and CSS collapse whitespace in their elements only
-   when the HTML flag isn't set yet, and the HTML stage never touches element contents. Both
-   documented registration orders give PHP's bytes.
+3. Read the body, run the pipeline with this stage enabled (directive replacement once per
+   response, before the first stage that processes it), set the flag, rebuild the body.
 
-Skip rules, in order: `enabled`; status 206 or a `Content-Range`, `Content-MD5` or `Digest`
-header (D12); content type `application/json`; `Content-Disposition` (a download); body size
-unknown or above `max_response_bytes` (streamed; a pending `File` response has an empty body here
-and is skipped by the empty-body rule); view data with `ignore_minify == true` (the framework puts
-`laravel::view::RenderedView` in the response extensions); a path matching `minify.ignore` with
-`request.resembles` (D13); empty or whitespace-only body; not a full document (`<html`, `<head`,
-`</head`, `<body`, `</body`, `</html` in that order, ASCII case-insensitive, attributes without
-`>`, found in one scan); then directive replacement and the pipeline.
+Skip rules, in order:
 
-After the body changes, `Content-Length` is set to the new length when the response had it.
+- `enabled` is false.
+- The status is bodyless or partial (1xx, 204, 206, 304), or the response has `Content-Range`,
+  `Trailer`, `Transfer-Encoding`, a `Content-Encoding` other than identity, or one of `ETag`,
+  `Content-MD5`, `Content-Digest`, `Repr-Digest`, `Digest`, or a `Content-Security-Policy` with a
+  `'sha256-…'`, `'sha384-…'` or `'sha512-…'` hash (D12).
+- The content type is present and isn't `text/html`; `application/json` and downloads
+  (`Content-Disposition`) are the PHP cases.
+- The body's size hint has no upper bound equal to its lower bound, or is above
+  `max_response_bytes`: a streamed body, or too large. A pending `File` response has an empty body
+  and is caught by the next rule.
+- The body is empty: collected only when the hint is exact and zero.
+- `RenderedView` data has `ignore_minify == true` (a JSON boolean).
+- A `minify.ignore` pattern matches the path. The port applies PHP's contract itself to the raw
+  path: percent-decoded once (a decoding failure or invalid UTF-8 never matches), slashes trimmed
+  at both ends, `/` for the root, `*` as a wildcard, anchored, case-sensitive.
+- The body is whitespace-only, or not a full document (`<html`, `<head`, `</head`, `<body`,
+  `</body`, `</html` in that order, ASCII case-insensitive, attributes without `>`, found in one
+  scan).
+
+Bodies are consumed only at the last step, after the size hint is exact and within the limit;
+collection then reads at most that many bytes. A read error becomes the framework's error
+response; it cannot carry the path. Status, version, headers and extensions are kept by
+rebuilding from the response parts; `Content-Length` is set to the new length when the response
+had it.
+
+Skips are authoritative in the port (PHP's can be overridden by its shared DOM) and configuration
+is read per request (PHP caches `enabled` and `ignore` statically). Both are recorded here, not as
+differences in output.
 
 ### 3.7 Asset route
 
-`GET /{assets_route}/{*file}`, registered with `routing().routes(..)` (no middleware group, as in
-PHP), handler `assets`. The handler:
+`GET /{assets_route}/{*file}` with `routing().routes(..)` (no middleware group, as in PHP; `GET`
+also answers `HEAD`). The bare prefix has no route and is a 404 (D21). `assets_route` goes into
+the route URI; `assets_storage` is joined under the application's base path after its leading
+slashes are trimmed, as `join_paths` does in PHP, so it can never name an absolute directory.
 
-1. NUL byte in the parameter: 404.
-2. Remove leading `/` and `\`, join under `base_path/assets_storage` (without trailing `/`).
-3. `canonicalize` the storage directory and the file (follows symlinks, as `realpath` does).
-   Either missing, the file not under the directory (component-wise), or not a regular file: 404.
-4. Extension: the part after the last `.` of the resolved file name when that `.`` isn't the first
-   character (PHP's `pathinfo`), ASCII-lowercased. `css` or `js`; anything else: 404.
-5. Above `max_asset_bytes`: the file is sent as it is (D14). Otherwise it is read, minified (CSS
-   or JS, `insert_semicolon.*`, `obfuscate` for JS) and sent with PHP's two headers.
+The handler does open, validation and reading as one operation, confined to the storage
+directory:
 
-404 comes from `laravel::abort(404)`: no path in the message, as in PHP 1.2.1 and later.
+1. A NUL byte in the parameter: 404. The parameter is used as the framework decoded it; it isn't
+   decoded again.
+2. `Dir::open_ambient_dir(base_path/assets_storage)`, then `dir.canonicalize(file)`: missing,
+   escaping or not decodable: 404. The extension comes from the resolved name (after its last
+   dot; `.css` is `css`), ASCII-lowercased; anything but `css` and `js`: 404.
+3. `dir.open(resolved)` and `metadata()` on the handle: not a regular file: 404.
+4. At most `max_asset_bytes + 1` bytes are read. Up to the limit the content is minified with
+   `css::replace` or `javascript::replace` and the configured `insert_semicolon`; above it, and
+   when the file grew meanwhile, the file is streamed from the same handle on a blocking thread,
+   with `Content-Length` from the handle's metadata.
+5. Both ways answer 200 with PHP's two headers. A read error is the framework's 500, without the
+   path.
 
-`minify(file)` checks `assets_enabled`, trims leading slashes and backslashes, checks that
-`base_path/assets_storage/file` exists and returns `laravel::url::route(assets, [("file", file)])`.
+Every rejection is `laravel::abort(404)`: no path in the message, as in PHP 1.2.1 and later.
 
-### 3.8 Configuration
+### 3.8 Helper
+
+`minify(file)` checks `assets_enabled`, trims leading slashes and backslashes, checks that the
+file resolves inside the storage directory and that the route would serve it (regular file,
+extension `css` or `js`); otherwise `Error::AssetsDisabled` or `Error::NotAnAsset`. It returns
+`laravel::url::route(assets, [("file", file)])`, so it needs an application context and panics
+outside one, as `url::route` does. PHP checks existence only (D21). Blade's `minify()` wraps it.
+
+### 3.9 Configuration
 
 `MinifyConfig` derives `Section`; the provider's `config` hook calls `config.discover`. Keys and
-defaults are PHP's; environment names are PHP's.
+defaults are PHP's. Environment names are PHP's where PHP has one.
 
 | Field | Environment | Default |
 | --- | --- | --- |
@@ -239,100 +328,154 @@ defaults are PHP's; environment names are PHP's.
 | `css_insert_semicolon` | `MINIFY_CSS_SEMICOLON` | `false` |
 | `js_insert_semicolon` | `MINIFY_JS_SEMICOLON` | `false` |
 | `remove_comments` | `MINIFY_REMOVE_COMMENTS` | `true` |
-| `obfuscate` | `MINIFY_OBFUSCATE` | `true` |
+| `obfuscate` | `MINIFY_OBFUSCATE` | `false` in the port, `true` in PHP (D20); `true` is refused at startup |
 | `skip_ld_json` | `MINIFY_SKIP_LD_JSON` | `true` |
-| `ignore` | `MINIFY_IGNORE`, comma-separated | `[]` |
-| `enable_directive_replacement` | `MINIFY_ENABLE_DIRECTIVE_REPLACEMENT` | `false` |
+| `ignore` | `MINIFY_IGNORE`, comma-separated (addition) | `[]` |
+| `enable_directive_replacement` | `MINIFY_ENABLE_DIRECTIVE_REPLACEMENT` (addition) | `false` |
 | `directives` | | `[("@", "x-on:")]` |
 | `keep_directives` | | `["@vite"]` |
-| `max_response_bytes` | `MINIFY_MAX_RESPONSE_BYTES` | 4 MiB (addition) |
-| `max_asset_bytes` | `MINIFY_MAX_ASSET_BYTES` | 8 MiB (addition) |
+| `max_response_bytes` | `MINIFY_MAX_RESPONSE_BYTES` | 1 MiB (addition) |
+| `max_asset_bytes` | `MINIFY_MAX_ASSET_BYTES` | 2 MiB (addition) |
 
-### 3.9 Obfuscator
+### 3.10 Obfuscation: not ported
 
-Ported as it is: mask from `str_shuffle` of the 52 letters (first nine), interval `rand(1, 50)`,
-base `rand(2, 8)`, the two names from `rand(0, 99)`, the two unused arguments `rand(1, 100)` and
-`rand(1, 60)`, digits replaced by mask letters, joined with `mask[base]`, and the decoder preamble
-with its `\x..` escapes. MT19937 with PHP's `mt_srand`, `mt_rand()` and range rule
-(`(r * (max - min + 1)) >> 32`), Fisher–Yates as `str_shuffle` runs it. The `html` mode
-(`cleanHtml` and `html2Js`, a `document.write` wrapper) is ported too. The `cleanJS` comment
-expression gets the lexer guard D8.
+`JsObfuscator` isn't this package's code: its header names another repository, which has no
+licence file, so there is no grant to translate it under MIT. The port ships no packer. PHP's
+default `obfuscate = true` would otherwise minify nothing visibly different, so the key stays,
+defaults to `false`, and the provider's `boot` returns an error that names the setting when an
+application sets it to `true`. The same check runs in the middleware and the asset handler, which
+can be registered without the provider. There is no silent fallback: an application that asks for
+obfuscation gets an error, never plain minified scripts.
 
 ## 4. Deliberate differences
 
-Each one is a `diverged` row in `parity.toml` and a line in the README's "Differences from PHP".
+Each is a `diverged` row in `parity.toml` and a line in the README's "Differences from PHP".
 
-| Id | PHP (verified) | Port |
+| Id | PHP (verified, section 2) | Port |
 | --- | --- | --- |
-| D1 | Parses and re-serializes with libxml2: `é` → `&eacute;`, `viewBox` → `viewbox`, `<br/>` → `<br>`, `<path/>` → `<path></path>`, two `<source>` elements nest, stray text in `<head>` gets a `<p>`, `@click` attributes are dropped | Tokenizes and copies every byte it doesn't minify. Byte parity for documents that round-trip through PHP's DOM unchanged |
-| D2 | Collapses whitespace in `<pre>`, `<textarea>`: `<pre>  a\n b</pre>` → `<pre>a b</pre>` | Their text is copied byte for byte, as is `<xmp>`, `<plaintext>` and `<listing>` |
-| D3 | Comment removal takes the whitespace around it: `Hello <!-- c --> world` → `Helloworld`, `</span> <!-- c --> <span>` → `</span><span>` | One space stays when a single space would have stayed without the comment |
-| D4 | In the Laravel 11+ order, the HTML expressions collapse whitespace inside skipped LD+JSON scripts | LD+JSON scripts are never touched |
-| D5 | The HTML expressions run over minified scripts and styles: `'a  b'` → `'a b'`, newlines in template literals are removed, `"<div>  <span>"` → `"<div><span>"`, the same inside CSS strings | Whitespace collapses outside literals only |
-| D6 | A `<script ignore--minify>` is collapsed when no `<style ignore--minify>` is on the page (`empty($ignoredCss) \|\| empty($ignoredCss)`) | Kept byte for byte |
-| D7 | JS whitespace: `1 - -1` → `1--1`, `b + +c` → `b++c`, `b + ++f` → `b+++f`, `a\n(function(){})()` → `a(function(){})()`, `return\n{a:1}` → `return{a:1}`, `x\n!y` → `x!y`, `1 .toString()` → `1.toString()` | A line break stays where automatic semicolon insertion needs it, `+` and `-` signs stay apart, a dot after a number keeps its space |
-| D8 | JS literals: `` `a\n  b` `` → `` `a b` ``, `` `hi ${ x } there` `` → `` `hi ${x}there` ``, `'a//b'` loses its end with `insert_semicolon`, `/* it's */`-style input misfires | Template text, strings and regex literals are opaque; only `${…}` interiors are minified |
-| D9 | Comment removal glues tokens: `a = b\n/* note */c = d` → `a=bc=d` | Comment removal never joins two identifiers |
-| D10 | CSS: `'a\'b'` is destroyed (`.y{content:'a\b}`), `@charset "UTF-8"` → `@charset UTF-8`, `grid-template-areas: "a"` → `a`, `content: "0.5 0px #aabbcc"` → `"​.5 0 #abc"`, `#ffeeddcc` → `#fedcc` | Strings and comments are opaque. Quotes stay after `@charset` and in `grid-template-areas` |
-| D11 | Collapses whitespace runs in attribute values: `title="a  b"` → `title="a b"` | Attribute values are never changed |
-| D12 | Minifies partial responses and responses with `ETag`-style body headers | Skips status 206 and responses with `Content-Range`, `Content-MD5` or `Digest` |
-| D13 | `ignore` patterns are compared with the path without its leading slash, so `'/admin'` never matches; a pattern that is a valid regex is used as a regex | `request.resembles`: slashes at either end don't matter; no regex patterns |
-| D14 | The HTML stage silently stops at about 1.4 MB (PCRE backtrack limit) | `max_response_bytes` and `max_asset_bytes`; above them the response or file is sent as it is |
-| D15 | Directive replacement drops everything after a second `<body` in the content (`explode`) | Only the part after the first `<body` is changed, and nothing is dropped |
+| D1 | Parses and serializes with libxml2 (2.3) | Copies every byte it doesn't minify; byte parity only for documents that round-trip through that DOM unchanged |
+| D2 | Collapses whitespace in `pre`, `textarea`, `xmp`, `plaintext`, `listing` | Their text is copied byte for byte |
+| D3 | Comment removal glues inline parts: `Helloworld` | A removed comment is transparent and never costs a space between inline parts |
+| D4 | Collapses whitespace inside skipped LD+JSON scripts (Laravel 11+ order) | LD+JSON scripts are never touched, matched ASCII case-insensitively |
+| D5 | Rewrites literals in already-minified scripts and styles: `'a  b'` becomes `'a b'` | Whitespace collapses outside literals only |
+| D6 | Restores an ignored script only when an ignored style exists | `ignore--minify` scripts are kept byte for byte |
+| D7 | JS whitespace: `1--1`, `b++c`, `x!y`, `x'strict'`, `x++y`, `x/re/`, `return{…}`, `x++(y)`, `1.toString()` | A line break stays where automatic semicolon insertion needs it, `+` and `-` signs stay apart, a dot after a number keeps its space |
+| D8 | Rewrites JS literals: template text, `/;}/` becomes `/}/`, `"a;}"` becomes `"a}"`, newlines inside templates with `insert_semicolon` | Template text, strings and regex literals are opaque; only `${…}` interiors are minified |
+| D9 | Comment removal joins tokens: `x++y`, `bc` | Never joins two tokens |
+| D10 | CSS: destroys `'a\'b'`; `url(x(y).png)`; `@charset UTF-8`; unquoted `grid-template-areas`; rewrites strings and comments (`" .5 0 #abc"`); `--origin:0`; `#fedcc` | Strings and comments are opaque to the later rules, custom property values are left as they are, `url()` is unquoted only when the result is a valid URL token, quotes stay after `@charset` and in `grid-template-areas`, hex runs over eight digits are left as they are |
+| D11 | Collapses whitespace runs in attribute values | Attribute values are never changed |
+| D12 | Minifies partial responses and responses with validators, digests or CSP hashes | Skips them (3.6) |
+| D13 | Reserved: revision 1 listed the `ignore` patterns here; the port now applies PHP's own contract (3.6) | |
+| D14 | The HTML stage stops at the PCRE backtrack limit, at a content-dependent size | `max_response_bytes` and `max_asset_bytes`; above them the response or file is sent as it is |
+| D15 | Directive replacement: lowercase `<body` substring, content after a second one dropped | The first real `<body` start tag, ASCII case-insensitive; nothing is dropped |
 | D16 | `vendor:publish` copies `config/minify.php` | A typed section with defaults, changed in code or through the environment |
+| D17 | Removes whitespace between inline parts: `</a>\n<a>` becomes `</a><a>`, `<a> x </a>` becomes `<a>x</a>`, `<a href="foo"> x</a>` loses its space | The safe policy keeps one space there (3.4); `HtmlOptions::php_whitespace()` gives PHP's bytes |
+| D18 | Inline styles always get the semicolon inserter: `a:hover,;a:focus{…}`, `color:red;;` | Inline styles honour `insert_semicolon.css`, as served files do in PHP |
+| D19 | Minifies and packs every script type: JSON data blocks, modules, import maps, templates | Only scripts with a JavaScript MIME type or no type are minified |
+| D20 | `obfuscate` defaults to `true` and packs every inline script and served script with `JsObfuscator` | Not ported (3.10): default `false`, `true` is refused at startup |
+| D21 | Platform: Composer discovery; `minify.assets` route name; bare `/_minify` is a 500; `minify()` checks existence only; a read failure sends an empty 200; `@` and `+` stay literal in generated URLs | Explicit provider; URLs from the handler; bare prefix is a 404; `minify()` checks that the route would serve the file; read failure is a 500; URLs use the framework's escaping |
+| D22 | Whitespace around kept comments depends on what precedes them; conditional comments lose their inner runs | Safe policy: comments are invisible tokens decided by their neighbours and left as they are; PHP policy: PHP's rules |
 
-Not differences: the order dependence of the three middleware (kept), the obfuscator's output
-(byte-identical for a seeded run), the asset route's status codes and headers, the helper's URLs.
+Not differences: the order dependence of the three middleware (kept), the asset route's status
+codes and headers, the helper's URL shape, `insert_semicolon` for served files.
 
 ## 5. Parity approach
+
+### 5.1 Oracle
 
 PHP is the oracle. `conformance/php` is a Composer project pinned by `composer.lock` with
 `laravel/framework` v13.45.0 and `orchestra/testbench`, so routes, views and middleware run for
 real. Cases are inputs in `conformance/cases/*.json`; the generator writes
-`conformance/fixtures/*.json` and a `manifest.json` (generator, PHP version, packages).
+`conformance/fixtures/*.json` and a `manifest.json` (generator, PHP version, packages, seed).
+Inputs and outputs that aren't valid UTF-8 are base64. The generator resets the package's static
+`isEnable` and `ignore` caches through reflection before every case, so cases that change those
+settings don't leak into each other.
+
+### 5.2 Fixtures
 
 | Fixture | Case | PHP side | Port asserts |
 | --- | --- | --- | --- |
-| `css.json` | `id`, `css`, `insert_semicolon` | `CSS::replace` | byte equality, except guard cases |
-| `javascript.json` | `id`, `js`, `insert_semicolon` | `Javascript::replace` | byte equality, except guard cases |
-| `obfuscate.json` | `id`, `js`, `seed`, `html`, `expiration`, `domains` | `mt_srand(seed)`, then `JsObfuscator` | byte equality |
-| `html.json` | `id`, `html`, `remove_comments` | `MinifyHtml::replace`, through a subclass | byte equality on the whitespace rules, except guard cases |
-| `document.json` | `id`, `html`, `config`, `stages` | the middleware, in the given order | byte equality when `dom_stable` is true and no guard applies; otherwise the port's output from section 4 |
-| `http.json` | `id`, `method`, `uri`, `config` | a Laravel app with views, routes and the middleware | status, `content-type`, `x-content-type-options`, body |
-| `helper.json` | `id`, `file`, `config` | `minify($file)` | the URL, or the exception message |
+| `css.json` | `id`, `css`, `insert_semicolon` | `CSS::replace` | byte equality, except guard cases (D10) |
+| `javascript.json` | `id`, `js`, `insert_semicolon` | `Javascript::replace` | byte equality, except guard cases (D7 to D9) |
+| `html.json` | `id`, `html`, `remove_comments` | `MinifyHtml::replace`, through a subclass | byte equality in PHP mode, except guard cases (D2, D3, D11) |
+| `document.json` | `id`, `html`, `config`, `stages`, `dom_stable` | the middleware, in the given order and subset | byte equality in PHP mode when `dom_stable` is true and no guard applies; otherwise the port's output from section 4; and the safe policy's output for cases that exercise D17 |
+| `http.json` | `id`, `method`, `uri`, `config`, files | a Laravel app with views, routes, the middleware and the asset route | status, `content-type`, `x-content-type-options`, body |
+| `helper.json` | `id`, `file`, `config`, files | `minify($file)` | the URL, or the exception message |
 
-`document.json` records `dom_stable` per case: the generator round-trips the input through
-`DOMDocument`. Each guard has two fixtures, PHP's output and the port's expected output; the Rust
-test asserts the latter with the case id in the failure message.
+`dom_stable` is metadata, not a sufficient condition for parity: a case is asserted byte for byte
+only when its document is stable and no guard applies, and cases cover common document shapes on
+both sides of the flag. Each guard has two fixtures, PHP's output and the port's expected output;
+the Rust test asserts the latter with the case id in the failure message.
 
-Differential harness (local, not committed): a PHP script and a Rust example feed the same random
-inputs (a grammar of tags, text, comments and whitespace runs; CSS and JS fragments) to both. It
-must report zero differences outside the guards before the fixtures are generated.
+### 5.3 Differential corpus
 
-## 6. Security
+`conformance/cases/random-*.json` holds inputs from a seeded generator (a grammar of tags with
+and without `/` in their attributes, text, comments, whitespace runs of every kind, doctypes;
+CSS fragments; JS fragments), committed like any case. PHP's outputs are fixtures like any
+other. The corpus is regenerated with a new seed during development (not committed) until the
+port shows zero differences outside the guards. A step counter in the scanners, enabled in tests,
+asserts linear work on inputs of growing size.
+
+## 6. Security and budgets
 
 `security_sensitive = true`: the asset route opens a file named by the request, and the minifiers
-parse every HTML response. `design/threat-model.md` comes before the first feature. Fuzz targets
-with committed corpora: `html_minify`, `css_minify`, `js_minify`, `obfuscate`, `asset_path`.
-Properties: no panic; output at most a constant times the input; the asset path never resolves
-outside the root.
+parse every HTML response. `design/threat-model.md` is written before the first feature. The
+trust assumptions: the application's configuration and its asset tree are trusted; the request
+path, the response body and the asset contents are not.
+
+Budgets:
+
+- Input: `max_response_bytes` (1 MiB) and `max_asset_bytes` (2 MiB), checked before a body is
+  consumed or a file read past the limit.
+- Output: minification never grows its input by more than a constant, measured per stage and
+  asserted in tests (`background-position:0` to `0 0`, the semicolon inserter, directive
+  replacement, which is bounded by `directives.len()` applications over the body). The document
+  stage stops and returns the input unchanged when its output would pass four times the input
+  size.
+- Memory: per request at most the body (input limit) and one output buffer per stage; files are
+  read from one handle and streamed above the limit.
+- Time: every scanner is one pass; nesting (template literals, `pre`) has a depth cap of 64,
+  after which the rest of the element is left as it is.
+
+Fuzz targets in the separate `fuzz` workspace, with committed corpora: `html`, `css`,
+`javascript`, `document` (the pipeline), `middleware_frame` (the skip rules on built responses),
+`asset_path` (`resolve()` never answers a path outside the root). Properties: no panic, output at
+most the budget, the asset path never escapes.
 
 ## 7. Build order
 
 Each step is a pull request with its tests.
 
-1. The oracle: Composer project, cases, generator, fixtures from the pinned image.
-2. `css`, `javascript`, `obfuscate`, with their conformance tests.
-3. `html` and `document`, with the conformance tests.
-4. `laravel`: configuration, middleware, provider, asset route, helper; `http.json` and `helper.json`.
-5. Blade function, docs, README, threat model, fuzz targets.
+1. Threat model; the oracle: Composer project, cases, generator, fixtures from the pinned image.
+2. `css` and `javascript`, with their fixtures and the differential corpus.
+3. `html` and `document`, both whitespace policies, with their fixtures.
+4. `laravel`: configuration, middleware, provider, asset route, helper; `http.json` and
+   `helper.json`; the refusal of `obfuscate`.
+5. Blade function (opt-in feature), fuzz targets and corpora, docs, README.
 6. Release.
 
-## 8. Open questions for the review
+## 8. Open questions
 
-1. Is "no DOM round trip" the right line for byte parity, or should the port also reproduce the
-   common libxml2 normalisations (`/>` dropped on void elements, named entities for Latin-1 text)?
-2. The two size limits and their defaults.
-3. Should `laravel` and `blade` be default features?
-4. Is section 4 the right set of guards: something PHP gets wrong that isn't listed, or a guard
-   that goes too far?
+None open. The four questions of revision 1 are answered in section 9.
+
+## 9. Review log
+
+Codex `gpt-6.2-sol`, reasoning effort xhigh, read-only, on revision 1 (commit `0d28c4c`):
+"ready after the blocking changes". Folded in:
+
+1. PHP's actual stages: the inline CSS flag bug (now D18), directive replacement once per response,
+   authoritative skips, static caches (2.1, 2.2, 3.5, 3.6).
+2. The HTML collapse belongs to the HTML stage and only to elements an earlier stage processed
+   (3.5); single stages, pairs and both orders are tested; non-JS script types (D19).
+3. The whitespace rules: the `/` rule, kept comments, `\r`, `&nbsp;` chains (2.6); the safe
+   whitespace policy (D17); subtree opt-out; RCDATA, raw text and `plaintext` to the end (3.4).
+4. Body handling: which bodies are consumed, read errors, preserved parts, validators, digests,
+   CSP hashes, encodings, trailers (3.6, D12).
+5. Asset open, validation and fallback as one confined operation (3.7).
+6. Budgets, the committed differential corpus, step-count tests, threat model first (5.3, 6).
+7. Obfuscation: not ported, for licence provenance (3.10, D20).
+8. The crate name as a recorded exception (0001).
+9. Corrections: ignore patterns (2.1, 3.6), `pathinfo` on `.css`, GET and HEAD, the bare
+   prefix, decode once, the helper, `url::route`'s precondition, the examples of D1, D7, D8, D10
+   and D14, the two new environment knobs (3.9), `blade` opt-in.
+10. Matrix: new rows and core flags (parity.toml).
