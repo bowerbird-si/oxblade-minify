@@ -1,0 +1,13 @@
+{
+    "name": "bowerbird-si/oxblade-minify-conformance",
+    "description": "The PHP oracle for oxblade-minify's conformance fixtures.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "fahlisaputra/laravel-minify": "v1.2.5"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

@@ -1,0 +1,20 @@
+[package]
+name = "oxblade-minify"
+description = "Rust port of fahlisaputra/laravel-minify: minify HTML responses, inline CSS and inline JS, and serve minified CSS and JS assets. Community package, not affiliated with Laravel."
+documentation = "https://docs.rs/oxblade-minify"
+readme = "README.md"
+keywords = ["laravel", "minify", "html-minifier", "css-minifier", "laravel-minify"]
+categories = ["web-programming"]
+include = ["src/**", "examples/**", "README.md", "LICENSE", "NOTICE", "Cargo.toml"]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true
