@@ -25,12 +25,12 @@ outputs = ["conformance/fixtures"]
 
 [fixtures]
 # The number of cases across conformance/fixtures/*.json.
-count = 0
+count = 554
 source = "self"
 
 [parity]
 level = "partial"
-verified = 2026-12-05
+verified = 2026-12-06
 
 # One row per upstream ability. The plan is design/PLAN.md; the guards of its section 4 are the
 # rows whose id starts with `guard.`, and they become `diverged` with their reason and tests.

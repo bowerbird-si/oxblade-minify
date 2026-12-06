@@ -46,14 +46,11 @@ final class Boot
      */
     public static function forgetCachedConfig(): void
     {
-        $minifier = new \ReflectionClass(Minifier::class);
+        foreach ([Minifier::class, MinifyHtml::class, MinifyCss::class, MinifyJavascript::class] as $class) {
+            $reflection = new \ReflectionClass($class);
 
-        foreach (['isEnable', 'ignore'] as $name) {
-            $property = $minifier->getProperty($name);
-            $property->setAccessible(true);
-
-            foreach ([Minifier::class, MinifyHtml::class, MinifyCss::class, MinifyJavascript::class] as $class) {
-                $property->setValue($class, null);
+            foreach (['isEnable', 'ignore'] as $name) {
+                $reflection->setStaticPropertyValue($name, null);
             }
         }
     }

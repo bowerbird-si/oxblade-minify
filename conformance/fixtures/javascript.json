@@ -1,0 +1,768 @@
+{
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.4.27",
+        "packages": {
+            "brick/math": "1.0.0",
+            "carbonphp/carbon-doctrine-types": "3.2.1",
+            "composer/semver": "3.6.0",
+            "dflydev/dot-access-data": "v3.0.3",
+            "doctrine/inflector": "2.1.1",
+            "doctrine/lexer": "3.0.3",
+            "dragonmantank/cron-expression": "v3.6.1",
+            "egulias/email-validator": "4.0.5",
+            "fahlisaputra/laravel-minify": "v1.2.5",
+            "fruitcake/php-cors": "v1.4.0",
+            "graham-campbell/result-type": "v1.2.0",
+            "guzzlehttp/guzzle": "8.6.2",
+            "guzzlehttp/promises": "3.2.0",
+            "guzzlehttp/psr7": "3.6.1",
+            "guzzlehttp/uri-template": "v2.0.1",
+            "laravel/framework": "v13.45.0",
+            "laravel/prompts": "v0.3.28",
+            "laravel/serializable-closure": "v2.2.0",
+            "league/commonmark": "2.10.11",
+            "league/config": "v1.2.0",
+            "league/flysystem": "3.36.0",
+            "league/flysystem-local": "3.35.3",
+            "league/mime-type-detection": "1.17.0",
+            "league/uri": "7.10.1",
+            "league/uri-interfaces": "7.10.1",
+            "monolog/monolog": "3.13.0",
+            "nesbot/carbon": "3.15.2",
+            "nette/schema": "v1.4.0",
+            "nette/utils": "v4.1.6",
+            "nunomaduro/termwind": "v2.4.1",
+            "orchestra/sidekick": "v1.2.23",
+            "orchestra/testbench-core": "v11.6.2",
+            "phpoption/phpoption": "1.10.0",
+            "psr/clock": "1.0.0",
+            "psr/container": "2.0.2",
+            "psr/event-dispatcher": "1.0.0",
+            "psr/http-client": "1.0.3",
+            "psr/http-factory": "1.1.0",
+            "psr/http-message": "2.0",
+            "psr/log": "3.0.2",
+            "psr/simple-cache": "3.0.0",
+            "ramsey/collection": "2.1.1",
+            "ramsey/uuid": "4.10.0",
+            "symfony/clock": "v8.2.0",
+            "symfony/console": "v8.2.0",
+            "symfony/css-selector": "v8.2.0",
+            "symfony/deprecation-contracts": "v3.8.1",
+            "symfony/error-handler": "v8.2.0",
+            "symfony/event-dispatcher": "v8.2.0",
+            "symfony/event-dispatcher-contracts": "v3.8.1",
+            "symfony/finder": "v8.2.0",
+            "symfony/http-foundation": "v8.2.0",
+            "symfony/http-kernel": "v8.2.0",
+            "symfony/mailer": "v8.2.0",
+            "symfony/mime": "v8.2.0",
+            "symfony/polyfill-ctype": "v1.37.0",
+            "symfony/polyfill-deepclone": "v1.44.1",
+            "symfony/polyfill-intl-grapheme": "v1.44.1",
+            "symfony/polyfill-intl-idn": "v1.43.0",
+            "symfony/polyfill-intl-normalizer": "v1.43.0",
+            "symfony/polyfill-mbstring": "v1.44.1",
+            "symfony/polyfill-php80": "v1.43.0",
+            "symfony/polyfill-php82": "v1.43.0",
+            "symfony/polyfill-php83": "v1.44.1",
+            "symfony/polyfill-php84": "v1.43.0",
+            "symfony/polyfill-php85": "v1.44.0",
+            "symfony/polyfill-php86": "v1.44.1",
+            "symfony/polyfill-time": "v1.42.0",
+            "symfony/process": "v8.2.0",
+            "symfony/routing": "v8.2.0",
+            "symfony/service-contracts": "v3.8.1",
+            "symfony/string": "v8.2.0",
+            "symfony/translation": "v8.2.0",
+            "symfony/translation-contracts": "v3.8.1",
+            "symfony/uid": "v8.2.0",
+            "symfony/var-dumper": "v8.2.0",
+            "tijsverkoyen/css-to-inline-styles": "v2.4.0",
+            "vlucas/phpdotenv": "v5.8.1",
+            "voku/portable-ascii": "2.1.1"
+        },
+        "libxml2": "2.9.14",
+        "pcre2": "10.44 2024-06-07"
+    },
+    "group": "javascript",
+    "description": "Javascript::replace on scripts: whitespace, comments, strings, templates, regex literals, keys, with and without the semicolon inserter.",
+    "cases": [
+        {
+            "id": "basic",
+            "ability": "javascript.replace",
+            "js": "var a = 1;\nvar b = 2;\n\nfunction hello(name) {\n    console.log(\"Hello \" + name)\n}\n",
+            "php": "var a=1;var b=2;function hello(name){console.log(\"Hello \"+name)}"
+        },
+        {
+            "id": "empty",
+            "ability": "javascript.replace",
+            "js": "",
+            "php": ""
+        },
+        {
+            "id": "whitespace-only",
+            "ability": "javascript.replace",
+            "js": "  \n\t \r\n",
+            "php": ""
+        },
+        {
+            "id": "no-final-newline",
+            "ability": "javascript.replace",
+            "js": "var a = 1;",
+            "php": "var a=1;"
+        },
+        {
+            "id": "crlf",
+            "ability": "javascript.replace",
+            "js": "var a = 1;\r\nvar b = 2;\r\n",
+            "php": "var a=1;var b=2;"
+        },
+        {
+            "id": "tabs",
+            "ability": "javascript.replace",
+            "js": "\tvar\ta\t=\t1;\t\n",
+            "php": "var\ta=1;"
+        },
+        {
+            "id": "division",
+            "ability": "javascript.replace",
+            "js": "var a = b / c;\nvar d = e / f / g;\nvar h = (i + j) / (k - l);\n",
+            "php": "var a=b/c;var d=e/f/g;var h=(i+j)/(k-l);"
+        },
+        {
+            "id": "division-after-paren",
+            "ability": "javascript.replace",
+            "js": "const a = (b + c) / (d - e);\nconst f = g / h / i;\nconst j = (k) / 2;\n",
+            "php": "const a=(b+c)/(d-e);const f=g/h/i;const j=(k)/2;"
+        },
+        {
+            "id": "modulo-and-multiply",
+            "ability": "javascript.replace",
+            "js": "const a = b % c;\nconst d = e * f / g % h;\n",
+            "php": "const a=b%c;const d=e*f/g%h;"
+        },
+        {
+            "id": "minus-minus",
+            "ability": "javascript.replace",
+            "js": "var a = 1 - -1;\nvar b = a - -x;\nvar c = a - -1;\n",
+            "php": "var a=1--1;var b=a--x;var c=a--1;"
+        },
+        {
+            "id": "plus-plus",
+            "ability": "javascript.replace",
+            "js": "var a = b + +c;\nvar d = e + ++f;\nvar g = h ++ +i;\nvar j = - -k;\nvar l = + +m;\n",
+            "php": "var a=b++c;var d=e+++f;var g=h+++i;var j=--k;var l=++m;"
+        },
+        {
+            "id": "regex-literal",
+            "ability": "javascript.replace",
+            "js": "var re = /a b/g;\nvar x = str.replace(/a/g, 'b');\nvar y = /^ab+c$/i.test(s);\nvar z = /[/]/;\n",
+            "php": "var re=/a b/g;var x=str.replace(/a/g,'b');var y=/^ab+c$/i.test(s);var z=/[/]/;"
+        },
+        {
+            "id": "regex-flags",
+            "ability": "javascript.replace",
+            "js": "const r = /ab+c/gi.test(s) ? /x/y : /z/u;\nconst s = /a/gimsy;\nconst t = /a/g.test(x);\n",
+            "php": "const r=/ab+c/gi.test(s)?/x/y:/z/u;const s=/a/gimsy;const t=/a/g.test(x);"
+        },
+        {
+            "id": "regex-with-slash",
+            "ability": "javascript.replace",
+            "js": "var re = /a\\/b/;\nvar s = 'x';\nvar t = /it's/;\nvar u = /a\\/*b/;\n",
+            "php": "var re=/a\\/b/;var s='x';var t=/it's/;var u=/a\\/*b/;"
+        },
+        {
+            "id": "regex-semi-brace",
+            "ability": "javascript.replace",
+            "js": "var re = /;}/;\nvar x = 1;\n",
+            "php": "var re=/}/;var x=1;"
+        },
+        {
+            "id": "regex-unicode",
+            "ability": "javascript.replace",
+            "js": "const r = /^[\\u{1F600}-\\u{1F64F}]$/u;\nconst s = /\\d+/g;\n",
+            "php": "const r=/^[\\u{1F600}-\\u{1F64F}]$/u;const s=/\\d+/g;"
+        },
+        {
+            "id": "regex-vs-division-newline",
+            "ability": "javascript.replace",
+            "js": "var a = b\n/re/.test(a)\n",
+            "php": "var a=b/re/.test(a)"
+        },
+        {
+            "id": "template-literal",
+            "ability": "javascript.replace",
+            "js": "const t = `hello ${ name }`;\nconsole.log(t);\n",
+            "php": "const t=`hello ${name}`;console.log(t);"
+        },
+        {
+            "id": "template-newline",
+            "ability": "javascript.replace",
+            "js": "const t = `hello ${ name }\n  world`;\nconsole.log(t);\n",
+            "php": "const t=`hello ${name}world`;console.log(t);"
+        },
+        {
+            "id": "template-adjacent-ws",
+            "ability": "javascript.replace",
+            "js": "const t = `hi ${ x } there`;\nconst u = `a\n  b`;\nconst v = `x`;\n",
+            "php": "const t=`hi ${x}there`;const u=`a\n  b`;const v=`x`;"
+        },
+        {
+            "id": "template-nested",
+            "ability": "javascript.replace",
+            "js": "const t = `a ${ `b ${c} d` } e`;\n",
+            "php": "const t=`a ${`b ${c}d`}e`;"
+        },
+        {
+            "id": "template-adjacent-brace",
+            "ability": "javascript.replace",
+            "js": "const t = `${a} ${b}`;\nconst u = `${a}${b}`;\nconst v = `x ${ a + b } y`;\n",
+            "php": "const t=`${a}${b}`;const u=`${a}${b}`;const v=`x ${a+b}y`;"
+        },
+        {
+            "id": "template-escape",
+            "ability": "javascript.replace",
+            "js": "const t = `a\\`b`;\nconst u = `\\${x}`;\nconst v = `a\\${x}b`;\n",
+            "php": "const t=`a\\`b`;const u=`\\${x}`;const v=`a\\${x}b`;"
+        },
+        {
+            "id": "template-only",
+            "ability": "javascript.replace",
+            "js": "`abc`",
+            "php": "`abc`"
+        },
+        {
+            "id": "tagged-template",
+            "ability": "javascript.replace",
+            "js": "const s = tag`a ${b} c`;\nconst t = String.raw`\\n`;\n",
+            "php": "const s=tag`a ${b}c`;const t=String.raw`\\n`;"
+        },
+        {
+            "id": "url-in-string",
+            "ability": "javascript.replace",
+            "js": "var u = 'https://example.com/a?b=1';\nfetch(u);\n",
+            "php": "var u='https://example.com/a?b=1';fetch(u);"
+        },
+        {
+            "id": "comment-line",
+            "ability": "javascript.replace",
+            "js": "// leading comment\nvar a = 1; // trailing comment\n/* block\n comment */ var b = 2;\n",
+            "php": "var a=1;var b=2;"
+        },
+        {
+            "id": "comment-url-protocol",
+            "ability": "javascript.replace",
+            "js": "var x = 1 // see https://example.com/x\nvar y = 2;\n",
+            "php": "var x=1\nvar y=2;"
+        },
+        {
+            "id": "comment-in-string",
+            "ability": "javascript.replace",
+            "js": "var s = 'not // a comment';\nvar t = \"/* not */\";\nvar u = 'a//b';\n",
+            "php": "var s='not // a comment';var t=\"/* not */\";var u='a//b';"
+        },
+        {
+            "id": "comment-between-signs",
+            "ability": "javascript.replace",
+            "js": "x +/* note */+y\n",
+            "php": "x++y"
+        },
+        {
+            "id": "comment-glue-identifiers",
+            "ability": "javascript.replace",
+            "js": "var a = b\n/* note */var c = d\n",
+            "php": "var a=bvar c=d"
+        },
+        {
+            "id": "comment-glue-args",
+            "ability": "javascript.replace",
+            "js": "function f(a,\n/* c */b) {\n  return a\n}\n",
+            "php": "function f(a,b){return a}"
+        },
+        {
+            "id": "comment-line-glue",
+            "ability": "javascript.replace",
+            "js": "var a = b // note\nvar c = d\n",
+            "php": "var a=b\nvar c=d"
+        },
+        {
+            "id": "comment-bang-kept",
+            "ability": "javascript.replace",
+            "js": "/*! preserved */ var a = 1;\n/*@cc_on preserved @*/ var b = 2;\n",
+            "php": "/*! preserved */ var a=1;/*@cc_on preserved @*/ var b=2;"
+        },
+        {
+            "id": "comment-in-comment",
+            "ability": "javascript.replace",
+            "js": "/* outer /* inner */ var a = 1;\n// line /* block */\nvar b = 2;\n",
+            "php": "var a=1;var b=2;"
+        },
+        {
+            "id": "comment-with-quote",
+            "ability": "javascript.replace",
+            "js": "/* it's */ var x = 1;\n// don't\nvar y = 2;\n",
+            "php": "var x=1;var y=2;"
+        },
+        {
+            "id": "comment-unterminated",
+            "ability": "javascript.replace",
+            "js": "var a = 1; /* never closed\nvar b = 2;\n",
+            "php": "var a=1;/*never closed\nvar b=2;"
+        },
+        {
+            "id": "string-semicolon-brace",
+            "ability": "javascript.replace",
+            "js": "var s = \"a;}\";\nvar x = 1;\nvar t = '};';\n",
+            "php": "var s=\"a}\";var x=1;var t='};';"
+        },
+        {
+            "id": "string-escapes",
+            "ability": "javascript.replace",
+            "js": "var s = 'it\\'s';\nvar t = \"a\\\"b\";\nvar u = 'a\\\\b';\nvar v = \"line\\nbreak\\ttab\";\n",
+            "php": "var s='it\\'s';var t=\"a\\\"b\";var u='a\\\\b';var v=\"line\\nbreak\\ttab\";"
+        },
+        {
+            "id": "string-unterminated",
+            "ability": "javascript.replace",
+            "js": "var s = 'unterminated;\nvar t = 1;\n",
+            "php": "var s='unterminated;var t=1;"
+        },
+        {
+            "id": "unicode",
+            "ability": "javascript.replace",
+            "js": "var s = 'héllo — 😀';\nvar t = `x${y}`;\nvar u = \"\\u00e9\";\n",
+            "php": "var s='héllo — 😀';var t=`x${y}`;var u=\"\\u00e9\";"
+        },
+        {
+            "id": "html-comment-wrap",
+            "ability": "javascript.replace",
+            "js": "<!--\nvar a = 1;\n//-->\n",
+            "php": "<!--var a=1;"
+        },
+        {
+            "id": "closing-script-in-string",
+            "ability": "javascript.replace",
+            "js": "var s = '</script>';\nvar t = '<div>  <span>x</span></div>';\n",
+            "php": "var s='</script>';var t='<div>  <span>x</span></div>';"
+        },
+        {
+            "id": "last-semicolon",
+            "ability": "javascript.replace",
+            "js": "(function () {\n  var a = 1;\n})();\n",
+            "php": "(function(){var a=1})();"
+        },
+        {
+            "id": "object-keys",
+            "ability": "javascript.replace",
+            "js": "var o = {'foo': 'bar', 'baz-qux': 1, 'a_b': 2, '3': 3, 'if': 4, _x: 5};\nvar p = { \"q\": 6, 'x y': 7, '': 8 };\n",
+            "php": "var o={foo:'bar','baz-qux':1,a_b:2,3:3,if:4,_x:5};var p={\"q\":6,'x y':7,'':8};"
+        },
+        {
+            "id": "member-access",
+            "ability": "javascript.replace",
+            "js": "var a = o['bar'];\nvar b = p[\"baz\"];\nvar c = x.y['z'];\nvar d = 0['x'];\nvar e = f()['g'];\nvar h = o['new'];\nvar i = o['a-b'];\nvar j = o[0];\n",
+            "php": "var a=o.bar;var b=p.baz;var c=x.y.z;var d=0.x;var e=f().g;var h=o.new;var i=o['a-b'];var j=o[0];"
+        },
+        {
+            "id": "operators",
+            "ability": "javascript.replace",
+            "js": "if (typeof a === 'string' && new Date() > 1) {\n  return\n}\n",
+            "php": "if(typeof a==='string'&&new Date()>1){return}"
+        },
+        {
+            "id": "arrow",
+            "ability": "javascript.replace",
+            "js": "const f = (a, b) => a + b;\nlist.forEach((x) => {\n  console.log(x)\n});\nconst g = async x => { await x }\n",
+            "php": "const f=(a,b)=>a+b;list.forEach((x)=>{console.log(x)});const g=async x=>{await x}"
+        },
+        {
+            "id": "in-of",
+            "ability": "javascript.replace",
+            "js": "if ('a' in obj) {\n  for (const k of list) {\n    await k;\n  }\n}\nfor (const k in o) {\n  if (k in p) delete p[k]\n}\n",
+            "php": "if('a'in obj){for(const k of list){await k}}for(const k in o){if(k in p)delete p[k]}"
+        },
+        {
+            "id": "typeof-string",
+            "ability": "javascript.replace",
+            "js": "if (typeof 'x' === 'string') {\n  return 'y'\n}\n",
+            "php": "if(typeof'x'==='string'){return'y'}"
+        },
+        {
+            "id": "class",
+            "ability": "javascript.replace",
+            "js": "class A extends B {\n  constructor(x) {\n    super(x)\n    this.y = 1\n  }\n  static async *gen() {\n    yield await this.y\n  }\n  get x() { return this.#x }\n}\n",
+            "php": "class A extends B{constructor(x){super(x)this.y=1}static async*gen(){yield await this.y}get x(){return this.#x}}"
+        },
+        {
+            "id": "private-fields",
+            "ability": "javascript.replace",
+            "js": "class A { #x = 1; get x() { return this.#x } }\n",
+            "php": "class A{#x=1;get x(){return this.#x}}"
+        },
+        {
+            "id": "optional-chain",
+            "ability": "javascript.replace",
+            "js": "const v = a?.b?.[c]?.(d) ?? e;\n",
+            "php": "const v=a?.b?.[c]?.(d)??e;"
+        },
+        {
+            "id": "exponent-spread",
+            "ability": "javascript.replace",
+            "js": "const a = b ** c;\nconst d = [...e, ...f];\nfunction g(...h) { return h }\n",
+            "php": "const a=b**c;const d=[...e,...f];function g(...h){return h}"
+        },
+        {
+            "id": "labels",
+            "ability": "javascript.replace",
+            "js": "outer: for (const a of b) {\n  continue outer\n}\n",
+            "php": "outer:for(const a of b){continue outer}"
+        },
+        {
+            "id": "get-set",
+            "ability": "javascript.replace",
+            "js": "const o = {\n  get x() { return 1 },\n  set x(v) { this._x = v },\n  async m() { await this.x }\n}\n",
+            "php": "const o={get x(){return 1},set x(v){this._x=v},async m(){await this.x}}"
+        },
+        {
+            "id": "shebang",
+            "ability": "javascript.replace",
+            "js": "#!/usr/bin/env node\nvar a = 1;\n",
+            "php": "#!/usr/bin/env node\nvar a=1;"
+        },
+        {
+            "id": "semicolon-keyword",
+            "ability": "javascript.replace",
+            "js": "do { x++ } while (x < 3)\nfor (;;) {}\n",
+            "php": "do{x++}while(x<3)for(;;){}"
+        },
+        {
+            "id": "number-literals",
+            "ability": "javascript.replace",
+            "js": "const a = 0.5 + 1e3 + 0xFF + 10n + .5 + 1_000;\nconst b = 1 .toString();\nconst c = (1).toString();\n",
+            "php": "const a=0.5+1e3+0xFF+10n+.5+1_000;const b=1.toString();const c=(1).toString();"
+        },
+        {
+            "id": "whitespace-between-words",
+            "ability": "javascript.replace",
+            "js": "return x\ntypeof   y\nnew    Date()\ncase   1:\nelse\n{\n}\n",
+            "php": "return x\ntypeof   y\nnew    Date()case   1:else{}"
+        },
+        {
+            "id": "object-multiline",
+            "ability": "javascript.replace",
+            "js": "const o = {\n  a: 1,\n  b: [1, 2],\n  c() {\n    return 3\n  },\n}\n",
+            "php": "const o={a:1,b:[1,2],c(){return 3},}"
+        },
+        {
+            "id": "newline-asi-paren",
+            "ability": "javascript.replace",
+            "js": "var a = b\n(function () {\n  console.log('x')\n})()\n",
+            "php": "var a=b(function(){console.log('x')})()"
+        },
+        {
+            "id": "newline-asi-array",
+            "ability": "javascript.replace",
+            "js": "var a = b\n[0].forEach(x)\n",
+            "php": "var a=b[0].forEach(x)"
+        },
+        {
+            "id": "newline-asi-template",
+            "ability": "javascript.replace",
+            "js": "var a = b\n`t${a}`\n",
+            "php": "var a=b\n`t${a}`"
+        },
+        {
+            "id": "newline-asi-string",
+            "ability": "javascript.replace",
+            "js": "var a = b\n'strict'\n",
+            "php": "var a=b'strict'"
+        },
+        {
+            "id": "newline-not",
+            "ability": "javascript.replace",
+            "js": "var a = b\n!function () {\n  console.log('x')\n}()\n",
+            "php": "var a=b!function(){console.log('x')}()"
+        },
+        {
+            "id": "newline-plusplus",
+            "ability": "javascript.replace",
+            "js": "const a = b\n++c\n",
+            "php": "const a=b++c"
+        },
+        {
+            "id": "newline-minus",
+            "ability": "javascript.replace",
+            "js": "var a = b\n-a\n",
+            "php": "var a=b-a"
+        },
+        {
+            "id": "newline-plus",
+            "ability": "javascript.replace",
+            "js": "var a = b\n+a\n",
+            "php": "var a=b+a"
+        },
+        {
+            "id": "postfix-newline-paren",
+            "ability": "javascript.replace",
+            "js": "x++\n(y)\n",
+            "php": "x++(y)"
+        },
+        {
+            "id": "return-object",
+            "ability": "javascript.replace",
+            "js": "function f() {\n  return\n  {\n    a: 1\n  }\n}\n",
+            "php": "function f(){return{a:1}}"
+        },
+        {
+            "id": "return-paren",
+            "ability": "javascript.replace",
+            "js": "function f() {\n  return\n  (a)\n}\n",
+            "php": "function f(){return(a)}"
+        },
+        {
+            "id": "return-plus",
+            "ability": "javascript.replace",
+            "js": "function f() {\n  return\n  +a\n}\n",
+            "php": "function f(){return+a}"
+        },
+        {
+            "id": "throw-newline",
+            "ability": "javascript.replace",
+            "js": "throw\nnew Error('x')\n",
+            "php": "throw\nnew Error('x')"
+        },
+        {
+            "id": "yield-newline",
+            "ability": "javascript.replace",
+            "js": "function* g() {\n  yield\n  (a)\n}\n",
+            "php": "function*g(){yield(a)}"
+        },
+        {
+            "id": "number-dot-newline",
+            "ability": "javascript.replace",
+            "js": "x = 1\n.toString()\n",
+            "php": "x=1.toString()"
+        },
+        {
+            "id": "arrow-newline",
+            "ability": "javascript.replace",
+            "js": "const f = a\n=> a\n",
+            "php": "const f=a=>a"
+        },
+        {
+            "id": "semicolon-asi-var",
+            "ability": "javascript.replace",
+            "js": "var a = 1\nvar b = 2\n",
+            "insert_semicolon": true,
+            "php": "var a=1;var b=2;"
+        },
+        {
+            "id": "semicolon-asi-return",
+            "ability": "javascript.replace",
+            "js": "function f() {\n  return 1\n}\nf()\n",
+            "insert_semicolon": true,
+            "php": "function f(){return 1};f();"
+        },
+        {
+            "id": "semicolon-asi-array-object",
+            "ability": "javascript.replace",
+            "js": "const arr = [\n  1,\n  2,\n]\nconst o = {\n  a: 1,\n}\n",
+            "insert_semicolon": true,
+            "php": "const arr=[1,2,];const o={a:1,};"
+        },
+        {
+            "id": "semicolon-asi-if-else",
+            "ability": "javascript.replace",
+            "js": "if (a) {\n  b()\n} else {\n  c()\n}\ntry {\n  d()\n} catch (e) {\n}\n",
+            "insert_semicolon": true,
+            "php": "if(a){b()}else{c()};try{d()}catch(e){};"
+        },
+        {
+            "id": "semicolon-asi-chain",
+            "ability": "javascript.replace",
+            "js": "var x = a\n  .b()\n  .c()\ndo {\n  x++\n} while (x < 3)\n",
+            "insert_semicolon": true,
+            "php": "var x=a.b().c();do{x++}while(x<3);"
+        },
+        {
+            "id": "semicolon-asi-template",
+            "ability": "javascript.replace",
+            "js": "const t = `a\nb`;\nconst u = `c\nd`;\n",
+            "insert_semicolon": true,
+            "php": "const t=`ab`;const u=`cd`;"
+        },
+        {
+            "id": "semicolon-asi-comment",
+            "ability": "javascript.replace",
+            "js": "// comment\n/* block */\nvar a = 1 // trailing\nvar b = 2\n",
+            "insert_semicolon": true,
+            "php": "var a=1;var b=2;"
+        },
+        {
+            "id": "semicolon-asi-brace",
+            "ability": "javascript.replace",
+            "js": "const o = {\n  a: 1\n}\nconsole.log(o.a)\n",
+            "insert_semicolon": true,
+            "php": "const o={a:1};console.log(o.a);"
+        },
+        {
+            "id": "semicolon-asi-multiline-call",
+            "ability": "javascript.replace",
+            "js": "fetch(url, {\n  method: 'POST',\n})\n  .then(r => r.json())\n  .then(data => {\n    console.log(data)\n  })\n",
+            "insert_semicolon": true,
+            "php": "fetch(url,{method:'POST',}).then(r=>r.json()).then(data=>{console.log(data)});"
+        },
+        {
+            "id": "semicolon-asi-map",
+            "ability": "javascript.replace",
+            "js": "const x = [1, 2, 3]\n  .map(n => n * 2)\n  .filter(n => n > 2)\nconsole.log(x)\n",
+            "insert_semicolon": true,
+            "php": "const x=[1,2,3].map(n=>n*2).filter(n=>n>2);console.log(x);"
+        },
+        {
+            "id": "semicolon-asi-else-if-lines",
+            "ability": "javascript.replace",
+            "js": "if (a) {\n  b()\n}\nelse if (c) {\n  d()\n}\nelse {\n  e()\n}\n",
+            "insert_semicolon": true,
+            "php": "if(a){b()}else if(c){d()}else{e()};"
+        },
+        {
+            "id": "semicolon-asi-string-slashslash",
+            "ability": "javascript.replace",
+            "js": "var s = 'a//b';\nvar t = 'x';\n",
+            "insert_semicolon": true,
+            "php": "var s='a;\nvar t = 'x';"
+        },
+        {
+            "id": "semicolon-asi-blank-lines",
+            "ability": "javascript.replace",
+            "js": "var a = 1\n\n\nvar b = 2\n\n",
+            "insert_semicolon": true,
+            "php": "var a=1;var b=2;"
+        },
+        {
+            "id": "semicolon-asi-last-line",
+            "ability": "javascript.replace",
+            "js": "var a = 1",
+            "insert_semicolon": true,
+            "php": "var a=1;"
+        },
+        {
+            "id": "semicolon-asi-class",
+            "ability": "javascript.replace",
+            "js": "class A {\n  m() {\n    return 1\n  }\n}\nnew A()\n",
+            "insert_semicolon": true,
+            "php": "class A{m(){return 1}};new A();"
+        },
+        {
+            "id": "guard-signs",
+            "ability": "javascript.replace",
+            "js": "var a = 1 - -1;\nvar b = a - -x;\nvar c = b + +c;\nvar d = e + ++f;\n",
+            "guard": "D7",
+            "assert": "rust",
+            "rust": "var a=1 - -1;var b=a - -x;var c=b + +c;var d=e + ++f;",
+            "php": "var a=1--1;var b=a--x;var c=b++c;var d=e+++f;"
+        },
+        {
+            "id": "guard-asi-not",
+            "ability": "javascript.replace",
+            "js": "var a = b\n!b\n",
+            "guard": "D7",
+            "assert": "rust",
+            "rust": "var a=b\n!b",
+            "php": "var a=b!b"
+        },
+        {
+            "id": "guard-asi-string",
+            "ability": "javascript.replace",
+            "js": "var a = b\n'strict'\n",
+            "guard": "D7",
+            "assert": "rust",
+            "rust": "var a=b\n'strict'",
+            "php": "var a=b'strict'"
+        },
+        {
+            "id": "guard-asi-plusplus",
+            "ability": "javascript.replace",
+            "js": "var a = b\n++a\n",
+            "guard": "D7",
+            "assert": "rust",
+            "rust": "var a=b\n++a",
+            "php": "var a=b++a"
+        },
+        {
+            "id": "guard-asi-regex",
+            "ability": "javascript.replace",
+            "js": "var a = b\n/re/.test(a)\n",
+            "guard": "D7",
+            "assert": "rust",
+            "rust": "var a=b\n/re/.test(a)",
+            "php": "var a=b/re/.test(a)"
+        },
+        {
+            "id": "guard-asi-return-object",
+            "ability": "javascript.replace",
+            "js": "function f() {\n  return\n  {\n    a: 1\n  }\n}\n",
+            "guard": "D7",
+            "assert": "rust",
+            "rust": "function f(){return\n{a:1}}",
+            "php": "function f(){return{a:1}}"
+        },
+        {
+            "id": "guard-asi-postfix-paren",
+            "ability": "javascript.replace",
+            "js": "x++\n(y)\n",
+            "guard": "D7",
+            "assert": "rust",
+            "rust": "x++\n(y)",
+            "php": "x++(y)"
+        },
+        {
+            "id": "guard-number-dot",
+            "ability": "javascript.replace",
+            "js": "const b = 1 .toString();\nconst c = 1\n.toString();\n",
+            "guard": "D7",
+            "assert": "rust",
+            "rust": "const b=1 .toString();const c=1\n.toString();",
+            "php": "const b=1.toString();const c=1.toString();"
+        },
+        {
+            "id": "guard-template-newline",
+            "ability": "javascript.replace",
+            "js": "const t = `hello ${ name }\n  world`;\n",
+            "guard": "D8",
+            "assert": "rust",
+            "rust": "const t=`hello ${name}\n  world`",
+            "php": "const t=`hello ${name}world`;"
+        },
+        {
+            "id": "guard-template-adjacent",
+            "ability": "javascript.replace",
+            "js": "const t = `hi ${ x } there`;\nconst u = `a\n  b`;\n",
+            "guard": "D8",
+            "assert": "rust",
+            "rust": "const t=`hi ${x} there`;const u=`a\n  b`",
+            "php": "const t=`hi ${x}there`;const u=`a\n  b`;"
+        },
+        {
+            "id": "guard-regex-semicolon",
+            "ability": "javascript.replace",
+            "js": "var re = /;}/;\nvar s = \"a;}\";\n",
+            "guard": "D8",
+            "assert": "rust",
+            "rust": "var re=/;}/;var s=\"a;}\"",
+            "php": "var re=/}/;var s=\"a}\";"
+        },
+        {
+            "id": "guard-comment-glue",
+            "ability": "javascript.replace",
+            "js": "var a = b\n/* note */var c = d\nx +/* note */+y\n",
+            "guard": "D9",
+            "assert": "rust",
+            "rust": "var a=b\nvar c=d\nx + +y",
+            "php": "var a=bvar c=d\nx++y"
+        }
+    ]
+}

@@ -125,6 +125,10 @@ final class Run
             $app['config']->set('minify.' . $key, $value);
         }
 
+        if (($case['seed'] ?? null) !== null) {
+            mt_srand((int) $case['seed']);
+        }
+
         return self::result(Boot::request($app, $case['method'] ?? 'GET', $case['uri']));
     }
 

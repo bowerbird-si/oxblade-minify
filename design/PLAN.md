@@ -229,7 +229,7 @@ enabled stages run over it in a fixed order, the HTML stage last.
 
 | Stage | What it does |
 | --- | --- |
-| JS | A `script` that is empty, has `ignore--minify`, or has a `type` that isn't a JavaScript MIME type (`text/javascript`, `application/javascript`, `text/ecmascript`, `application/ecmascript`, `module`) or empty is left as it is (D4, D19). Otherwise `javascript::replace`. |
+| JS | A `script` that is empty, has `ignore--minify`, or has a `type` that isn't a JavaScript MIME type (`text/javascript`, `application/javascript`, `text/ecmascript`, `application/ecmascript`, `module`) or empty is left as it is (D19), with one exception: `application/ld+json` is minified when `skip_ld_json` is false, as in PHP. A skipped `application/ld+json` script is never touched by any stage (D4). Otherwise `javascript::replace`. |
 | CSS | A `style` that is empty or has `ignore--minify` is left as it is; otherwise `css::replace` with `insert_semicolon.css` (D18). |
 | HTML | The rules of 3.4. `script` and `style` contents are opaque, except that whitespace runs outside literals collapse to one space and the ends are trimmed when the JS or CSS stage already ran for that element, which is what PHP's HTML expressions do to an already-minified element (D5). |
 

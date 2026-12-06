@@ -1,0 +1,659 @@
+{
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.4.27",
+        "packages": {
+            "brick/math": "1.0.0",
+            "carbonphp/carbon-doctrine-types": "3.2.1",
+            "composer/semver": "3.6.0",
+            "dflydev/dot-access-data": "v3.0.3",
+            "doctrine/inflector": "2.1.1",
+            "doctrine/lexer": "3.0.3",
+            "dragonmantank/cron-expression": "v3.6.1",
+            "egulias/email-validator": "4.0.5",
+            "fahlisaputra/laravel-minify": "v1.2.5",
+            "fruitcake/php-cors": "v1.4.0",
+            "graham-campbell/result-type": "v1.2.0",
+            "guzzlehttp/guzzle": "8.6.2",
+            "guzzlehttp/promises": "3.2.0",
+            "guzzlehttp/psr7": "3.6.1",
+            "guzzlehttp/uri-template": "v2.0.1",
+            "laravel/framework": "v13.45.0",
+            "laravel/prompts": "v0.3.28",
+            "laravel/serializable-closure": "v2.2.0",
+            "league/commonmark": "2.10.11",
+            "league/config": "v1.2.0",
+            "league/flysystem": "3.36.0",
+            "league/flysystem-local": "3.35.3",
+            "league/mime-type-detection": "1.17.0",
+            "league/uri": "7.10.1",
+            "league/uri-interfaces": "7.10.1",
+            "monolog/monolog": "3.13.0",
+            "nesbot/carbon": "3.15.2",
+            "nette/schema": "v1.4.0",
+            "nette/utils": "v4.1.6",
+            "nunomaduro/termwind": "v2.4.1",
+            "orchestra/sidekick": "v1.2.23",
+            "orchestra/testbench-core": "v11.6.2",
+            "phpoption/phpoption": "1.10.0",
+            "psr/clock": "1.0.0",
+            "psr/container": "2.0.2",
+            "psr/event-dispatcher": "1.0.0",
+            "psr/http-client": "1.0.3",
+            "psr/http-factory": "1.1.0",
+            "psr/http-message": "2.0",
+            "psr/log": "3.0.2",
+            "psr/simple-cache": "3.0.0",
+            "ramsey/collection": "2.1.1",
+            "ramsey/uuid": "4.10.0",
+            "symfony/clock": "v8.2.0",
+            "symfony/console": "v8.2.0",
+            "symfony/css-selector": "v8.2.0",
+            "symfony/deprecation-contracts": "v3.8.1",
+            "symfony/error-handler": "v8.2.0",
+            "symfony/event-dispatcher": "v8.2.0",
+            "symfony/event-dispatcher-contracts": "v3.8.1",
+            "symfony/finder": "v8.2.0",
+            "symfony/http-foundation": "v8.2.0",
+            "symfony/http-kernel": "v8.2.0",
+            "symfony/mailer": "v8.2.0",
+            "symfony/mime": "v8.2.0",
+            "symfony/polyfill-ctype": "v1.37.0",
+            "symfony/polyfill-deepclone": "v1.44.1",
+            "symfony/polyfill-intl-grapheme": "v1.44.1",
+            "symfony/polyfill-intl-idn": "v1.43.0",
+            "symfony/polyfill-intl-normalizer": "v1.43.0",
+            "symfony/polyfill-mbstring": "v1.44.1",
+            "symfony/polyfill-php80": "v1.43.0",
+            "symfony/polyfill-php82": "v1.43.0",
+            "symfony/polyfill-php83": "v1.44.1",
+            "symfony/polyfill-php84": "v1.43.0",
+            "symfony/polyfill-php85": "v1.44.0",
+            "symfony/polyfill-php86": "v1.44.1",
+            "symfony/polyfill-time": "v1.42.0",
+            "symfony/process": "v8.2.0",
+            "symfony/routing": "v8.2.0",
+            "symfony/service-contracts": "v3.8.1",
+            "symfony/string": "v8.2.0",
+            "symfony/translation": "v8.2.0",
+            "symfony/translation-contracts": "v3.8.1",
+            "symfony/uid": "v8.2.0",
+            "symfony/var-dumper": "v8.2.0",
+            "tijsverkoyen/css-to-inline-styles": "v2.4.0",
+            "vlucas/phpdotenv": "v5.8.1",
+            "voku/portable-ascii": "2.1.1"
+        },
+        "libxml2": "2.9.14",
+        "pcre2": "10.44 2024-06-07"
+    },
+    "group": "css",
+    "description": "CSS::replace on stylesheets: every rule of the eleven passes, with and without the semicolon inserter.",
+    "cases": [
+        {
+            "id": "basic",
+            "ability": "css.replace",
+            "css": "body {\n    font-family: 'Figtree', sans-serif;\n    color: #336699;\n    background-position: 0;\n    margin: 0 0 0 0;\n}\n/* a comment */\n.a { border: none; }\n@media (min-width: 600px) {\n    .b { color: red !important; }\n}",
+            "php": "body{font-family:Figtree,sans-serif;color:#336699;background-position:0 0;margin:0}.a{border:0}@media (min-width:600px){.b{color:red!important}}"
+        },
+        {
+            "id": "empty",
+            "ability": "css.replace",
+            "css": "",
+            "php": ""
+        },
+        {
+            "id": "whitespace-only",
+            "ability": "css.replace",
+            "css": "  \n\t \r\n",
+            "php": ""
+        },
+        {
+            "id": "no-final-newline",
+            "ability": "css.replace",
+            "css": ".a { color: red }",
+            "php": ".a{color:red}"
+        },
+        {
+            "id": "tabs",
+            "ability": "css.replace",
+            "css": "\t.a\t{\t\tcolor\t:\tred\t;\t}\t\n",
+            "php": ".a{color:red}"
+        },
+        {
+            "id": "crlf",
+            "ability": "css.replace",
+            "css": ".a {\r\n  color: red;\r\n}\r\n",
+            "php": ".a{color:red}"
+        },
+        {
+            "id": "lone-cr",
+            "ability": "css.replace",
+            "css": ".a {\r  color: red;\r}\r",
+            "php": ".a{color:red}"
+        },
+        {
+            "id": "form-feed",
+            "ability": "css.replace",
+            "css": ".a {\f  color: red;\f}\f",
+            "php": ".a{color:red}"
+        },
+        {
+            "id": "vertical-tab",
+            "ability": "css.replace",
+            "css": ".a {\u000b  color: red;\u000b}\u000b",
+            "php": ".a{color:red}"
+        },
+        {
+            "id": "comment-block-removed",
+            "ability": "css.replace",
+            "css": "/*! first */ .a{color:red} /* gone */\n.b{color:blue} /* mid\nline */\n",
+            "php": "/*! first */ .a{color:red}.b{color:blue}"
+        },
+        {
+            "id": "comment-bang-kept",
+            "ability": "css.replace",
+            "css": "/*! preserved */ .a{color:red}\n/*!* nested stars ** */ .b{}\n",
+            "php": "/*! preserved */ .a{color:red}/*!* nested stars ** */ .b{}"
+        },
+        {
+            "id": "comment-cc-kept",
+            "ability": "css.replace",
+            "css": "/*@cc_on kept */ .a{color:red}\n",
+            "php": ".a{color:red}"
+        },
+        {
+            "id": "comment-bang-after-ws",
+            "ability": "css.replace",
+            "css": ".a { color: red /*! keep */; }\n.b { /* remove */ color: blue /*@cc_on keep*/; }\n",
+            "php": ".a{color:red /*! keep */}.b{color:blue}"
+        },
+        {
+            "id": "comment-unterminated",
+            "ability": "css.replace",
+            "css": ".a { color: red; }\n/* never closed .b { color: blue }\n",
+            "php": ".a{color:red}/* never closed .b{color:blue}"
+        },
+        {
+            "id": "comment-with-quotes",
+            "ability": "css.replace",
+            "css": "/* \"not a string\" 'neither' */ .a { color: red }\n",
+            "php": ".a{color:red}"
+        },
+        {
+            "id": "comment-between-selector-and-block",
+            "ability": "css.replace",
+            "css": ".a\n/* c */\n{\n  color: red\n}\n",
+            "php": ".a{color:red}"
+        },
+        {
+            "id": "comment-only",
+            "ability": "css.replace",
+            "css": "/* just a comment */\n",
+            "php": ""
+        },
+        {
+            "id": "comment-two-adjacent",
+            "ability": "css.replace",
+            "css": "/* a *//* b */ .a{color:red}\n",
+            "php": ".a{color:red}"
+        },
+        {
+            "id": "comment-leading-trailing",
+            "ability": "css.replace",
+            "css": "  /* lead */ .a{color:red} /* trail */  \n",
+            "php": ".a{color:red}"
+        },
+        {
+            "id": "string-double",
+            "ability": "css.replace",
+            "css": ".a::before { content: \"a; } b\"; }\n",
+            "php": ".a::before{content:\"a; } b\"}"
+        },
+        {
+            "id": "string-single",
+            "ability": "css.replace",
+            "css": ".a::before { content: 'a; } b'; }\n",
+            "php": ".a::before{content:'a; } b'}"
+        },
+        {
+            "id": "string-single-word",
+            "ability": "css.replace",
+            "css": ".a::after { content: \"hello\"; }\n.b::before { content: 'x'; }\n.c::after { content:\"hello\"; }\n",
+            "php": ".a::after{content:\"hello\"}.b::before{content:'x'}.c::after{content:\"hello\"}"
+        },
+        {
+            "id": "string-font-family",
+            "ability": "css.replace",
+            "css": "body { font-family: \"Open Sans\", 'Helvetica Neue', Arial, sans-serif; }\n.h { font-family: 'Lato'; }\n.g { font-family: \"Open-Sans\"; }\n",
+            "php": "body{font-family:\"Open Sans\",'Helvetica Neue',Arial,sans-serif}.h{font-family:Lato}.g{font-family:Open-Sans}"
+        },
+        {
+            "id": "string-escapes",
+            "ability": "css.replace",
+            "css": ".a { content: 'a\\\\b'; font-family: \"x\\\\y\"; content: \"q\\\"z\"; }\n",
+            "php": ".a{content:'a\\\\b';font-family:\"x\\\\y\";content:\"q\\z}"
+        },
+        {
+            "id": "string-unterminated",
+            "ability": "css.replace",
+            "css": ".a { font-family: \"Open Sans;color:red}\n.b { color: blue; }\n",
+            "php": ".a{font-family:\"Open Sans;color:red}.b{color:blue}"
+        },
+        {
+            "id": "string-comment-lookalike",
+            "ability": "css.replace",
+            "css": ".a::before { content: \"/* not a comment */\"; }\n.b::after { content: 'url(x.png)'; }\n",
+            "php": ".a::before{content:\"/* not a comment */\"}.b::after{content:'url(x.png)'}"
+        },
+        {
+            "id": "string-content-brace",
+            "ability": "css.replace",
+            "css": ".x::before { content: \"} { /* x */\"; }\n.b { content: \"{\"; }\n.c { content: \"\"; }\n",
+            "php": ".x::before{content:\"} { /* x */\"}.b{content:\"{\"}.c{content:\"\"}"
+        },
+        {
+            "id": "string-unicode",
+            "ability": "css.replace",
+            "css": ".a::before { content: \"é — 😀 ü\"; }\n/* ü comment */\n",
+            "php": ".a::before{content:\"é — 😀 ü\"}"
+        },
+        {
+            "id": "ws-descendant-combinators",
+            "ability": "css.replace",
+            "css": "div > p + span ~ a , b\n{\n  color : red ;\n}\n",
+            "php": "div>p + span~a,b{color:red}"
+        },
+        {
+            "id": "ws-runs-before-digits",
+            "ability": "css.replace",
+            "css": ".a { margin: 3px  10px   0   20px; }\n.b { padding: 1px 2px; }\n.c { margin: 0   auto; }\n",
+            "php": ".a{margin:3px 10px 0 20px}.b{padding:1px 2px}.c{margin:0 auto}"
+        },
+        {
+            "id": "ws-tab-before-digit",
+            "ability": "css.replace",
+            "css": ".a{margin:\t10px}\n",
+            "php": ".a{margin:10px}"
+        },
+        {
+            "id": "ws-newline-before-digit",
+            "ability": "css.replace",
+            "css": ".a{margin:\n10px}\n",
+            "php": ".a{margin:10px}"
+        },
+        {
+            "id": "ws-runs-between-letters",
+            "ability": "css.replace",
+            "css": ".a\n  .b\n{\tcolor\n:\nred\n}\n",
+            "php": ".a\n.b{color:red}"
+        },
+        {
+            "id": "ws-around-brackets",
+            "ability": "css.replace",
+            "css": ".a{transform:translate( 10px , 20px ) ;}\n.b { content: [ x ] ( y ) }\n",
+            "php": ".a{transform:translate(10px,20px)}.b{content:[x] (y)}"
+        },
+        {
+            "id": "ws-around-colon",
+            "ability": "css.replace",
+            "css": ".a{min-width: 600px;color: red;margin:0 auto}\n.b{min-width : 600px;color : red}\n",
+            "php": ".a{min-width:600px;color:red;margin:0 auto}.b{min-width:600px;color:red}"
+        },
+        {
+            "id": "ws-pseudo-class-spaces",
+            "ability": "css.replace",
+            "css": "a : hover { color : red }\nb : focus{}\n",
+            "php": "a :hover{color:red}b :focus{}"
+        },
+        {
+            "id": "ws-attribute-operators",
+            "ability": "css.replace",
+            "css": "a[href ~= \"x\"]{color:red}\nb[data-x |= y]{color:blue}\nc[href ^= z]{color:green}\nd[href $= w]{color:teal}\ne[href *= v]{color:gray}\nf[href = u]{color:silver}\n",
+            "php": "a[href~=x]{color:red}b[data-x|=y]{color:blue}c[href^=z]{color:green}d[href$=w]{color:teal}e[href*=v]{color:gray}f[href=u]{color:silver}"
+        },
+        {
+            "id": "ws-semicolon-before-brace",
+            "ability": "css.replace",
+            "css": ".a { color: red ; }\n.b { ; }\n.c { color: blue;\n}\n",
+            "php": ".a{color:red}.c{color:blue}"
+        },
+        {
+            "id": "ws-trailing-semicolon",
+            "ability": "css.replace",
+            "css": ".a { color: red; ; }\n.b { color: blue;; }\n",
+            "php": ".a{color:red;}.b{color:blue;}"
+        },
+        {
+            "id": "ws-selector-leading",
+            "ability": "css.replace",
+            "css": "   .a   >   .b   +   .c   ~   .d   ,   .e   \n  {  \n  color   :   red   ;  \n  }  \n",
+            "php": ".a>.b + .c~.d,.e{color:red}"
+        },
+        {
+            "id": "ws-calc",
+            "ability": "css.replace",
+            "css": ".a { width: calc( 100% - 10px ); padding: calc(1rem + 2em); margin: calc(10px) calc(20px); }\n.b { width: calc(100% / 3); aspect-ratio: 16 / 9; grid-column: 1 / -1; }\n",
+            "php": ".a{width:calc(100% - 10px);padding:calc(1rem + 2em);margin:calc(10px) calc(20px)}.b{width:calc(100% / 3);aspect-ratio:16 / 9;grid-column:1 / -1}"
+        },
+        {
+            "id": "number-leading-zero",
+            "ability": "css.replace",
+            "css": ".a { margin: 0.5em 0.25rem -0.5px 0px 0; opacity: 0.6; transition: all 0.30s ease-in-out; }\n",
+            "php": ".a{margin:.5em .25rem -.5px 0 0;opacity:.6;transition:all .30s ease-in-out}"
+        },
+        {
+            "id": "number-plus-and-zeros",
+            "ability": "css.replace",
+            "css": ".a { margin: -0.5px; top: +0.5px; width: 00.5px; height: 0.0px; flex: 1 1 0.000; opacity: 0.50; z-index: 0; }\n",
+            "php": ".a{margin:-.5px;top:+0.5px;width:.5px;height:.0px;flex:1 1 .000;opacity:.50;z-index:0}"
+        },
+        {
+            "id": "number-after-bracket",
+            "ability": "css.replace",
+            "css": ".a { color: rgba(0.5,0.5,0.5,1); }\n.b { background: hsla(0.5, 0.5, 0.5, 0.5); }\n",
+            "php": ".a{color:rgba(0.5,.5,.5,1)}.b{background:hsla(0.5,.5,.5,.5)}"
+        },
+        {
+            "id": "zero-units",
+            "ability": "css.replace",
+            "css": ".a { margin: 0em; top: 0vh; width: 10px; height: 0%; background-position: 0; transform: translate(0px, 0); }\n.b { padding: 0px 0em 0% 0pt 0rem 0vh 0vw 0cm 0mm 0in 0pc 0ex 0ch 0vmin 0vmax 0; }\n.c { margin:0px; top:0PX; left: 0ex; }\n.d { width: 10px0px; }\n",
+            "php": ".a{margin:0;top:0;width:10px;height:0;background-position:0 0;transform:translate(0px,0)}.b{padding:0 0 0 0 0rem 0 0 0 0 0 0 0 0ch 0vmin 0vmax 0}.c{margin:0;top:0;left:0}.d{width:10px0px}"
+        },
+        {
+            "id": "zero-shorthand",
+            "ability": "css.replace",
+            "css": ".a { margin: 0 0 0 0; padding: 0 0 0 0; }\n.b { margin: 0 0; }\n.c { margin: 0 0 0 0 0; }\n.d { margin: 0 0 !important; }\n.e { margin:0 0;}\n.f { margin: 0\t0; }\n.g { margin: 0  0; }\n.h { margin: -0 0; }\n",
+            "php": ".a{margin:0;padding:0}.b{margin:0}.c{margin:0 0 0 0 0}.d{margin:0!important}.e{margin:0}.f{margin:0}.g{margin:0}.h{margin:-0 0}"
+        },
+        {
+            "id": "background-position-zero",
+            "ability": "css.replace",
+            "css": ".a { background-position: 0; }\n.b { background-position:0}\n.c { BACKGROUND-POSITION: 0; }\n.d { background-position: 0 0; }\n.e { background-position: 0 center; }\n",
+            "php": ".a{background-position:0 0}.b{background-position:0 0}.c{BACKGROUND-POSITION:0 0}.d{background-position:0 0}.e{background-position:0 center}"
+        },
+        {
+            "id": "hex-colours",
+            "ability": "css.replace",
+            "css": ".a { color: #aabbcc; }\n.b { color: #AABBCC; }\n.c { color: #123456; }\n.d { color: #abcd; }\n.e { color: #abcdef; }\n.f { color: #ABCDEF; }\n.g { color:#aabbcc}\n.h { color: #aaa; }\n.i { color: #aaaaaa; }\n.j { color: #aAbBcC; }\n.k { color: #aabbccdd; }\n.l { color: #aabbccddeeff; }\n.m { background: #aabbcc, #112233; }\n.n { border-color: -#aabbcc; }\n.o { color: x#aabbcc; }\n",
+            "php": ".a{color:#abc}.b{color:#ABC}.c{color:#123456}.d{color:#abcd}.e{color:#abcdef}.f{color:#ABCDEF}.g{color:#abc}.h{color:#aaa}.i{color:#aaa}.j{color:#abc}.k{color:#abcdd}.l{color:#abcddeeff}.m{background:#abc,#123}.n{border-color:-#abc}.o{color:x#aabbcc}"
+        },
+        {
+            "id": "border-none",
+            "ability": "css.replace",
+            "css": ".a { border: none; }\n.b { outline: none; }\n.c { border: none !important; }\n.d { border:none}\n.e { BORDER: none; }\n.f { border: none; outline: none; }\n.g { border-top: none; }\n.h { background: none; }\n.i { border : none; }\n.j { border: nonex; }\n",
+            "php": ".a{border:0}.b{outline:0}.c{border:0!important}.d{border:0}.e{BORDER:none}.f{border:0;outline:0}.g{border-top:none}.h{background:none}.i{border:0}.j{border:nonex}"
+        },
+        {
+            "id": "important",
+            "ability": "css.replace",
+            "css": ".a { color: red !important; }\n.b { color: red ! important; }\n.c { color: red !IMPORTANT; }\n.d { color: red !importantx; }\n.e { color: red  !  important ; }\n",
+            "php": ".a{color:red!important}.b{color:red ! important}.c{color:red!IMPORTANT}.d{color:red !importantx}.e{color:red ! important}"
+        },
+        {
+            "id": "empty-rules",
+            "ability": "css.replace",
+            "css": ".a {}\n.b { }\n.c\n{\n}\n@media print {\n  .d {\n  }\n}\n.e { color: red; }\n/* comment */\n.f { }\n.g{},.h{}\n.i { } .j { }\n",
+            "php": ".b{}@media print{}.e{color:red}.g{}.i{}"
+        },
+        {
+            "id": "empty-nested",
+            "ability": "css.replace",
+            "css": "@media print { .a { } }\n@supports (display: grid) {}\n.k{}\n",
+            "php": "@media print{}@supports (display:grid){}"
+        },
+        {
+            "id": "selectors",
+            "ability": "css.replace",
+            "css": "a[href^=\"http\"]:hover::after { content: \"\"; }\ninput[type=\"checkbox\" i] { accent-color: red; }\n[title~=\"hello world\"] { color: red; }\n[data-x=\"a b\"] { color: blue; }\na[href^=\"https://\"] { color: navy; }\na[href^=http] { color: maroon; }\n[type=text] { color: teal; }\ninput[type = \"text\"] { color: red; }\n",
+            "php": "a[href^=http]:hover::after{content:\"\"}input[type=checkbox i]{accent-color:red}[title~=\"hello world\"]{color:red}[data-x=\"a b\"]{color:blue}a[href^=\"https://\"]{color:navy}a[href^=http]{color:maroon}[type=text]{color:teal}input[type=text]{color:red}"
+        },
+        {
+            "id": "selector-attribute-unquoted",
+            "ability": "css.replace",
+            "css": "a[href^=http]{color:red}\n.b[data-x=a]{color:blue}\n.c[lang=en]{color:green}\n.d[data-x=\"123\"]{color:gray}\n.e[data-x=\"a-b_c\"]{color:silver}\n",
+            "php": "a[href^=http]{color:red}.b[data-x=a]{color:blue}.c[lang=en]{color:green}.d[data-x=\"123\"]{color:gray}.e[data-x=a-b_c]{color:silver}"
+        },
+        {
+            "id": "at-media",
+            "ability": "css.replace",
+            "css": "@media screen and (min-width: 600px) and (max-width: 900px) { .a { color: red } }\n@media only screen and (orientation: landscape)\n{\n  .b { color: blue }\n}\n@media screen\nand (max-width: 600px)\n{\n  .c { color: green }\n}\n@media print, screen { .d { color: red } }\n",
+            "php": "@media screen and (min-width:600px) and (max-width:900px){.a{color:red}}@media only screen and (orientation:landscape){.b{color:blue}}@media screen\nand (max-width:600px){.c{color:green}}@media print,screen{.d{color:red}}"
+        },
+        {
+            "id": "at-supports",
+            "ability": "css.replace",
+            "css": "@supports (display: grid) and (not (display: inline-grid)) { .a { display: grid } }\n@supports not (display: grid) { .a { float: left } }\n",
+            "php": "@supports (display:grid) and (not (display:inline-grid)){.a{display:grid}}@supports not (display:grid){.a{float:left}}"
+        },
+        {
+            "id": "at-font-face",
+            "ability": "css.replace",
+            "css": "@font-face {\n  font-family: 'Inter';\n  src: url('/fonts/inter.woff2') format('woff2'),\n       url(\"/fonts/inter.woff\") format(\"woff\");\n  unicode-range: U+0025-00FF, U+0131, U+0152-0153;\n  font-display: swap;\n}\n",
+            "php": "@font-face{font-family:Inter;src:url(/fonts/inter.woff2) format('woff2'),url(/fonts/inter.woff) format(\"woff\");unicode-range:U+0025-00FF,U+0131,U+0152-0153;font-display:swap}"
+        },
+        {
+            "id": "at-keyframes",
+            "ability": "css.replace",
+            "css": "@keyframes spin {\n  from { transform: rotate(0deg); }\n  to { transform: rotate(360deg); }\n}\n@media (prefers-reduced-motion: reduce) {\n  * { animation: none !important; }\n}\n",
+            "php": "@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){*{animation:none!important}}"
+        },
+        {
+            "id": "at-import-namespace",
+            "ability": "css.replace",
+            "css": "@charset \"UTF-8\";\n@import url(\"a.css\") screen and (min-width: 600px);\n@import 'b.css';\n@namespace svg url(http://www.w3.org/2000/svg);\n",
+            "php": "@charset UTF-8;@import url(a.css) screen and (min-width:600px);@import 'b.css';@namespace svg url(http://www.w3.org/2000/svg);"
+        },
+        {
+            "id": "at-nested",
+            "ability": "css.replace",
+            "css": "@media screen {\n  @supports (display: grid) {\n    .a { color: red; }\n  }\n}\n@layer base {\n  .b { color: blue; }\n}\n@container (width > 400px) {\n  .c { color: green; }\n}\n",
+            "php": "@media screen{@supports (display:grid){.a{color:red}}}@layer base{.b{color:blue}}@container (width>400px){.c{color:green}}"
+        },
+        {
+            "id": "at-charset-single-quotes",
+            "ability": "css.replace",
+            "css": "@charset 'utf-8';\n.a{color:red}\n",
+            "php": "@charset utf-8;.a{color:red}"
+        },
+        {
+            "id": "at-page",
+            "ability": "css.replace",
+            "css": "@page :first { margin: 1in; }\n@page { size: A4; }\n",
+            "php": "@page :first{margin:1in}@page{size:A4}"
+        },
+        {
+            "id": "url-quoted",
+            "ability": "css.replace",
+            "css": ".a { background: url( \"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'/>\" ) no-repeat; }\n.b { background: url('a b.png'); }\n.c { background: url(\"x.png\"); }\n.d { background: URL(\"y.png\"); }\n",
+            "php": ".a{background:url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'/>\") no-repeat}.b{background:url('a b.png')}.c{background:url(x.png)}.d{background:URL(y.png)}"
+        },
+        {
+            "id": "url-unquoted",
+            "ability": "css.replace",
+            "css": ".a { background: url( a.png ) no-repeat; }\n.b { background: url(http://x/y.png); }\n.c { background:url(//x/y.png)}\n.d { background: url(  a.png  ); }\n",
+            "php": ".a{background:url(a.png) no-repeat}.b{background:url(http://x/y.png)}.c{background:url(//x/y.png)}.d{background:url(a.png)}"
+        },
+        {
+            "id": "url-data-base64",
+            "ability": "css.replace",
+            "css": ".a { background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUg==) no-repeat; }\n.b { background: url(\"data:image/png;base64,iVBORw0KGgo=\") }\n",
+            "php": ".a{background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUg==) no-repeat}.b{background:url(data:image/png;base64,iVBORw0KGgo=)}"
+        },
+        {
+            "id": "url-data-svg",
+            "ability": "css.replace",
+            "css": ".a { background-image: url(\"data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M0 0'/%3E%3C/svg%3E\"); }\n",
+            "php": ".a{background-image:url(\"data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M0 0'/%3E%3C/svg%3E\")}"
+        },
+        {
+            "id": "url-paren",
+            "ability": "css.replace",
+            "css": ".a { background: url(\"x(y).png\") }\n.b { background: url('a(b).png'); }\n.c { background: url(\"x y.png\"); }\n.d { background: url(\"x\\\"y.png\"); }\n",
+            "php": ".a{background:url(x(y).png)}.b{background:url(a(b).png)}.c{background:url(\"x y.png\")}.d{background:url(x\\\"y.png)}"
+        },
+        {
+            "id": "custom-properties",
+            "ability": "css.replace",
+            "css": ":root {\n  --gap: 4px;\n  --main-color: #ff0000;\n  --font: 'Figtree', sans-serif;\n}\n.a { gap: var(--gap,  10px); color: var(--main-color); font-family: var(--font); }\n",
+            "php": ":root{--gap:4px;--main-color:#f00;--font:Figtree,sans-serif}.a{gap:var(--gap,10px);color:var(--main-color);font-family:var(--font)}"
+        },
+        {
+            "id": "modern-values",
+            "ability": "css.replace",
+            "css": ".g { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 1rem 2rem; }\n.a { color: rgb(0 0 0 / 50%); background: rgb(255, 255, 255, 0.5); }\n.b { font: 12px/1.5 \"Helvetica Neue\", Arial, sans-serif; }\n.c { transition: margin-right 2s ease-in-out, padding-left .3s; transform: translate(0px, 0px) rotate(0deg); }\n.d { grid-template-areas: \"header header\" \"main side\"; }\n.e { box-shadow: 0 0 0 0 rgba(0,0,0,.5); }\n",
+            "php": ".g{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:1rem 2rem}.a{color:rgb(0 0 0 / 50%);background:rgb(255,255,255,.5)}.b{font:12px/1.5 \"Helvetica Neue\",Arial,sans-serif}.c{transition:margin-right 2s ease-in-out,padding-left .3s;transform:translate(0px,0px) rotate(0deg)}.d{grid-template-areas:\"header header\" \"main side\"}.e{box-shadow:0 0 0 0 rgba(0,0,0,.5)}"
+        },
+        {
+            "id": "ie-hacks",
+            "ability": "css.replace",
+            "css": ".a { *color: red; _width: 1px; }\n.b { color: blue !ie; }\n",
+            "php": ".a{*color:red;_width:1px}.b{color:blue !ie}"
+        },
+        {
+            "id": "semicolon-basic",
+            "ability": "css.replace",
+            "css": ".a {\n  color: red\n}\n@media (min-width: 600px)\n{\n  .b { color: red }\n}\n@media print\n{\n  .c { display: none }\n}\n",
+            "insert_semicolon": true,
+            "php": ".a{color:red}@media (min-width:600px){.b{color:red}}@media print{.c{display:none}}"
+        },
+        {
+            "id": "semicolon-trailing-comment",
+            "ability": "css.replace",
+            "css": ".a {\n  color: red; /* primary */\n  margin: 0;\n}\n",
+            "insert_semicolon": true,
+            "php": ".a{color:red;;margin:0}"
+        },
+        {
+            "id": "semicolon-missing-between",
+            "ability": "css.replace",
+            "css": ".a {\n  color: red\n  background: brown\n}\n",
+            "insert_semicolon": true,
+            "php": ".a{color:red;background:brown}"
+        },
+        {
+            "id": "semicolon-selector-list-pseudo",
+            "ability": "css.replace",
+            "css": ".btn:hover,\n.btn:focus {\n  color: red;\n}\na:hover,\na:focus {\n  color: red;\n}\n",
+            "insert_semicolon": true,
+            "php": ".btn:hover,.btn:focus{color:red}a:hover,;a:focus{color:red}"
+        },
+        {
+            "id": "semicolon-comment-continuation",
+            "ability": "css.replace",
+            "css": "/*\n  color: red\n*/\n.a {\n  color: red;\n}\n",
+            "insert_semicolon": true,
+            "php": ".a{color:red}"
+        },
+        {
+            "id": "semicolon-crlf",
+            "ability": "css.replace",
+            "css": ".a {\r\n  color: red\r\n}\r\n",
+            "insert_semicolon": true,
+            "php": ".a{color:red}"
+        },
+        {
+            "id": "semicolon-media-prelude",
+            "ability": "css.replace",
+            "css": "@media (min-width: 600px)\n{\n  .b { color: red }\n}\n@media screen and (min-width: 600px) and (max-width: 900px)\n{\n  .b { color: red }\n}\n",
+            "insert_semicolon": true,
+            "php": "@media (min-width:600px){.b{color:red}}@media screen and (min-width:600px) and (max-width:900px){.b{color:red}}"
+        },
+        {
+            "id": "semicolon-same-line-brace",
+            "ability": "css.replace",
+            "css": ".a { color: red }\n.b { color: red; }\n.c {\n  color: red }\n",
+            "insert_semicolon": true,
+            "php": ".a{color:red}.b{color:red}.c{color:red}"
+        },
+        {
+            "id": "escaped-quote",
+            "ability": "css.replace",
+            "css": ".y { content: 'a\\'b'; }\n.z { content: \"a\\\"b\"; }\n.w { font-family: 'It\\'s'; }\n",
+            "guard": "D10",
+            "assert": "rust",
+            "rust": ".y{content:'a\\'b'}.z{content:\"a\\\"b\"}.w{font-family:'It\\'s'}",
+            "php": ".y{content:'a\\b}.z{content:\"a\\b}.w{font-family:'It\\s}"
+        },
+        {
+            "id": "charset",
+            "ability": "css.replace",
+            "css": "@charset \"UTF-8\";\n.a{color:red}\n",
+            "guard": "D10",
+            "assert": "rust",
+            "rust": "@charset \"UTF-8\";.a{color:red}",
+            "php": "@charset UTF-8;.a{color:red}"
+        },
+        {
+            "id": "charset-single",
+            "ability": "css.replace",
+            "css": "@charset 'utf-8';\n.a{color:red}\n",
+            "guard": "D10",
+            "assert": "rust",
+            "rust": "@charset 'utf-8';.a{color:red}",
+            "php": "@charset utf-8;.a{color:red}"
+        },
+        {
+            "id": "grid-template-areas-single-word",
+            "ability": "css.replace",
+            "css": ".g { grid-template-areas: \"a\" \"b\"; }\n",
+            "guard": "D10",
+            "assert": "rust",
+            "rust": ".g{grid-template-areas:\"a\" \"b\"}",
+            "php": ".g{grid-template-areas:a b}"
+        },
+        {
+            "id": "url-paren-guard",
+            "ability": "css.replace",
+            "css": ".a { background: url(\"x(y).png\") }\n.b { background: url('a b.png'); }\n",
+            "guard": "D10",
+            "assert": "rust",
+            "rust": ".a{background:url(\"x(y).png\")}.b{background:url('a b.png')}",
+            "php": ".a{background:url(x(y).png)}.b{background:url('a b.png')}"
+        },
+        {
+            "id": "string-numeric",
+            "ability": "css.replace",
+            "css": ".a::before { content: \" 0.5 0px #aabbcc\"; }\n.b::before { content: \"0.5 0px\"; }\n.c { content: \"x 0.5\"; }\n.d { background: url(\"a 0px b\") }\n",
+            "guard": "D10",
+            "assert": "rust",
+            "rust": ".a::before{content:\" 0.5 0px #aabbcc\"}.b::before{content:\"0.5 0px\"}.c{content:\"x 0.5\"}.d{background:url(\"a 0px b\")}",
+            "php": ".a::before{content:\" .5 0 #abc\"}.b::before{content:\"0.5 0\"}.c{content:\"x .5\"}.d{background:url(\"a 0 b\")}"
+        },
+        {
+            "id": "comment-bang-numeric",
+            "ability": "css.replace",
+            "css": "/*! keep 0.5 0px #aabbcc */ .a{color:red}\n",
+            "guard": "D10",
+            "assert": "rust",
+            "rust": "/*! keep 0.5 0px #aabbcc */ .a{color:red}",
+            "php": "/*! keep .5 0 #abc */ .a{color:red}"
+        },
+        {
+            "id": "custom-property-values",
+            "ability": "css.replace",
+            "css": ":root {\n  --origin: 0 0;\n  --pos: background-position:0;\n  --c: #aabbcc;\n  --b: border:none;\n}\n.a { margin: 0 0; background-position: 0; border: none; color: #aabbcc; }\n",
+            "guard": "D10",
+            "assert": "rust",
+            "rust": ":root{--origin:0 0;--pos:background-position:0;--c:#aabbcc;--b:border:none}.a{margin:0;background-position:0 0;border:0;color:#abc}",
+            "php": ":root{--origin:0;--pos:background-position:0 0;--c:#abc;--b:border:none}.a{margin:0;background-position:0 0;border:0;color:#abc}"
+        },
+        {
+            "id": "hex-eight-digits",
+            "ability": "css.replace",
+            "css": ".a { color: #ffeeddcc; }\n.b { color: #aabbcc; }\n",
+            "guard": "D10",
+            "assert": "rust",
+            "rust": ".a{color:#ffeeddcc}.b{color:#abc}",
+            "php": ".a{color:#fedcc}.b{color:#abc}"
+        },
+        {
+            "id": "hex-long-run",
+            "ability": "css.replace",
+            "css": ".a { color: #aaaaaaaaaaaaaaaaaaaa; }\n",
+            "guard": "D10",
+            "assert": "rust",
+            "rust": ".a{color:#aaaaaaaaaaaaaaaaaaaa}",
+            "php": ".a{color:#aaaaaaaaaa}"
+        }
+    ]
+}

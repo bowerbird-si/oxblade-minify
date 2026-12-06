@@ -50,8 +50,9 @@ final class Json
     /** The headers of a response that the cases compare, with sorted names. */
     public static function responseHeaders(\Symfony\Component\HttpFoundation\Response $response): array
     {
+        // `last-modified` is left out: a file's modification time isn't reproducible.
         $keep = ['content-type', 'x-content-type-options', 'content-length', 'location', 'content-disposition',
-            'content-range', 'etag', 'content-encoding', 'vary', 'cache-control', 'last-modified', 'trailer'];
+            'content-range', 'etag', 'content-encoding', 'vary', 'cache-control', 'trailer'];
         $all = self::headers($response->headers->all());
 
         return array_intersect_key($all, array_flip($keep));

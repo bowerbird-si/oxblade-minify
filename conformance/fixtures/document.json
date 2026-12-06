@@ -1,0 +1,788 @@
+{
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.4.27",
+        "packages": {
+            "brick/math": "1.0.0",
+            "carbonphp/carbon-doctrine-types": "3.2.1",
+            "composer/semver": "3.6.0",
+            "dflydev/dot-access-data": "v3.0.3",
+            "doctrine/inflector": "2.1.1",
+            "doctrine/lexer": "3.0.3",
+            "dragonmantank/cron-expression": "v3.6.1",
+            "egulias/email-validator": "4.0.5",
+            "fahlisaputra/laravel-minify": "v1.2.5",
+            "fruitcake/php-cors": "v1.4.0",
+            "graham-campbell/result-type": "v1.2.0",
+            "guzzlehttp/guzzle": "8.6.2",
+            "guzzlehttp/promises": "3.2.0",
+            "guzzlehttp/psr7": "3.6.1",
+            "guzzlehttp/uri-template": "v2.0.1",
+            "laravel/framework": "v13.45.0",
+            "laravel/prompts": "v0.3.28",
+            "laravel/serializable-closure": "v2.2.0",
+            "league/commonmark": "2.10.11",
+            "league/config": "v1.2.0",
+            "league/flysystem": "3.36.0",
+            "league/flysystem-local": "3.35.3",
+            "league/mime-type-detection": "1.17.0",
+            "league/uri": "7.10.1",
+            "league/uri-interfaces": "7.10.1",
+            "monolog/monolog": "3.13.0",
+            "nesbot/carbon": "3.15.2",
+            "nette/schema": "v1.4.0",
+            "nette/utils": "v4.1.6",
+            "nunomaduro/termwind": "v2.4.1",
+            "orchestra/sidekick": "v1.2.23",
+            "orchestra/testbench-core": "v11.6.2",
+            "phpoption/phpoption": "1.10.0",
+            "psr/clock": "1.0.0",
+            "psr/container": "2.0.2",
+            "psr/event-dispatcher": "1.0.0",
+            "psr/http-client": "1.0.3",
+            "psr/http-factory": "1.1.0",
+            "psr/http-message": "2.0",
+            "psr/log": "3.0.2",
+            "psr/simple-cache": "3.0.0",
+            "ramsey/collection": "2.1.1",
+            "ramsey/uuid": "4.10.0",
+            "symfony/clock": "v8.2.0",
+            "symfony/console": "v8.2.0",
+            "symfony/css-selector": "v8.2.0",
+            "symfony/deprecation-contracts": "v3.8.1",
+            "symfony/error-handler": "v8.2.0",
+            "symfony/event-dispatcher": "v8.2.0",
+            "symfony/event-dispatcher-contracts": "v3.8.1",
+            "symfony/finder": "v8.2.0",
+            "symfony/http-foundation": "v8.2.0",
+            "symfony/http-kernel": "v8.2.0",
+            "symfony/mailer": "v8.2.0",
+            "symfony/mime": "v8.2.0",
+            "symfony/polyfill-ctype": "v1.37.0",
+            "symfony/polyfill-deepclone": "v1.44.1",
+            "symfony/polyfill-intl-grapheme": "v1.44.1",
+            "symfony/polyfill-intl-idn": "v1.43.0",
+            "symfony/polyfill-intl-normalizer": "v1.43.0",
+            "symfony/polyfill-mbstring": "v1.44.1",
+            "symfony/polyfill-php80": "v1.43.0",
+            "symfony/polyfill-php82": "v1.43.0",
+            "symfony/polyfill-php83": "v1.44.1",
+            "symfony/polyfill-php84": "v1.43.0",
+            "symfony/polyfill-php85": "v1.44.0",
+            "symfony/polyfill-php86": "v1.44.1",
+            "symfony/polyfill-time": "v1.42.0",
+            "symfony/process": "v8.2.0",
+            "symfony/routing": "v8.2.0",
+            "symfony/service-contracts": "v3.8.1",
+            "symfony/string": "v8.2.0",
+            "symfony/translation": "v8.2.0",
+            "symfony/translation-contracts": "v3.8.1",
+            "symfony/uid": "v8.2.0",
+            "symfony/var-dumper": "v8.2.0",
+            "tijsverkoyen/css-to-inline-styles": "v2.4.0",
+            "vlucas/phpdotenv": "v5.8.1",
+            "voku/portable-ascii": "2.1.1"
+        },
+        "libxml2": "2.9.14",
+        "pcre2": "10.44 2024-06-07"
+    },
+    "group": "document",
+    "description": "The middleware over whole responses: every documented registration order, every subset, the options and the guards.",
+    "cases": [
+        {
+            "id": "order-laravel11",
+            "ability": "middleware.pipeline-order",
+            "stages": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "policy": "php",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "php": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title><link rel=\"stylesheet\" href=\"a.css\"></head><body><div class=\"wrap\"><h1>Title</h1><p>First</p><p>Second</p></div></body></html>",
+            "dom_stable": true
+        },
+        {
+            "id": "order-laravel10",
+            "ability": "middleware.pipeline-order",
+            "stages": [
+                "MinifyCss",
+                "MinifyJavascript",
+                "MinifyHtml"
+            ],
+            "policy": "php",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "php": "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title><link rel=\"stylesheet\" href=\"a.css\"></head><body><div class=\"wrap\"><h1>Title</h1><p>First</p><p>Second</p></div></body></html>\n",
+            "dom_stable": true
+        },
+        {
+            "id": "only-html",
+            "ability": "middleware.html",
+            "stages": [
+                "MinifyHtml"
+            ],
+            "policy": "php",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n</head>\n<body>\n<div>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "php": "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title></head><body><div><p>First</p><p>Second</p></div></body></html>",
+            "dom_stable": true
+        },
+        {
+            "id": "only-css",
+            "ability": "middleware.css",
+            "stages": [
+                "MinifyCss"
+            ],
+            "policy": "php",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<style>\n        body {\n            color: #336699;\n            margin: 0 0 0 0;\n        }\n</style></head>\n<body>\n<div>\n    <p>Text</p>\n</div>\n</body>\n</html>\n",
+            "php": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<style>body{color:#336699;margin:0}</style></head>\n<body>\n<div>\n    <p>Text</p>\n</div>\n</body>\n</html>\n",
+            "dom_stable": true
+        },
+        {
+            "id": "only-javascript",
+            "ability": "middleware.javascript",
+            "stages": [
+                "MinifyJavascript"
+            ],
+            "policy": "php",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<script>\n        var a = 1;\n        var b = 2;\n        function hello(name) {\n            console.log(\"Hello \" + name)\n        }\n</script></head>\n<body>\n<div>\n    <p>Text</p>\n</div>\n</body>\n</html>\n",
+            "php": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<script>var a=1;var b=2;function hello(name){console.log(\"Hello \"+name)}</script></head>\n<body>\n<div>\n    <p>Text</p>\n</div>\n</body>\n</html>\n",
+            "dom_stable": true
+        },
+        {
+            "id": "html-css",
+            "ability": "middleware.pipeline-order",
+            "stages": [
+                "MinifyHtml",
+                "MinifyCss"
+            ],
+            "policy": "php",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<style>\n        body {\n            color: #336699;\n            margin: 0 0 0 0;\n        }\n</style></head>\n<body>\n<div>\n    <p>Text</p>\n</div>\n</body>\n</html>\n",
+            "php": "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title><style>body{color:#336699;margin:0}</style></head><body><div><p>Text</p></div></body></html>",
+            "dom_stable": true
+        },
+        {
+            "id": "html-javascript",
+            "ability": "middleware.pipeline-order",
+            "stages": [
+                "MinifyHtml",
+                "MinifyJavascript"
+            ],
+            "policy": "php",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<script>\n        var a = 1;\n        var b = 2;\n        function hello(name) {\n            console.log(\"Hello \" + name)\n        }\n</script></head>\n<body>\n<div>\n    <p>Text</p>\n</div>\n</body>\n</html>\n",
+            "php": "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title><script>var a=1;var b=2;function hello(name){console.log(\"Hello \"+name)}</script></head><body><div><p>Text</p></div></body></html>",
+            "dom_stable": true
+        },
+        {
+            "id": "css-javascript",
+            "ability": "middleware.pipeline-order",
+            "stages": [
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "policy": "php",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<style>\n        body {\n            color: #336699;\n            margin: 0 0 0 0;\n        }\n</style><script>\n        var a = 1;\n        var b = 2;\n        function hello(name) {\n            console.log(\"Hello \" + name)\n        }\n</script></head>\n<body>\n<div>\n    <p>Text</p>\n</div>\n</body>\n</html>\n",
+            "php": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<style>body{color:#336699;margin:0}</style><script>var a=1;var b=2;function hello(name){console.log(\"Hello \"+name)}</script></head>\n<body>\n<div>\n    <p>Text</p>\n</div>\n</body>\n</html>\n",
+            "dom_stable": true
+        },
+        {
+            "id": "javascript-css",
+            "ability": "middleware.pipeline-order",
+            "stages": [
+                "MinifyJavascript",
+                "MinifyCss"
+            ],
+            "policy": "php",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<style>\n        body {\n            color: #336699;\n            margin: 0 0 0 0;\n        }\n</style><script>\n        var a = 1;\n        var b = 2;\n        function hello(name) {\n            console.log(\"Hello \" + name)\n        }\n</script></head>\n<body>\n<div>\n    <p>Text</p>\n</div>\n</body>\n</html>\n",
+            "php": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<style>body{color:#336699;margin:0}</style><script>var a=1;var b=2;function hello(name){console.log(\"Hello \"+name)}</script></head>\n<body>\n<div>\n    <p>Text</p>\n</div>\n</body>\n</html>\n",
+            "dom_stable": true
+        },
+        {
+            "id": "html-first-then-javascript-css",
+            "ability": "middleware.pipeline-order",
+            "stages": [
+                "MinifyJavascript",
+                "MinifyCss",
+                "MinifyHtml"
+            ],
+            "policy": "php",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<style>\n        body {\n            color: #336699;\n            margin: 0 0 0 0;\n        }\n</style><script>\n        var a = 1;\n        var b = 2;\n        function hello(name) {\n            console.log(\"Hello \" + name)\n        }\n</script></head>\n<body>\n<div>\n    <p>Text</p>\n</div>\n</body>\n</html>\n",
+            "php": "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title><style>body{color:#336699;margin:0}</style><script>var a=1;var b=2;function hello(name){console.log(\"Hello \"+name)}</script></head><body><div><p>Text</p></div></body></html>\n",
+            "dom_stable": true
+        },
+        {
+            "id": "same-output-block-page-safe-policy",
+            "ability": "guard.inline-whitespace",
+            "stages": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "policy": "safe",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<style>\n        body {\n            color: #336699;\n            margin: 0 0 0 0;\n        }\n</style><script>\n        var a = 1;\n        var b = 2;\n        function hello(name) {\n            console.log(\"Hello \" + name)\n        }\n</script></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "php": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title><style>body{color:#336699;margin:0}</style><script>var a=1;var b=2;function hello(name){console.log(\"Hello \"+name)}</script></head><body><div class=\"wrap\"><h1>Title</h1><p>First</p><p>Second</p></div></body></html>",
+            "dom_stable": true
+        },
+        {
+            "id": "insert-semicolon-javascript",
+            "ability": "config.insert-semicolon-js",
+            "stages": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "policy": "php",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<script>\n        var a = 1\n        var b = 2\n    </script></head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+            "config": {
+                "insert_semicolon": {
+                    "js": true
+                }
+            },
+            "php": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title><script>var a=1;var b=2;</script></head><body><p>Text</p></body></html>",
+            "dom_stable": true
+        },
+        {
+            "id": "insert-semicolon-css-true",
+            "ability": "config.insert-semicolon-css",
+            "stages": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "policy": "php",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<style>\n        .a {\n            color: red\n        }\n    </style></head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+            "config": {
+                "insert_semicolon": {
+                    "css": true
+                }
+            },
+            "php": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title><style>.a{color:red}</style></head><body><p>Text</p></body></html>",
+            "dom_stable": true
+        },
+        {
+            "id": "insert-semicolon-css-false-no-difference",
+            "ability": "config.insert-semicolon-css",
+            "stages": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "policy": "php",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<style>\n        .a {\n            color: red\n        }\n    </style></head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+            "config": {
+                "insert_semicolon": {
+                    "css": false
+                }
+            },
+            "php": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title><style>.a{color:red}</style></head><body><p>Text</p></body></html>",
+            "dom_stable": true
+        },
+        {
+            "id": "enabled-false",
+            "ability": "middleware.skip.enabled",
+            "stages": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "policy": "php",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<style>\n        body {\n            color: #336699;\n            margin: 0 0 0 0;\n        }\n</style><script>\n        var a = 1;\n        var b = 2;\n        function hello(name) {\n            console.log(\"Hello \" + name)\n        }\n</script></head>\n<body>\n<div>\n    <p>Text</p>\n</div>\n</body>\n</html>\n",
+            "config": {
+                "enabled": false
+            },
+            "php": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<style>\n        body {\n            color: #336699;\n            margin: 0 0 0 0;\n        }\n</style><script>\n        var a = 1;\n        var b = 2;\n        function hello(name) {\n            console.log(\"Hello \" + name)\n        }\n</script></head>\n<body>\n<div>\n    <p>Text</p>\n</div>\n</body>\n</html>\n",
+            "dom_stable": true
+        },
+        {
+            "id": "skip-ld-json-false",
+            "ability": "config.skip-ld-json",
+            "stages": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "policy": "php",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<script type=\"application/ld+json\">\n        {\"@context\": \"https://schema.org\", \"@type\": \"Organization\", \"name\": \"Org  Ltd\"}\n    </script></head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+            "config": {
+                "skip_ld_json": false
+            },
+            "php": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title><script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"Organization\",\"name\":\"Org Ltd\"}</script></head><body><p>Text</p></body></html>",
+            "dom_stable": true
+        },
+        {
+            "id": "directives-off",
+            "ability": "directives.replace",
+            "stages": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "policy": "php",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n</head>\n<body>\n<div data-x=\"@vite\">\n    <p>@click and @media</p>\n</div>\n</body>\n</html>\n",
+            "php": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title></head><body><div data-x=\"@vite\"><p>@click and @media</p></div></body></html>",
+            "dom_stable": true
+        },
+        {
+            "id": "directives-default-map",
+            "ability": "config.directives",
+            "stages": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "policy": "php",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n</head>\n<body>\n<div data-x=\"@vite\">\n    <p>@click and @media (min-width: 600px)</p>\n</div>\n</body>\n</html>\n",
+            "config": {
+                "enable_directive_replacement": true
+            },
+            "php": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title></head><body><div data-x=\"@vite\"><p>x-on:click and x-on:media (min-width: 600px)</p></div></body></html>",
+            "dom_stable": true
+        },
+        {
+            "id": "directives-keep",
+            "ability": "config.keep-directives",
+            "stages": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "policy": "php",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n</head>\n<body>\n<div>\n    <p>@vite('resources/js/app.js') and @click</p>\n</div>\n</body>\n</html>\n",
+            "config": {
+                "enable_directive_replacement": true
+            },
+            "php": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title></head><body><div><p>@vite('resources/js/app.js') and x-on:click</p></div></body></html>",
+            "dom_stable": true
+        },
+        {
+            "id": "directives-custom-map",
+            "ability": "config.directives",
+            "stages": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "policy": "php",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n</head>\n<body>\n<div>\n    <p>x-wire:click</p>\n    <p>@vite('a')</p>\n</div>\n</body>\n</html>\n",
+            "config": {
+                "enable_directive_replacement": true,
+                "directives": {
+                    "x-wire:": "wire:"
+                },
+                "keep_directives": []
+            },
+            "php": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title></head><body><div><p>wire:click</p><p>@vite('a')</p></div></body></html>",
+            "dom_stable": true
+        },
+        {
+            "id": "directives-head-untouched",
+            "ability": "directives.replace",
+            "stages": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "policy": "php",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<script>\n        var a = '@click';\n    </script></head>\n<body>\n<p>@click</p>\n</body>\n</html>\n",
+            "config": {
+                "enable_directive_replacement": true
+            },
+            "php": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title><script>var a='@click';</script></head><body><p>x-on:click</p></body></html>",
+            "dom_stable": true
+        },
+        {
+            "id": "ignored-style-and-script",
+            "ability": "middleware.ignore-attribute",
+            "stages": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "policy": "php",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<style ignore--minify>\n        .x {   color : red;  }\n    </style></head>\n<body>\n<div>\n    <script ignore--minify>\n        var keep = \"a  b\";\n    </script>\n    <p>Text</p>\n</div>\n</body>\n</html>\n",
+            "php": "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title><style ignore--minify>\n        .x {   color : red;  }\n    </style></head><body><div><script ignore--minify>\n        var keep = \"a  b\";\n    </script><p>Text</p></div></body></html>",
+            "dom_stable": true
+        },
+        {
+            "id": "empty-style-and-script",
+            "ability": "middleware.html",
+            "stages": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "policy": "php",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<style>\n    </style><script>\n\n    </script><script src=\"app.js\"></script></head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+            "php": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title><style></style><script></script><script src=\"app.js\"></script></head><body><p>Text</p></body></html>",
+            "dom_stable": true
+        },
+        {
+            "id": "ld-json-skipped-html-first",
+            "ability": "middleware.skip.ld-json",
+            "stages": [
+                "MinifyCss",
+                "MinifyJavascript",
+                "MinifyHtml"
+            ],
+            "policy": "php",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<script type=\"application/ld+json\">\n        {\"@context\": \"https://schema.org\", \"@type\": \"Organization\"}\n    </script></head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+            "php": "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title><script type=\"application/ld+json\">\n        {\"@context\": \"https://schema.org\", \"@type\": \"Organization\"}\n    </script></head><body><p>Text</p></body></html>\n",
+            "dom_stable": true
+        },
+        {
+            "id": "ld-json-type-case",
+            "ability": "middleware.skip.ld-json",
+            "stages": [
+                "MinifyCss",
+                "MinifyJavascript",
+                "MinifyHtml"
+            ],
+            "policy": "php",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<script type=\"APPLICATION/LD+JSON\">\n        {\"@context\": \"https://schema.org\"}\n    </script></head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+            "php": "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title><script type=\"APPLICATION/LD+JSON\">\n        {\"@context\": \"https://schema.org\"}\n    </script></head><body><p>Text</p></body></html>\n",
+            "dom_stable": true
+        },
+        {
+            "id": "module-script",
+            "ability": "middleware.javascript",
+            "stages": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "policy": "php",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<script type=\"module\">\n        import x from \"./x.js\";\n        console.log(x);\n    </script></head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+            "php": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title><script type=\"module\">import x from\"./x.js\";console.log(x);</script></head><body><p>Text</p></body></html>",
+            "dom_stable": true
+        },
+        {
+            "id": "javascript-mime-types",
+            "ability": "middleware.javascript",
+            "stages": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "policy": "php",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<script type=\"text/javascript\">\n        var a = 1;\n    </script><script type=\"application/javascript\">\n        var b = 2;\n    </script></head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+            "php": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title><script type=\"text/javascript\">var a=1;</script><script type=\"application/javascript\">var b=2;</script></head><body><p>Text</p></body></html>",
+            "dom_stable": true
+        },
+        {
+            "id": "guard-ignored-script-without-style",
+            "ability": "guard.ignored-script",
+            "stages": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "policy": "php",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n</head>\n<body>\n<div>\n    <script ignore--minify>\n        var keep = \"a  b\";\n    </script>\n    <p>Text</p>\n</div>\n</body>\n</html>\n",
+            "guard": "D6",
+            "assert": "rust",
+            "rust": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n</head>\n<body>\n<div><script ignore--minify>\n        var keep = \"a  b\";\n    </script><p>Text</p></div></body>\n</html>\n",
+            "php": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title></head><body><div><script ignore--minify>var keep = \"a b\";</script><p>Text</p></div></body></html>",
+            "dom_stable": true
+        },
+        {
+            "id": "guard-ld-json-collapsed",
+            "ability": "guard.ld-json",
+            "stages": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "policy": "php",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<script type=\"application/ld+json\">\n        {\"name\": \"Org  Ltd\", \"url\": \"https://example.com/a  b\"}\n    </script></head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+            "guard": "D4",
+            "assert": "rust",
+            "rust": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<script type=\"application/ld+json\">\n        {\"name\": \"Org  Ltd\", \"url\": \"https://example.com/a  b\"}\n    </script></head>\n<body>\n<p>Text</p></body>\n</html>\n",
+            "php": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title><script type=\"application/ld+json\"> {\"name\": \"Org Ltd\", \"url\": \"https://example.com/a b\"}</script></head><body><p>Text</p></body></html>",
+            "dom_stable": true
+        },
+        {
+            "id": "guard-script-not-javascript",
+            "ability": "guard.script-types",
+            "stages": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "policy": "php",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<script type=\"application/json\" id=\"data\">\n        {\"a\": \"b  c\"}\n    </script><script type=\"importmap\">\n        { \"imports\": { \"a\": \"./a.js\" } }\n    </script><script type=\"text/x-template\" id=\"tpl\">\n        <div>  {{x}}  </div>\n    </script></head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+            "guard": "D19",
+            "assert": "rust",
+            "rust": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<script type=\"application/json\" id=\"data\">\n        {\"a\": \"b  c\"}\n    </script><script type=\"importmap\">\n        { \"imports\": { \"a\": \"./a.js\" } }\n    </script><script type=\"text/x-template\" id=\"tpl\">\n        <div>  {{x}}  </div>\n    </script></head>\n<body>\n<p>Text</p></body>\n</html>\n",
+            "php": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title><script type=\"application/json\" id=\"data\">{\"a\":\"b c\"}</script><script type=\"importmap\">{\"imports\":{\"a\":\"./a.js\"}}</script><script type=\"text/x-template\" id=\"tpl\"><div>{{x}}</div></script></head><body><p>Text</p></body></html>",
+            "dom_stable": true
+        },
+        {
+            "id": "guard-literal-collapsed",
+            "ability": "guard.inline-literals",
+            "stages": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "policy": "php",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<script>\n        var a = 1;\n        var s = 'a  b';\n        document.write(\"<div>  <span>x</span></div>\");\n    </script><style>\n        .a::before { content: \"a  b\"; }\n        .b { grid-template-columns: repeat( 2 , 1fr ); }\n    </style></head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+            "guard": "D5",
+            "assert": "rust",
+            "rust": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<script>var a=1;var s='a  b';document.write(\"<div>  <span>x</span></div>\");</script><style>.a::before{content:\"a  b\"}.b{grid-template-columns:repeat(2,1fr)}</style></head>\n<body>\n<p>Text</p></body>\n</html>\n",
+            "php": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title><script>var a=1;var s='a b';document.write(\"<div><span>x</span></div>\");</script><style>.a::before{content:\"a b\"}.b{grid-template-columns:repeat(2,1fr)}</style></head><body><p>Text</p></body></html>",
+            "dom_stable": true
+        },
+        {
+            "id": "guard-inline-css-selector-broken",
+            "ability": "guard.inline-css-semicolon",
+            "stages": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "policy": "php",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<style>\n        a:hover,\n        a:focus {\n            color: red;\n        }\n        .b {\n            color: red; /* primary */\n            margin: 0;\n        }\n    </style></head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+            "guard": "D18",
+            "assert": "rust",
+            "rust": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<style>a:hover,a:focus{color:red}.b{color:red;margin:0}</style></head>\n<body>\n<p>Text</p></body>\n</html>\n",
+            "php": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title><style>a:hover,;a:focus{color:red}.b{color:red;;margin:0}</style></head><body><p>Text</p></body></html>",
+            "dom_stable": true
+        },
+        {
+            "id": "guard-pre-in-page",
+            "ability": "guard.pre-textarea",
+            "stages": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "policy": "php",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n</head>\n<body>\n<div>\n    <pre>\n  keep   me\n    here\n</pre>\n    <textarea>\n  a\n   b\n</textarea>\n</div>\n</body>\n</html>\n",
+            "guard": "D2",
+            "assert": "rust",
+            "rust": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n</head>\n<body>\n<div><pre>\n  keep   me\n    here\n</pre><textarea>\n  a\n   b\n</textarea></div></body>\n</html>\n",
+            "php": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title></head><body><div><pre>keep me here</pre><textarea>a b</textarea></div></body></html>",
+            "dom_stable": true
+        },
+        {
+            "id": "guard-comment-glue",
+            "ability": "guard.comment-glue",
+            "stages": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "policy": "php",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n</head>\n<body>\n<div>\n    <p>Hello <!-- name --> world</p>\n    <span>a</span> <!-- c --> <span>b</span>\n</div>\n</body>\n</html>\n",
+            "guard": "D3",
+            "assert": "rust",
+            "rust": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n</head>\n<body>\n<div><p>Hello world</p><span>a</span> <span>b</span></div></body>\n</html>\n",
+            "php": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title></head><body><div><p>Helloworld</p><span>a</span><span>b</span></div></body></html>",
+            "dom_stable": true
+        },
+        {
+            "id": "guard-kept-comments",
+            "ability": "guard.kept-comments",
+            "stages": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "policy": "php",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n</head>\n<body>\n<div>\n    <!-- between blocks -->\n    <p>a</p>\n    <p>b <!-- inline --> c</p>\n</div>\n</body>\n</html>\n",
+            "config": {
+                "remove_comments": false
+            },
+            "guard": "D22",
+            "assert": "rust",
+            "rust": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n</head>\n<body>\n<div><!-- between blocks --><p>a</p><p>b <!-- inline --> c</p></div></body>\n</html>\n",
+            "php": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title></head><body><div><!-- between blocks --><p>a</p><p>b <!-- inline -->c</p></div></body></html>",
+            "dom_stable": true
+        },
+        {
+            "id": "guard-inline-whitespace",
+            "ability": "guard.inline-whitespace",
+            "stages": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "policy": "safe",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n</head>\n<body>\n<nav>\n    <a href=\"/a\">A</a>\n    <a href=\"/b\">B</a>\n    <span> x </span>\n</nav>\n<img src=\"a.png\">\n<img src=\"b.png\">\n</body>\n</html>\n",
+            "guard": "D17",
+            "assert": "rust",
+            "rust": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n</head>\n<body>\n<nav><a href=\"/a\">A</a> <a href=\"/b\">B</a> <span> x </span></nav><img src=\"a.png\"> <img src=\"b.png\"></body>\n</html>\n",
+            "php": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title></head><body><nav><a href=\"/a\">A</a><a href=\"/b\">B</a><span>x</span></nav><img src=\"a.png\"><img src=\"b.png\"></body></html>",
+            "dom_stable": true
+        },
+        {
+            "id": "inline-whitespace-php-policy",
+            "ability": "guard.inline-whitespace",
+            "stages": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "policy": "php",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n</head>\n<body>\n<nav>\n    <a href=\"/a\">A</a>\n    <a href=\"/b\">B</a>\n    <span> x </span>\n</nav>\n<img src=\"a.png\">\n<img src=\"b.png\">\n</body>\n</html>\n",
+            "php": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title></head><body><nav><a href=\"/a\">A</a><a href=\"/b\">B</a><span>x</span></nav><img src=\"a.png\"><img src=\"b.png\"></body></html>",
+            "dom_stable": true
+        },
+        {
+            "id": "guard-attribute-value-whitespace",
+            "ability": "guard.attribute-values",
+            "stages": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "policy": "php",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n</head>\n<body>\n<div title=\"a  b\">\n    <p>Text</p>\n</div>\n</body>\n</html>\n",
+            "guard": "D11",
+            "assert": "rust",
+            "rust": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n</head>\n<body>\n<div title=\"a  b\"><p>Text</p></div></body>\n</html>\n",
+            "php": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title></head><body><div title=\"a b\"><p>Text</p></div></body></html>",
+            "dom_stable": true
+        },
+        {
+            "id": "guard-ignored-attribute-case",
+            "ability": "middleware.ignore-attribute",
+            "stages": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "policy": "php",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<style IGNORE--MINIFY>\n        .x {   color : red;  }\n    </style></head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+            "guard": "D1",
+            "assert": "rust",
+            "rust": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<style IGNORE--MINIFY>\n        .x {   color : red;  }\n    </style></head>\n<body>\n<p>Text</p></body>\n</html>\n",
+            "php": "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title><style ignore--minify>\n        .x {   color : red;  }\n    </style></head><body><p>Text</p></body></html>",
+            "dom_stable": false
+        },
+        {
+            "id": "guard-not-dom-stable",
+            "ability": "guard.dom-round-trip",
+            "stages": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "policy": "php",
+            "html": "<!DOCTYPE html>\n<HTML LANG=\"en\">\n<HEAD>\n    <TITLE>Café — ünïcode 😀</TITLE>\n</HEAD>\n<BODY>\n    <br/>\n    <img src=\"x.png\" alt=\"é\"/>\n    <button @click=\"go()\">Go</button>\n    <video>\n        <source src=\"a.mp4\" type=\"video/mp4\">\n    </video>\n    <svg viewBox=\"0 0 10 10\"><path d=\"M0 0\"/></svg>\n    <p>a &lt; b &amp; c</p>\n</BODY>\n</HTML>\n",
+            "guard": "D1",
+            "assert": "rust",
+            "rust": "<!DOCTYPE html><HTML LANG=\"en\"><HEAD><TITLE>Café — ünïcode 😀</TITLE></HEAD><BODY><br/><img src=\"x.png\" alt=\"é\"/><button @click=\"go()\">Go</button><video><source src=\"a.mp4\" type=\"video/mp4\"></video><svg viewBox=\"0 0 10 10\"><path d=\"M0 0\"/></svg><p>a &lt; b &amp; c</p></BODY></HTML>",
+            "php": "<!DOCTYPE html><html lang=\"en\"><head><title>Caf&Atilde;&copy; &acirc;&#128;&#148; &Atilde;&frac14;n&Atilde;&macr;code &eth;&#159;&#152;&#128;</title></head><body><br><img src=\"x.png\" alt=\"&Atilde;&copy;\"><button>Go</button><video><source src=\"a.mp4\" type=\"video/mp4\"></source></video><svg viewbox=\"0 0 10 10\"><path d=\"M0 0\"></path></svg><p>a &lt; b &amp; c</p></body></html>",
+            "dom_stable": false
+        },
+        {
+            "id": "obfuscate-packs-scripts",
+            "ability": "middleware.obfuscate",
+            "stages": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "policy": "php",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<script>\n        var a = 1;\n    </script></head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
+            "config": {
+                "obfuscate": true
+            },
+            "seed": 20261205,
+            "assert": "unsupported",
+            "php": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title><script>var _0xc84e=[\"\",\"split\",\"0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ+/\",\"slice\",\"indexOf\",\"\",\"\",\".\",\"pow\",\"reduce\",\"reverse\",\"0\"];function _0xe76c(d,e,f){var g=_0xc84e[2][_0xc84e[1]](_0xc84e[0]);var h=g[_0xc84e[3]](0,e);var i=g[_0xc84e[3]](0,f);var j=d[_0xc84e[1]](_0xc84e[0])[_0xc84e[10]]()[_0xc84e[9]](function(a,b,c){if(h[_0xc84e[4]](b)!==-1)return a+=h[_0xc84e[4]](b)*(Math[_0xc84e[8]](e,c))},0);var k=_0xc84e[0];while(j>0){k=i[j%f]+k;j=(j-(j%f))/f}return k||_0xc84e[11]}eval(function(h,u,n,t,e,r){r=\"\";for(var i=0,len=h.length;i<len;i++){var s=\"\";while(h[i]!==n[e]){s+=h[i];i++}for(var j=0;j<n.length;j++)s=s.replace(new RegExp(n[j],\"g\"),j);r+=String.fromCharCode(_0xe76c(s,e,10)-t)}return decodeURIComponent(escape(r))}(\"llllRRRWllRRRllWlllRlRRWlRRRlRWllRRRllWllllllWllRRllWllllRlW\",56,\"RlWfSFzvt\",2,2,9))</script></head><body><p>Text</p></body></html>",
+            "dom_stable": true
+        },
+        {
+            "id": "fragment-not-minified",
+            "ability": "middleware.skip.valid-html",
+            "stages": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "policy": "php",
+            "html": "<div>\n    <p>Just a fragment</p>\n</div>\n",
+            "php": "<div>\n    <p>Just a fragment</p>\n</div>\n",
+            "dom_stable": false
+        },
+        {
+            "id": "missing-head",
+            "ability": "middleware.skip.valid-html",
+            "stages": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "policy": "php",
+            "html": "<html>\n<body>\n    <p>No head</p>\n</body>\n</html>\n",
+            "php": "<html>\n<body>\n    <p>No head</p>\n</body>\n</html>\n",
+            "dom_stable": true
+        },
+        {
+            "id": "head-after-body",
+            "ability": "middleware.skip.valid-html",
+            "stages": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "policy": "php",
+            "html": "<html>\n<body>\n    <p>Body first</p>\n</body>\n<head>\n    <title>x</title>\n</head>\n</html>\n",
+            "php": "<html>\n<body>\n    <p>Body first</p>\n</body>\n<head>\n    <title>x</title>\n</head>\n</html>\n",
+            "dom_stable": true
+        },
+        {
+            "id": "uppercase-tags-valid",
+            "ability": "middleware.skip.valid-html",
+            "stages": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "policy": "php",
+            "html": "<HTML>\n<HEAD>\n    <TITLE>x</TITLE>\n</HEAD>\n<BODY>\n    <P>y</P>\n</BODY>\n</HTML>\n",
+            "php": "<html><head><title>x</title></head><body><p>y</p></body></html>",
+            "dom_stable": false
+        },
+        {
+            "id": "attributes-on-html-tags",
+            "ability": "middleware.skip.valid-html",
+            "stages": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "policy": "php",
+            "html": "<html lang=\"en\" dir=\"ltr\">\n<head profile=\"x\">\n    <title>t</title>\n</head>\n<body class=\"a\">\n    <p>y</p>\n</body>\n</html>\n",
+            "php": "<html lang=\"en\" dir=\"ltr\"><head profile=\"x\"><title>t</title></head><body class=\"a\"><p>y</p></body></html>",
+            "dom_stable": true
+        },
+        {
+            "id": "empty-response",
+            "ability": "middleware.skip.empty",
+            "stages": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "policy": "php",
+            "html": "",
+            "php": "",
+            "dom_stable": true
+        },
+        {
+            "id": "whitespace-response",
+            "ability": "middleware.skip.empty",
+            "stages": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "policy": "php",
+            "html": "\n  \n",
+            "php": "",
+            "dom_stable": true
+        }
+    ]
+}
