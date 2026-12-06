@@ -1,0 +1,816 @@
+{
+    "description": "The asset route: content types, minification, the css and js whitelist, path traversal, symlinks, the configuration keys.",
+    "trees": {
+        "default": {
+            "files": {
+                "composer.json": "{\"name\": \"outside the asset tree\"}\n",
+                "secret/secret.css": ".secret { color: black }\n",
+                "storage/assets/private.css": ".p { color: green }\n",
+                "storage/assets/app.js": "var p = 1;\nvar q = 2;\n",
+                "resources/css/app.css": ".a {\n    color: #aabbcc;\n    margin: 0 0 0 0;\n}\n",
+                "resources/css/nested/theme.css": "@media (min-width: 600px) {\n    .b { color: red !important; }\n}\n",
+                "resources/css/target.css": ".t { color: teal }\n",
+                "resources/css/app.css.bak": ".bak {}\n",
+                "resources/css/empty.css": "",
+                "resources/css/with-semicolon.css": ".a {\n    color: red\n}\n",
+                "resources/css/latin1.css": {
+                    "base64": "LukgeyBjb2xvcjogcmVkIH0K"
+                },
+                "resources/css/plain.css": ".plain { color: black }\n",
+                "resources/js/app.js": "var a = 1;\nfunction f(x) {\n    return x + 1\n}\n",
+                "resources/js/app.min.js": "var a=1;function f(x){return x+1}\n",
+                "resources/js/module.mjs": "export const a = 1;\n",
+                "resources/js/with-semicolon.js": "var a = 1\nvar b = 2\n",
+                "resources/js/empty.js": "\n",
+                "resources/notes.txt": "not an asset\n",
+                "resources/views/page.blade.php": "<html>view</html>\n",
+                "resources/.css": ".dot { color: red }\n",
+                "resources/UPPER.CSS": ".u { color: blue }\n",
+                "resources/app.Js": "var u = 1;\n",
+                "resources/archive.css.zip": "PK\u0003\u0004 not a stylesheet\n",
+                "resources/css/no-extension": ".n { color: gray }\n",
+                "resources/css/trailing-dot.": ".d { color: silver }\n"
+            },
+            "symlinks": {
+                "resources/css/link.css": "target.css",
+                "resources/css/escape.css": "../../secret/secret.css",
+                "resources/css/loop.css": "loop.css",
+                "resources/css/dangling.css": "missing.css",
+                "resources/css/link.txt": "../../secret/secret.css"
+            },
+            "directories": [
+                "resources/css/dir.css"
+            ]
+        }
+    },
+    "cases": [
+        {
+            "id": "css-minified",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/css/app.css",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "php"
+        },
+        {
+            "id": "js-minified",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/js/app.js",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "php"
+        },
+        {
+            "id": "css-nested",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/css/nested/theme.css",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "php"
+        },
+        {
+            "id": "js-already-minified",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/js/app.min.js",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "php"
+        },
+        {
+            "id": "css-empty",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/css/empty.css",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "php"
+        },
+        {
+            "id": "js-whitespace-only",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/js/empty.js",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "php"
+        },
+        {
+            "id": "css-latin1-bytes",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/css/latin1.css",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "php"
+        },
+        {
+            "id": "css-dotfile",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/.css",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "php"
+        },
+        {
+            "id": "css-uppercase-extension",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/UPPER.CSS",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "php"
+        },
+        {
+            "id": "js-uppercase-extension",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/app.Js",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "php"
+        },
+        {
+            "id": "js-insert-semicolon",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/js/with-semicolon.js",
+            "config": {
+                "obfuscate": false,
+                "insert_semicolon": {
+                    "js": true
+                }
+            },
+            "assert": "php"
+        },
+        {
+            "id": "css-insert-semicolon",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/css/with-semicolon.css",
+            "config": {
+                "obfuscate": false,
+                "insert_semicolon": {
+                    "css": true
+                }
+            },
+            "assert": "php"
+        },
+        {
+            "id": "css-insert-semicolon-false",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/css/with-semicolon.css",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "php"
+        },
+        {
+            "id": "css-symlink-inside",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/css/link.css",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "php"
+        },
+        {
+            "id": "css-leading-slash",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "//_minify/css/app.css",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "php"
+        },
+        {
+            "id": "css-double-slash",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify//css/app.css",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "php"
+        },
+        {
+            "id": "css-dot-segment",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/./css/app.css",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "php"
+        },
+        {
+            "id": "css-query-string",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/css/app.css?v=1",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "php"
+        },
+        {
+            "id": "css-encoded-space-name",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/css/app%20.css",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "status"
+        },
+        {
+            "id": "css-disabled-at-runtime",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/css/app.css",
+            "config": {
+                "obfuscate": false
+            },
+            "runtime_config": {
+                "assets_enabled": false
+            },
+            "assert": "php"
+        },
+        {
+            "id": "js-obfuscate-packs",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/js/app.js",
+            "config": {
+                "obfuscate": true
+            },
+            "seed": 20261205,
+            "assert": "unsupported"
+        },
+        {
+            "id": "head-request",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "HEAD",
+            "uri": "/_minify/css/app.css",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "status"
+        },
+        {
+            "id": "txt-refused",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/notes.txt",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "status"
+        },
+        {
+            "id": "blade-refused",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/views/page.blade.php",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "status"
+        },
+        {
+            "id": "mjs-refused",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/js/module.mjs",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "status"
+        },
+        {
+            "id": "backup-refused",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/css/app.css.bak",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "status"
+        },
+        {
+            "id": "zip-refused",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/archive.css.zip",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "status"
+        },
+        {
+            "id": "no-extension-refused",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/css/no-extension",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "status"
+        },
+        {
+            "id": "trailing-dot-refused",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/css/trailing-dot.",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "status"
+        },
+        {
+            "id": "missing",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/css/missing.css",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "status"
+        },
+        {
+            "id": "directory",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/css",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "status"
+        },
+        {
+            "id": "directory-named-css",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/css/dir.css",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "status"
+        },
+        {
+            "id": "case-sensitive-name",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/CSS/APP.CSS",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "status"
+        },
+        {
+            "id": "bare-prefix",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "status"
+        },
+        {
+            "id": "bare-prefix-slash",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "status"
+        },
+        {
+            "id": "trailing-slash",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/css/app.css/",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "status"
+        },
+        {
+            "id": "symlink-outside",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/css/escape.css",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "status"
+        },
+        {
+            "id": "symlink-loop",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/css/loop.css",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "status"
+        },
+        {
+            "id": "symlink-dangling",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/css/dangling.css",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "status"
+        },
+        {
+            "id": "symlink-outside-txt",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/css/link.txt",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "status"
+        },
+        {
+            "id": "outside-storage",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/secret/secret.css",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "status"
+        },
+        {
+            "id": "storage-asset-not-in-tree",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/private.css",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "status"
+        },
+        {
+            "id": "traversal-dot-dot",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/../composer.json",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "status"
+        },
+        {
+            "id": "traversal-encoded-dot-dot-slash",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/%2e%2e%2fcomposer.json",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "status"
+        },
+        {
+            "id": "traversal-encoded-slash",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/..%2Fcomposer.json",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "status"
+        },
+        {
+            "id": "traversal-encoded-dots",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/%2e%2e/composer.json",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "status"
+        },
+        {
+            "id": "traversal-nested",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/css/../../composer.json",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "status"
+        },
+        {
+            "id": "traversal-encoded-nested",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/css%2f..%2f..%2fcomposer.json",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "status"
+        },
+        {
+            "id": "traversal-absolute",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify//secret/secret.css",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "status"
+        },
+        {
+            "id": "traversal-absolute-etc",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify//etc/passwd",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "status"
+        },
+        {
+            "id": "traversal-backslashes",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/%5C..%5Ccomposer.json",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "status"
+        },
+        {
+            "id": "traversal-backslash-leading",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/%5Ccss%5Capp.css",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "status"
+        },
+        {
+            "id": "traversal-to-storage",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/../storage/assets/private.css",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "status"
+        },
+        {
+            "id": "traversal-then-back",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/css/../css/app.css",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "php"
+        },
+        {
+            "id": "nul-byte",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/css/app.css%00",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "status"
+        },
+        {
+            "id": "nul-byte-middle",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/css/app%00.css",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "status"
+        },
+        {
+            "id": "post-method",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "POST",
+            "uri": "/_minify/css/app.css",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "status"
+        },
+        {
+            "id": "invalid-percent",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/css/app%.css",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "status"
+        },
+        {
+            "id": "route-disabled",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/css/app.css",
+            "config": {
+                "obfuscate": false,
+                "assets_enabled": false
+            },
+            "assert": "status"
+        },
+        {
+            "id": "route-custom",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/assets/css/app.css",
+            "config": {
+                "obfuscate": false,
+                "assets_route": "assets"
+            },
+            "assert": "php"
+        },
+        {
+            "id": "route-custom-old-route",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/css/app.css",
+            "config": {
+                "obfuscate": false,
+                "assets_route": "assets"
+            },
+            "assert": "status"
+        },
+        {
+            "id": "route-custom-nested",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/static/assets/css/app.css",
+            "config": {
+                "obfuscate": false,
+                "assets_route": "static/assets"
+            },
+            "assert": "php"
+        },
+        {
+            "id": "storage-custom",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/private.css",
+            "config": {
+                "obfuscate": false,
+                "assets_storage": "storage/assets"
+            },
+            "assert": "php"
+        },
+        {
+            "id": "storage-custom-old-file",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/css/app.css",
+            "config": {
+                "obfuscate": false,
+                "assets_storage": "storage/assets"
+            },
+            "assert": "status"
+        },
+        {
+            "id": "storage-trailing-slash",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/css/app.css",
+            "config": {
+                "obfuscate": false,
+                "assets_storage": "resources/"
+            },
+            "assert": "php"
+        },
+        {
+            "id": "storage-leading-slash",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/css/app.css",
+            "config": {
+                "obfuscate": false,
+                "assets_storage": "/resources"
+            },
+            "assert": "php"
+        },
+        {
+            "id": "storage-parent",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/resources/css/app.css",
+            "config": {
+                "obfuscate": false,
+                "assets_storage": "."
+            },
+            "assert": "php"
+        },
+        {
+            "id": "storage-missing",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/css/app.css",
+            "config": {
+                "obfuscate": false,
+                "assets_storage": "nowhere"
+            },
+            "assert": "status"
+        }
+    ]
+}

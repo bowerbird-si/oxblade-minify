@@ -1,0 +1,957 @@
+{
+    "description": "The middleware inside a Laravel application: the skip rules, the view data flag, the ignore patterns, statuses and headers.",
+    "cases": [
+        {
+            "id": "page-minified",
+            "ability": "middleware.html",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "assert": "php"
+        },
+        {
+            "id": "page-laravel10-order",
+            "ability": "middleware.pipeline-order",
+            "kind": "page",
+            "middleware": [
+                "MinifyCss",
+                "MinifyJavascript",
+                "MinifyHtml"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "assert": "php"
+        },
+        {
+            "id": "page-web-group",
+            "ability": "middleware.pipeline-order",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "web_group": true,
+            "assert": "php"
+        },
+        {
+            "id": "page-html-only",
+            "ability": "middleware.html",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "assert": "php"
+        },
+        {
+            "id": "page-javascript-css-only",
+            "ability": "middleware.pipeline-order",
+            "kind": "page",
+            "middleware": [
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "assert": "untouched"
+        },
+        {
+            "id": "json-untouched",
+            "ability": "middleware.skip.json",
+            "kind": "json",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "assert": "untouched"
+        },
+        {
+            "id": "file-untouched",
+            "ability": "middleware.skip.file",
+            "kind": "file",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "assert": "untouched"
+        },
+        {
+            "id": "download-untouched",
+            "ability": "middleware.skip.file",
+            "kind": "download",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "assert": "untouched"
+        },
+        {
+            "id": "stream-untouched",
+            "ability": "middleware.skip.streamed",
+            "kind": "stream",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "assert": "untouched"
+        },
+        {
+            "id": "empty-untouched",
+            "ability": "middleware.skip.empty",
+            "kind": "empty",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "assert": "untouched"
+        },
+        {
+            "id": "blank-untouched",
+            "ability": "middleware.skip.empty",
+            "kind": "blank",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "assert": "untouched"
+        },
+        {
+            "id": "fragment-untouched",
+            "ability": "middleware.skip.valid-html",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<div>\n    <p>Just a fragment</p>\n</div>\n",
+            "assert": "untouched"
+        },
+        {
+            "id": "enabled-false",
+            "ability": "middleware.skip.enabled",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "config": {
+                "enabled": false
+            },
+            "assert": "untouched"
+        },
+        {
+            "id": "view-minified",
+            "ability": "middleware.html",
+            "kind": "view",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "assert": "php"
+        },
+        {
+            "id": "view-ignore-true",
+            "ability": "middleware.skip.view-data",
+            "kind": "view",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "view_data": {
+                "ignore_minify": true
+            },
+            "assert": "untouched"
+        },
+        {
+            "id": "view-ignore-false",
+            "ability": "middleware.skip.view-data",
+            "kind": "view",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "view_data": {
+                "ignore_minify": false
+            },
+            "assert": "php"
+        },
+        {
+            "id": "view-ignore-string",
+            "ability": "middleware.skip.view-data",
+            "kind": "view",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "view_data": {
+                "ignore_minify": "true"
+            },
+            "assert": "php"
+        },
+        {
+            "id": "view-ignore-one",
+            "ability": "middleware.skip.view-data",
+            "kind": "view",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "view_data": {
+                "ignore_minify": 1
+            },
+            "assert": "php"
+        },
+        {
+            "id": "view-ignore-null",
+            "ability": "middleware.skip.view-data",
+            "kind": "view",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "view_data": {
+                "ignore_minify": null
+            },
+            "assert": "php"
+        },
+        {
+            "id": "view-ignore-html-only",
+            "ability": "middleware.html",
+            "kind": "view",
+            "middleware": [
+                "MinifyHtml"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "view_data": {
+                "ignore_minify": true
+            },
+            "assert": "untouched"
+        },
+        {
+            "id": "ignore-admin-wildcard",
+            "ability": "middleware.skip.ignore",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "uri": "/probe/admin/users",
+            "config": {
+                "ignore": [
+                    "admin/*"
+                ]
+            },
+            "assert": "php"
+        },
+        {
+            "id": "ignore-probe-wildcard",
+            "ability": "middleware.skip.ignore",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "uri": "/probe/admin/users",
+            "config": {
+                "ignore": [
+                    "probe/admin/*"
+                ]
+            },
+            "assert": "untouched"
+        },
+        {
+            "id": "ignore-leading-slash",
+            "ability": "middleware.skip.ignore",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "uri": "/probe/admin/users",
+            "config": {
+                "ignore": [
+                    "/probe/admin/users"
+                ]
+            },
+            "assert": "php"
+        },
+        {
+            "id": "ignore-exact",
+            "ability": "middleware.skip.ignore",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "uri": "/probe/admin",
+            "config": {
+                "ignore": [
+                    "probe/admin"
+                ]
+            },
+            "assert": "untouched"
+        },
+        {
+            "id": "ignore-encoded-slash",
+            "ability": "middleware.skip.ignore",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "uri": "/probe/a%2Fb",
+            "config": {
+                "ignore": [
+                    "probe/a/b"
+                ]
+            },
+            "assert": "untouched"
+        },
+        {
+            "id": "ignore-decoded-percent",
+            "ability": "middleware.skip.ignore",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "uri": "/probe/a%2Fb",
+            "config": {
+                "ignore": [
+                    "probe/a%2Fb"
+                ]
+            },
+            "assert": "php"
+        },
+        {
+            "id": "ignore-case-sensitive",
+            "ability": "middleware.skip.ignore",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "uri": "/probe/Admin",
+            "config": {
+                "ignore": [
+                    "probe/admin"
+                ]
+            },
+            "assert": "php"
+        },
+        {
+            "id": "ignore-trailing-slash",
+            "ability": "middleware.skip.ignore",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "uri": "/probe/a/b/",
+            "config": {
+                "ignore": [
+                    "probe/a/b"
+                ]
+            },
+            "assert": "untouched"
+        },
+        {
+            "id": "ignore-two-wildcards",
+            "ability": "middleware.skip.ignore",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "uri": "/probe/download/x/file",
+            "config": {
+                "ignore": [
+                    "*/download/*"
+                ]
+            },
+            "assert": "untouched"
+        },
+        {
+            "id": "ignore-star",
+            "ability": "middleware.skip.ignore",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "uri": "/probe/anything",
+            "config": {
+                "ignore": [
+                    "*"
+                ]
+            },
+            "assert": "untouched"
+        },
+        {
+            "id": "ignore-empty-pattern",
+            "ability": "middleware.skip.ignore",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "uri": "/probe/anything",
+            "config": {
+                "ignore": [
+                    ""
+                ]
+            },
+            "assert": "php"
+        },
+        {
+            "id": "ignore-empty-list",
+            "ability": "middleware.skip.ignore",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "uri": "/probe/anything",
+            "config": {
+                "ignore": []
+            },
+            "assert": "php"
+        },
+        {
+            "id": "ignore-several-patterns",
+            "ability": "middleware.skip.ignore",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "uri": "/probe/x",
+            "config": {
+                "ignore": [
+                    "/other",
+                    "probe/x"
+                ]
+            },
+            "assert": "untouched"
+        },
+        {
+            "id": "ignore-utf8",
+            "ability": "middleware.skip.ignore",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "uri": "/probe/caf%C3%A9/menu",
+            "config": {
+                "ignore": [
+                    "probe/café/*"
+                ]
+            },
+            "assert": "untouched"
+        },
+        {
+            "id": "ignore-utf8-lowercase-escape",
+            "ability": "middleware.skip.ignore",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "uri": "/probe/caf%c3%a9/menu",
+            "config": {
+                "ignore": [
+                    "probe/café/*"
+                ]
+            },
+            "assert": "untouched"
+        },
+        {
+            "id": "ignore-dot-is-literal",
+            "ability": "middleware.skip.ignore",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "uri": "/probe/admin.json",
+            "config": {
+                "ignore": [
+                    "probe/admin"
+                ]
+            },
+            "assert": "php"
+        },
+        {
+            "id": "ignore-root-star",
+            "ability": "middleware.skip.ignore",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "uri": "/",
+            "config": {
+                "ignore": [
+                    "*"
+                ]
+            },
+            "assert": "untouched"
+        },
+        {
+            "id": "ignore-root-slash",
+            "ability": "middleware.skip.ignore",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "uri": "/",
+            "config": {
+                "ignore": [
+                    "/"
+                ]
+            },
+            "assert": "untouched"
+        },
+        {
+            "id": "ignore-root-slash-star",
+            "ability": "middleware.skip.ignore",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "uri": "/",
+            "config": {
+                "ignore": [
+                    "/*"
+                ]
+            },
+            "assert": "untouched"
+        },
+        {
+            "id": "ignore-root-empty",
+            "ability": "middleware.skip.ignore",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "uri": "/",
+            "config": {
+                "ignore": [
+                    ""
+                ]
+            },
+            "assert": "php"
+        },
+        {
+            "id": "ignore-query-string",
+            "ability": "middleware.skip.ignore",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "uri": "/probe?x=1",
+            "config": {
+                "ignore": [
+                    "probe"
+                ]
+            },
+            "assert": "untouched"
+        },
+        {
+            "id": "head-request",
+            "ability": "middleware.html",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "method": "HEAD",
+            "assert": "status"
+        },
+        {
+            "id": "status-201",
+            "ability": "middleware.html",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "status": 201,
+            "assert": "php"
+        },
+        {
+            "id": "status-204",
+            "ability": "middleware.skip.empty",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "status": 204,
+            "assert": "untouched"
+        },
+        {
+            "id": "status-206-partial",
+            "ability": "guard.integrity-headers",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "status": 206,
+            "headers": {
+                "Content-Range": "bytes 0-50/100"
+            },
+            "assert": "untouched",
+            "guard": "D12"
+        },
+        {
+            "id": "status-304",
+            "ability": "middleware.skip.empty",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "status": 304,
+            "assert": "untouched"
+        },
+        {
+            "id": "redirect-minified",
+            "ability": "middleware.html",
+            "kind": "redirect",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "assert": "changed"
+        },
+        {
+            "id": "header-etag",
+            "ability": "guard.integrity-headers",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "headers": {
+                "ETag": "\"abc123\""
+            },
+            "assert": "untouched",
+            "guard": "D12"
+        },
+        {
+            "id": "header-content-md5",
+            "ability": "guard.integrity-headers",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "headers": {
+                "Content-MD5": "Q2hlY2sgSW50ZWdyaXR5IQ=="
+            },
+            "assert": "untouched",
+            "guard": "D12"
+        },
+        {
+            "id": "header-content-digest",
+            "ability": "guard.integrity-headers",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "headers": {
+                "Content-Digest": "sha-256=:AAAAAAAA:"
+            },
+            "assert": "untouched",
+            "guard": "D12"
+        },
+        {
+            "id": "header-repr-digest",
+            "ability": "guard.integrity-headers",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "headers": {
+                "Repr-Digest": "sha-256=:AAAAAAAA:"
+            },
+            "assert": "untouched",
+            "guard": "D12"
+        },
+        {
+            "id": "header-digest",
+            "ability": "guard.integrity-headers",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "headers": {
+                "Digest": "sha-256=:AAAAAAAA:"
+            },
+            "assert": "untouched",
+            "guard": "D12"
+        },
+        {
+            "id": "header-content-range",
+            "ability": "guard.integrity-headers",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "headers": {
+                "Content-Range": "bytes 0-50/100"
+            },
+            "assert": "untouched",
+            "guard": "D12"
+        },
+        {
+            "id": "header-trailer",
+            "ability": "guard.integrity-headers",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "headers": {
+                "Trailer": "X-Checksum"
+            },
+            "assert": "untouched",
+            "guard": "D12"
+        },
+        {
+            "id": "header-content-encoding",
+            "ability": "guard.integrity-headers",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "headers": {
+                "Content-Encoding": "gzip"
+            },
+            "assert": "untouched",
+            "guard": "D12"
+        },
+        {
+            "id": "header-csp-hash",
+            "ability": "guard.integrity-headers",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "headers": {
+                "Content-Security-Policy": "script-src 'sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='"
+            },
+            "assert": "untouched",
+            "guard": "D12"
+        },
+        {
+            "id": "header-csp-without-hash",
+            "ability": "middleware.html",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "headers": {
+                "Content-Security-Policy": "script-src 'self' 'nonce-abc'"
+            },
+            "assert": "php"
+        },
+        {
+            "id": "header-content-type-plain",
+            "ability": "guard.integrity-headers",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "headers": {
+                "Content-Type": "text/plain"
+            },
+            "assert": "untouched",
+            "guard": "D12"
+        },
+        {
+            "id": "header-content-type-json",
+            "ability": "guard.integrity-headers",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "headers": {
+                "Content-Type": "application/json"
+            },
+            "assert": "untouched",
+            "guard": "D12"
+        },
+        {
+            "id": "header-content-type-html-charset",
+            "ability": "middleware.html",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "headers": {
+                "Content-Type": "text/html; charset=iso-8859-1"
+            },
+            "assert": "php"
+        },
+        {
+            "id": "header-content-disposition",
+            "ability": "guard.integrity-headers",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "headers": {
+                "Content-Disposition": "attachment; filename=\"page.html\""
+            },
+            "assert": "untouched",
+            "guard": "D12"
+        },
+        {
+            "id": "header-cache-control",
+            "ability": "middleware.html",
+            "kind": "page",
+            "middleware": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<link rel=\"stylesheet\" href=\"a.css\"></head>\n<body>\n<div class=\"wrap\">\n    <h1>Title</h1>\n    <p>First</p>\n    <!-- a comment -->\n    <p>Second</p>\n</div>\n</body>\n</html>\n",
+            "headers": {
+                "Cache-Control": "no-cache, no-store"
+            },
+            "assert": "php"
+        }
+    ]
+}

@@ -1,0 +1,576 @@
+{
+    "description": "Javascript::replace on scripts: whitespace, comments, strings, templates, regex literals, keys, with and without the semicolon inserter.",
+    "cases": [
+        {
+            "id": "basic",
+            "ability": "javascript.replace",
+            "js": "var a = 1;\nvar b = 2;\n\nfunction hello(name) {\n    console.log(\"Hello \" + name)\n}\n"
+        },
+        {
+            "id": "empty",
+            "ability": "javascript.replace",
+            "js": ""
+        },
+        {
+            "id": "whitespace-only",
+            "ability": "javascript.replace",
+            "js": "  \n\t \r\n"
+        },
+        {
+            "id": "no-final-newline",
+            "ability": "javascript.replace",
+            "js": "var a = 1;"
+        },
+        {
+            "id": "crlf",
+            "ability": "javascript.replace",
+            "js": "var a = 1;\r\nvar b = 2;\r\n"
+        },
+        {
+            "id": "tabs",
+            "ability": "javascript.replace",
+            "js": "\tvar\ta\t=\t1;\t\n"
+        },
+        {
+            "id": "division",
+            "ability": "javascript.replace",
+            "js": "var a = b / c;\nvar d = e / f / g;\nvar h = (i + j) / (k - l);\n"
+        },
+        {
+            "id": "division-after-paren",
+            "ability": "javascript.replace",
+            "js": "const a = (b + c) / (d - e);\nconst f = g / h / i;\nconst j = (k) / 2;\n"
+        },
+        {
+            "id": "modulo-and-multiply",
+            "ability": "javascript.replace",
+            "js": "const a = b % c;\nconst d = e * f / g % h;\n"
+        },
+        {
+            "id": "minus-minus",
+            "ability": "javascript.replace",
+            "js": "var a = 1 - -1;\nvar b = a - -x;\nvar c = a - -1;\n"
+        },
+        {
+            "id": "plus-plus",
+            "ability": "javascript.replace",
+            "js": "var a = b + +c;\nvar d = e + ++f;\nvar g = h ++ +i;\nvar j = - -k;\nvar l = + +m;\n"
+        },
+        {
+            "id": "regex-literal",
+            "ability": "javascript.replace",
+            "js": "var re = /a b/g;\nvar x = str.replace(/a/g, 'b');\nvar y = /^ab+c$/i.test(s);\nvar z = /[/]/;\n"
+        },
+        {
+            "id": "regex-flags",
+            "ability": "javascript.replace",
+            "js": "const r = /ab+c/gi.test(s) ? /x/y : /z/u;\nconst s = /a/gimsy;\nconst t = /a/g.test(x);\n"
+        },
+        {
+            "id": "regex-with-slash",
+            "ability": "javascript.replace",
+            "js": "var re = /a\\/b/;\nvar s = 'x';\nvar t = /it's/;\nvar u = /a\\/*b/;\n"
+        },
+        {
+            "id": "regex-semi-brace",
+            "ability": "javascript.replace",
+            "js": "var re = /;}/;\nvar x = 1;\n"
+        },
+        {
+            "id": "regex-unicode",
+            "ability": "javascript.replace",
+            "js": "const r = /^[\\u{1F600}-\\u{1F64F}]$/u;\nconst s = /\\d+/g;\n"
+        },
+        {
+            "id": "regex-vs-division-newline",
+            "ability": "javascript.replace",
+            "js": "var a = b\n/re/.test(a)\n"
+        },
+        {
+            "id": "template-literal",
+            "ability": "javascript.replace",
+            "js": "const t = `hello ${ name }`;\nconsole.log(t);\n"
+        },
+        {
+            "id": "template-newline",
+            "ability": "javascript.replace",
+            "js": "const t = `hello ${ name }\n  world`;\nconsole.log(t);\n"
+        },
+        {
+            "id": "template-adjacent-ws",
+            "ability": "javascript.replace",
+            "js": "const t = `hi ${ x } there`;\nconst u = `a\n  b`;\nconst v = `x`;\n"
+        },
+        {
+            "id": "template-nested",
+            "ability": "javascript.replace",
+            "js": "const t = `a ${ `b ${c} d` } e`;\n"
+        },
+        {
+            "id": "template-adjacent-brace",
+            "ability": "javascript.replace",
+            "js": "const t = `${a} ${b}`;\nconst u = `${a}${b}`;\nconst v = `x ${ a + b } y`;\n"
+        },
+        {
+            "id": "template-escape",
+            "ability": "javascript.replace",
+            "js": "const t = `a\\`b`;\nconst u = `\\${x}`;\nconst v = `a\\${x}b`;\n"
+        },
+        {
+            "id": "template-only",
+            "ability": "javascript.replace",
+            "js": "`abc`"
+        },
+        {
+            "id": "tagged-template",
+            "ability": "javascript.replace",
+            "js": "const s = tag`a ${b} c`;\nconst t = String.raw`\\n`;\n"
+        },
+        {
+            "id": "url-in-string",
+            "ability": "javascript.replace",
+            "js": "var u = 'https://example.com/a?b=1';\nfetch(u);\n"
+        },
+        {
+            "id": "comment-line",
+            "ability": "javascript.replace",
+            "js": "// leading comment\nvar a = 1; // trailing comment\n/* block\n comment */ var b = 2;\n"
+        },
+        {
+            "id": "comment-url-protocol",
+            "ability": "javascript.replace",
+            "js": "var x = 1 // see https://example.com/x\nvar y = 2;\n"
+        },
+        {
+            "id": "comment-in-string",
+            "ability": "javascript.replace",
+            "js": "var s = 'not // a comment';\nvar t = \"/* not */\";\nvar u = 'a//b';\n"
+        },
+        {
+            "id": "comment-between-signs",
+            "ability": "javascript.replace",
+            "js": "x +/* note */+y\n"
+        },
+        {
+            "id": "comment-glue-identifiers",
+            "ability": "javascript.replace",
+            "js": "var a = b\n/* note */var c = d\n"
+        },
+        {
+            "id": "comment-glue-args",
+            "ability": "javascript.replace",
+            "js": "function f(a,\n/* c */b) {\n  return a\n}\n"
+        },
+        {
+            "id": "comment-line-glue",
+            "ability": "javascript.replace",
+            "js": "var a = b // note\nvar c = d\n"
+        },
+        {
+            "id": "comment-bang-kept",
+            "ability": "javascript.replace",
+            "js": "/*! preserved */ var a = 1;\n/*@cc_on preserved @*/ var b = 2;\n"
+        },
+        {
+            "id": "comment-in-comment",
+            "ability": "javascript.replace",
+            "js": "/* outer /* inner */ var a = 1;\n// line /* block */\nvar b = 2;\n"
+        },
+        {
+            "id": "comment-with-quote",
+            "ability": "javascript.replace",
+            "js": "/* it's */ var x = 1;\n// don't\nvar y = 2;\n"
+        },
+        {
+            "id": "comment-unterminated",
+            "ability": "javascript.replace",
+            "js": "var a = 1; /* never closed\nvar b = 2;\n"
+        },
+        {
+            "id": "string-semicolon-brace",
+            "ability": "javascript.replace",
+            "js": "var s = \"a;}\";\nvar x = 1;\nvar t = '};';\n"
+        },
+        {
+            "id": "string-escapes",
+            "ability": "javascript.replace",
+            "js": "var s = 'it\\'s';\nvar t = \"a\\\"b\";\nvar u = 'a\\\\b';\nvar v = \"line\\nbreak\\ttab\";\n"
+        },
+        {
+            "id": "string-unterminated",
+            "ability": "javascript.replace",
+            "js": "var s = 'unterminated;\nvar t = 1;\n"
+        },
+        {
+            "id": "unicode",
+            "ability": "javascript.replace",
+            "js": "var s = 'héllo — 😀';\nvar t = `x${y}`;\nvar u = \"\\u00e9\";\n"
+        },
+        {
+            "id": "html-comment-wrap",
+            "ability": "javascript.replace",
+            "js": "<!--\nvar a = 1;\n//-->\n"
+        },
+        {
+            "id": "closing-script-in-string",
+            "ability": "javascript.replace",
+            "js": "var s = '</script>';\nvar t = '<div>  <span>x</span></div>';\n"
+        },
+        {
+            "id": "last-semicolon",
+            "ability": "javascript.replace",
+            "js": "(function () {\n  var a = 1;\n})();\n"
+        },
+        {
+            "id": "object-keys",
+            "ability": "javascript.replace",
+            "js": "var o = {'foo': 'bar', 'baz-qux': 1, 'a_b': 2, '3': 3, 'if': 4, _x: 5};\nvar p = { \"q\": 6, 'x y': 7, '': 8 };\n"
+        },
+        {
+            "id": "member-access",
+            "ability": "javascript.replace",
+            "js": "var a = o['bar'];\nvar b = p[\"baz\"];\nvar c = x.y['z'];\nvar d = 0['x'];\nvar e = f()['g'];\nvar h = o['new'];\nvar i = o['a-b'];\nvar j = o[0];\n"
+        },
+        {
+            "id": "operators",
+            "ability": "javascript.replace",
+            "js": "if (typeof a === 'string' && new Date() > 1) {\n  return\n}\n"
+        },
+        {
+            "id": "arrow",
+            "ability": "javascript.replace",
+            "js": "const f = (a, b) => a + b;\nlist.forEach((x) => {\n  console.log(x)\n});\nconst g = async x => { await x }\n"
+        },
+        {
+            "id": "in-of",
+            "ability": "javascript.replace",
+            "js": "if ('a' in obj) {\n  for (const k of list) {\n    await k;\n  }\n}\nfor (const k in o) {\n  if (k in p) delete p[k]\n}\n"
+        },
+        {
+            "id": "typeof-string",
+            "ability": "javascript.replace",
+            "js": "if (typeof 'x' === 'string') {\n  return 'y'\n}\n"
+        },
+        {
+            "id": "class",
+            "ability": "javascript.replace",
+            "js": "class A extends B {\n  constructor(x) {\n    super(x)\n    this.y = 1\n  }\n  static async *gen() {\n    yield await this.y\n  }\n  get x() { return this.#x }\n}\n"
+        },
+        {
+            "id": "private-fields",
+            "ability": "javascript.replace",
+            "js": "class A { #x = 1; get x() { return this.#x } }\n"
+        },
+        {
+            "id": "optional-chain",
+            "ability": "javascript.replace",
+            "js": "const v = a?.b?.[c]?.(d) ?? e;\n"
+        },
+        {
+            "id": "exponent-spread",
+            "ability": "javascript.replace",
+            "js": "const a = b ** c;\nconst d = [...e, ...f];\nfunction g(...h) { return h }\n"
+        },
+        {
+            "id": "labels",
+            "ability": "javascript.replace",
+            "js": "outer: for (const a of b) {\n  continue outer\n}\n"
+        },
+        {
+            "id": "get-set",
+            "ability": "javascript.replace",
+            "js": "const o = {\n  get x() { return 1 },\n  set x(v) { this._x = v },\n  async m() { await this.x }\n}\n"
+        },
+        {
+            "id": "shebang",
+            "ability": "javascript.replace",
+            "js": "#!/usr/bin/env node\nvar a = 1;\n"
+        },
+        {
+            "id": "semicolon-keyword",
+            "ability": "javascript.replace",
+            "js": "do { x++ } while (x < 3)\nfor (;;) {}\n"
+        },
+        {
+            "id": "number-literals",
+            "ability": "javascript.replace",
+            "js": "const a = 0.5 + 1e3 + 0xFF + 10n + .5 + 1_000;\nconst b = 1 .toString();\nconst c = (1).toString();\n"
+        },
+        {
+            "id": "whitespace-between-words",
+            "ability": "javascript.replace",
+            "js": "return x\ntypeof   y\nnew    Date()\ncase   1:\nelse\n{\n}\n"
+        },
+        {
+            "id": "object-multiline",
+            "ability": "javascript.replace",
+            "js": "const o = {\n  a: 1,\n  b: [1, 2],\n  c() {\n    return 3\n  },\n}\n"
+        },
+        {
+            "id": "newline-asi-paren",
+            "ability": "javascript.replace",
+            "js": "var a = b\n(function () {\n  console.log('x')\n})()\n"
+        },
+        {
+            "id": "newline-asi-array",
+            "ability": "javascript.replace",
+            "js": "var a = b\n[0].forEach(x)\n"
+        },
+        {
+            "id": "newline-asi-template",
+            "ability": "javascript.replace",
+            "js": "var a = b\n`t${a}`\n"
+        },
+        {
+            "id": "newline-asi-string",
+            "ability": "javascript.replace",
+            "js": "var a = b\n'strict'\n"
+        },
+        {
+            "id": "newline-not",
+            "ability": "javascript.replace",
+            "js": "var a = b\n!function () {\n  console.log('x')\n}()\n"
+        },
+        {
+            "id": "newline-plusplus",
+            "ability": "javascript.replace",
+            "js": "const a = b\n++c\n"
+        },
+        {
+            "id": "newline-minus",
+            "ability": "javascript.replace",
+            "js": "var a = b\n-a\n"
+        },
+        {
+            "id": "newline-plus",
+            "ability": "javascript.replace",
+            "js": "var a = b\n+a\n"
+        },
+        {
+            "id": "postfix-newline-paren",
+            "ability": "javascript.replace",
+            "js": "x++\n(y)\n"
+        },
+        {
+            "id": "return-object",
+            "ability": "javascript.replace",
+            "js": "function f() {\n  return\n  {\n    a: 1\n  }\n}\n"
+        },
+        {
+            "id": "return-paren",
+            "ability": "javascript.replace",
+            "js": "function f() {\n  return\n  (a)\n}\n"
+        },
+        {
+            "id": "return-plus",
+            "ability": "javascript.replace",
+            "js": "function f() {\n  return\n  +a\n}\n"
+        },
+        {
+            "id": "throw-newline",
+            "ability": "javascript.replace",
+            "js": "throw\nnew Error('x')\n"
+        },
+        {
+            "id": "yield-newline",
+            "ability": "javascript.replace",
+            "js": "function* g() {\n  yield\n  (a)\n}\n"
+        },
+        {
+            "id": "number-dot-newline",
+            "ability": "javascript.replace",
+            "js": "x = 1\n.toString()\n"
+        },
+        {
+            "id": "arrow-newline",
+            "ability": "javascript.replace",
+            "js": "const f = a\n=> a\n"
+        },
+        {
+            "id": "semicolon-asi-var",
+            "ability": "javascript.replace",
+            "js": "var a = 1\nvar b = 2\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "semicolon-asi-return",
+            "ability": "javascript.replace",
+            "js": "function f() {\n  return 1\n}\nf()\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "semicolon-asi-array-object",
+            "ability": "javascript.replace",
+            "js": "const arr = [\n  1,\n  2,\n]\nconst o = {\n  a: 1,\n}\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "semicolon-asi-if-else",
+            "ability": "javascript.replace",
+            "js": "if (a) {\n  b()\n} else {\n  c()\n}\ntry {\n  d()\n} catch (e) {\n}\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "semicolon-asi-chain",
+            "ability": "javascript.replace",
+            "js": "var x = a\n  .b()\n  .c()\ndo {\n  x++\n} while (x < 3)\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "semicolon-asi-template",
+            "ability": "javascript.replace",
+            "js": "const t = `a\nb`;\nconst u = `c\nd`;\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "semicolon-asi-comment",
+            "ability": "javascript.replace",
+            "js": "// comment\n/* block */\nvar a = 1 // trailing\nvar b = 2\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "semicolon-asi-brace",
+            "ability": "javascript.replace",
+            "js": "const o = {\n  a: 1\n}\nconsole.log(o.a)\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "semicolon-asi-multiline-call",
+            "ability": "javascript.replace",
+            "js": "fetch(url, {\n  method: 'POST',\n})\n  .then(r => r.json())\n  .then(data => {\n    console.log(data)\n  })\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "semicolon-asi-map",
+            "ability": "javascript.replace",
+            "js": "const x = [1, 2, 3]\n  .map(n => n * 2)\n  .filter(n => n > 2)\nconsole.log(x)\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "semicolon-asi-else-if-lines",
+            "ability": "javascript.replace",
+            "js": "if (a) {\n  b()\n}\nelse if (c) {\n  d()\n}\nelse {\n  e()\n}\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "semicolon-asi-string-slashslash",
+            "ability": "javascript.replace",
+            "js": "var s = 'a//b';\nvar t = 'x';\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "semicolon-asi-blank-lines",
+            "ability": "javascript.replace",
+            "js": "var a = 1\n\n\nvar b = 2\n\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "semicolon-asi-last-line",
+            "ability": "javascript.replace",
+            "js": "var a = 1",
+            "insert_semicolon": true
+        },
+        {
+            "id": "semicolon-asi-class",
+            "ability": "javascript.replace",
+            "js": "class A {\n  m() {\n    return 1\n  }\n}\nnew A()\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "guard-signs",
+            "ability": "javascript.replace",
+            "js": "var a = 1 - -1;\nvar b = a - -x;\nvar c = b + +c;\nvar d = e + ++f;\n",
+            "guard": "D7",
+            "assert": "rust",
+            "rust": "var a=1 - -1;var b=a - -x;var c=b + +c;var d=e + ++f;"
+        },
+        {
+            "id": "guard-asi-not",
+            "ability": "javascript.replace",
+            "js": "var a = b\n!b\n",
+            "guard": "D7",
+            "assert": "rust",
+            "rust": "var a=b\n!b"
+        },
+        {
+            "id": "guard-asi-string",
+            "ability": "javascript.replace",
+            "js": "var a = b\n'strict'\n",
+            "guard": "D7",
+            "assert": "rust",
+            "rust": "var a=b\n'strict'"
+        },
+        {
+            "id": "guard-asi-plusplus",
+            "ability": "javascript.replace",
+            "js": "var a = b\n++a\n",
+            "guard": "D7",
+            "assert": "rust",
+            "rust": "var a=b\n++a"
+        },
+        {
+            "id": "guard-asi-regex",
+            "ability": "javascript.replace",
+            "js": "var a = b\n/re/.test(a)\n",
+            "guard": "D7",
+            "assert": "rust",
+            "rust": "var a=b\n/re/.test(a)"
+        },
+        {
+            "id": "guard-asi-return-object",
+            "ability": "javascript.replace",
+            "js": "function f() {\n  return\n  {\n    a: 1\n  }\n}\n",
+            "guard": "D7",
+            "assert": "rust",
+            "rust": "function f(){return\n{a:1}}"
+        },
+        {
+            "id": "guard-asi-postfix-paren",
+            "ability": "javascript.replace",
+            "js": "x++\n(y)\n",
+            "guard": "D7",
+            "assert": "rust",
+            "rust": "x++\n(y)"
+        },
+        {
+            "id": "guard-number-dot",
+            "ability": "javascript.replace",
+            "js": "const b = 1 .toString();\nconst c = 1\n.toString();\n",
+            "guard": "D7",
+            "assert": "rust",
+            "rust": "const b=1 .toString();const c=1\n.toString();"
+        },
+        {
+            "id": "guard-template-newline",
+            "ability": "javascript.replace",
+            "js": "const t = `hello ${ name }\n  world`;\n",
+            "guard": "D8",
+            "assert": "rust",
+            "rust": "const t=`hello ${name}\n  world`"
+        },
+        {
+            "id": "guard-template-adjacent",
+            "ability": "javascript.replace",
+            "js": "const t = `hi ${ x } there`;\nconst u = `a\n  b`;\n",
+            "guard": "D8",
+            "assert": "rust",
+            "rust": "const t=`hi ${x} there`;const u=`a\n  b`"
+        },
+        {
+            "id": "guard-regex-semicolon",
+            "ability": "javascript.replace",
+            "js": "var re = /;}/;\nvar s = \"a;}\";\n",
+            "guard": "D8",
+            "assert": "rust",
+            "rust": "var re=/;}/;var s=\"a;}\""
+        },
+        {
+            "id": "guard-comment-glue",
+            "ability": "javascript.replace",
+            "js": "var a = b\n/* note */var c = d\nx +/* note */+y\n",
+            "guard": "D9",
+            "assert": "rust",
+            "rust": "var a=b\nvar c=d\nx + +y"
+        }
+    ]
+}

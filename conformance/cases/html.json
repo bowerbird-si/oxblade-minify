@@ -1,0 +1,887 @@
+{
+    "description": "MinifyHtml::replace on markup: whitespace between tags, around text and comments, the img and input dummy end tags, and the start-tag slash rule.",
+    "cases": [
+        {
+            "id": "empty",
+            "ability": "middleware.html",
+            "html": ""
+        },
+        {
+            "id": "whitespace-only",
+            "ability": "middleware.html",
+            "html": "  \n\t\r\n"
+        },
+        {
+            "id": "plain-text",
+            "ability": "middleware.html",
+            "html": "Hello, world!\n"
+        },
+        {
+            "id": "doctype",
+            "ability": "middleware.html",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<title>x</title>\n</head>\n<body>\n<p>y</p>\n</body>\n</html>\n"
+        },
+        {
+            "id": "leading-ws",
+            "ability": "middleware.html",
+            "html": "   \n <html>a</html>"
+        },
+        {
+            "id": "trailing-ws",
+            "ability": "middleware.html",
+            "html": "<html>a</html>  \n "
+        },
+        {
+            "id": "doctype-space-tag",
+            "ability": "middleware.html",
+            "html": "<!DOCTYPE html> <html>a</html>"
+        },
+        {
+            "id": "bogus-comment",
+            "ability": "middleware.html",
+            "html": "<![if !IE]> <p>x</p> <![endif]>"
+        },
+        {
+            "id": "processing-instruction",
+            "ability": "middleware.html",
+            "html": "<?xml version=\"1.0\"?> <html>a</html>"
+        },
+        {
+            "id": "two-open",
+            "ability": "middleware.html",
+            "html": "<a href=\"#\"><b>x</b></a>"
+        },
+        {
+            "id": "two-close",
+            "ability": "middleware.html",
+            "html": "<a><b>x</b> </a>"
+        },
+        {
+            "id": "open-close",
+            "ability": "middleware.html",
+            "html": "<a> </a>"
+        },
+        {
+            "id": "close-open",
+            "ability": "middleware.html",
+            "html": "<a>x</a> <b>y</b>"
+        },
+        {
+            "id": "close-open-nl",
+            "ability": "middleware.html",
+            "html": "<a>x</a>\n<b>y</b>"
+        },
+        {
+            "id": "close-open-2sp",
+            "ability": "middleware.html",
+            "html": "<a>x</a>  <b>y</b>"
+        },
+        {
+            "id": "close-open-tab",
+            "ability": "middleware.html",
+            "html": "<a>x</a>\t<b>y</b>"
+        },
+        {
+            "id": "close-open-cr",
+            "ability": "middleware.html",
+            "html": "<a>x</a>\r<b>y</b>"
+        },
+        {
+            "id": "close-open-crlf",
+            "ability": "middleware.html",
+            "html": "<a>x</a>\r\n<b>y</b>"
+        },
+        {
+            "id": "close-open-2cr",
+            "ability": "middleware.html",
+            "html": "<a>x</a>\r\r<b>y</b>"
+        },
+        {
+            "id": "close-open-2tab",
+            "ability": "middleware.html",
+            "html": "<a>x</a>\t\t<b>y</b>"
+        },
+        {
+            "id": "close-open-ff",
+            "ability": "middleware.html",
+            "html": "<a>x</a>\f<b>y</b>"
+        },
+        {
+            "id": "close-open-vt",
+            "ability": "middleware.html",
+            "html": "<a>x</a>\u000b<b>y</b>"
+        },
+        {
+            "id": "close-open-space-nl",
+            "ability": "middleware.html",
+            "html": "<a>x</a> \n<b>y</b>"
+        },
+        {
+            "id": "close-open-nl-space",
+            "ability": "middleware.html",
+            "html": "<a>x</a>\n <b>y</b>"
+        },
+        {
+            "id": "open-open-nl",
+            "ability": "middleware.html",
+            "html": "<a><b>x</b></a>"
+        },
+        {
+            "id": "open-open-space",
+            "ability": "middleware.html",
+            "html": "<a> <b>x</b></a>"
+        },
+        {
+            "id": "close-close-space",
+            "ability": "middleware.html",
+            "html": "<a><b>x</b> </a>"
+        },
+        {
+            "id": "open-close-space",
+            "ability": "middleware.html",
+            "html": "<a> </a>"
+        },
+        {
+            "id": "open-close-nl",
+            "ability": "middleware.html",
+            "html": "<a>\n</a>"
+        },
+        {
+            "id": "open-text",
+            "ability": "middleware.html",
+            "html": "<p> hello world</p>"
+        },
+        {
+            "id": "open-text-nl",
+            "ability": "middleware.html",
+            "html": "<p>\n  hello world</p>"
+        },
+        {
+            "id": "text-close",
+            "ability": "middleware.html",
+            "html": "<p>hello </p>"
+        },
+        {
+            "id": "text-close-nl",
+            "ability": "middleware.html",
+            "html": "<p>hello\n</p>"
+        },
+        {
+            "id": "text-open",
+            "ability": "middleware.html",
+            "html": "<p>hello <b>world</b></p>"
+        },
+        {
+            "id": "text-open-nl",
+            "ability": "middleware.html",
+            "html": "<p>hello\n<b>world</b></p>"
+        },
+        {
+            "id": "text-open-nl-spaces",
+            "ability": "middleware.html",
+            "html": "<p>hello \n <b>world</b></p>"
+        },
+        {
+            "id": "close-text",
+            "ability": "middleware.html",
+            "html": "</b> world</p>"
+        },
+        {
+            "id": "close-text-nl",
+            "ability": "middleware.html",
+            "html": "</b>\n  world</p>"
+        },
+        {
+            "id": "text-internal",
+            "ability": "middleware.html",
+            "html": "<p>hello   world</p>"
+        },
+        {
+            "id": "text-internal-nl",
+            "ability": "middleware.html",
+            "html": "<p>hello\n\n  world</p>"
+        },
+        {
+            "id": "text-internal-cr",
+            "ability": "middleware.html",
+            "html": "<p>hello\r\rworld</p>"
+        },
+        {
+            "id": "text-mixed-ws",
+            "ability": "middleware.html",
+            "html": "<p>hello \t \n world</p>"
+        },
+        {
+            "id": "text-only",
+            "ability": "middleware.html",
+            "html": "  hello   world  "
+        },
+        {
+            "id": "doctype-text",
+            "ability": "middleware.html",
+            "html": "<!DOCTYPE html> hello"
+        },
+        {
+            "id": "slash-attr",
+            "ability": "middleware.html",
+            "html": "<a href=\"/foo\"> before </a>"
+        },
+        {
+            "id": "slash-attr-noslash",
+            "ability": "middleware.html",
+            "html": "<a href=\"foo\"> before </a>"
+        },
+        {
+            "id": "slash-attr-next-tag",
+            "ability": "middleware.html",
+            "html": "<a href=\"/foo\"> <b>x</b></a>"
+        },
+        {
+            "id": "slash-attr-next-tag-noslash",
+            "ability": "middleware.html",
+            "html": "<a href=\"foo\"> <b>x</b></a>"
+        },
+        {
+            "id": "slash-attr-nl",
+            "ability": "middleware.html",
+            "html": "<a href=\"/foo\">\n  before\n</a>"
+        },
+        {
+            "id": "slash-attr-text-before",
+            "ability": "middleware.html",
+            "html": "Go <a href=\"/foo\"> there</a> now"
+        },
+        {
+            "id": "slash-attr-before",
+            "ability": "middleware.html",
+            "html": "Go <a href=\"/foo\">there</a> now"
+        },
+        {
+            "id": "slash-attr-close",
+            "ability": "middleware.html",
+            "html": "<a href=\"/foo\">x </a>"
+        },
+        {
+            "id": "self-closing",
+            "ability": "middleware.html",
+            "html": "<br/>\n<img src=\"x\"/>\n<input value=\"y\" />"
+        },
+        {
+            "id": "self-closing-path",
+            "ability": "middleware.html",
+            "html": "<svg><path d=\"M0 0\"/> <path d=\"M1 1\"/></svg>"
+        },
+        {
+            "id": "self-closing-div",
+            "ability": "middleware.html",
+            "html": "<div/>x"
+        },
+        {
+            "id": "slash-in-attr-and-comment",
+            "ability": "middleware.html",
+            "html": "<a href=\"a/b\"> x</a>"
+        },
+        {
+            "id": "protocol-relative",
+            "ability": "middleware.html",
+            "html": "<img src=\"//cdn/x.png\" alt=\"a\"> <b>c</b>"
+        },
+        {
+            "id": "img-input-space",
+            "ability": "middleware.html",
+            "html": "<span>a</span> <img src=\"x\"> <span>b</span>"
+        },
+        {
+            "id": "img-input-nl",
+            "ability": "middleware.html",
+            "html": "<span>a</span>\n<img src=\"x\">\n<span>b</span>"
+        },
+        {
+            "id": "img-input-nospace",
+            "ability": "middleware.html",
+            "html": "<span>a</span><img src=\"x\"><span>b</span>"
+        },
+        {
+            "id": "input-space",
+            "ability": "middleware.html",
+            "html": "name <input type=\"text\"> value"
+        },
+        {
+            "id": "input-nl",
+            "ability": "middleware.html",
+            "html": "name\n<input type=\"text\">\nvalue"
+        },
+        {
+            "id": "img-open-tag-before",
+            "ability": "middleware.html",
+            "html": "<p> <img src=\"x\"></p>"
+        },
+        {
+            "id": "img-text-after",
+            "ability": "middleware.html",
+            "html": "<img src=\"x\">  text"
+        },
+        {
+            "id": "img-attr-gt",
+            "ability": "middleware.html",
+            "html": "<img alt=\"a > b\" src=\"x\"> <b>c</b>"
+        },
+        {
+            "id": "tag-attr-lt",
+            "ability": "middleware.html",
+            "html": "<img alt=\"a < b\" src=\"x\"> <b>c</b>"
+        },
+        {
+            "id": "img-two-adjacent",
+            "ability": "middleware.html",
+            "html": "<img src=\"a\"><img src=\"b\">"
+        },
+        {
+            "id": "input-nl-after",
+            "ability": "middleware.html",
+            "html": "<input type=\"text\">\n<b>x</b>"
+        },
+        {
+            "id": "img-in-link",
+            "ability": "middleware.html",
+            "html": "<a href=\"#\"><img src=\"x\"></a>"
+        },
+        {
+            "id": "img-newline-in-tag",
+            "ability": "middleware.html",
+            "html": "<img\n  src=\"x\"\n  alt=\"y\"\n>\n<p>z</p>"
+        },
+        {
+            "id": "comment-between-blocks",
+            "ability": "middleware.html",
+            "html": "<div>a</div>\n<!-- c -->\n<p>b</p>"
+        },
+        {
+            "id": "comment-inline",
+            "ability": "middleware.html",
+            "html": "<span>a</span> <!-- c --> <span>b</span>"
+        },
+        {
+            "id": "comment-text",
+            "ability": "middleware.html",
+            "html": "Hello <!-- name --> world"
+        },
+        {
+            "id": "comment-in-element",
+            "ability": "middleware.html",
+            "html": "<p> <!-- c --> Hello</p>"
+        },
+        {
+            "id": "comment-text-close",
+            "ability": "middleware.html",
+            "html": "<p>Hello <!-- c --> </p>"
+        },
+        {
+            "id": "comment-text-open",
+            "ability": "middleware.html",
+            "html": "<p>Hello <!-- c --> <b>world</b></p>"
+        },
+        {
+            "id": "comment-adjacent",
+            "ability": "middleware.html",
+            "html": "<p>a<!-- c -->b</p>"
+        },
+        {
+            "id": "comment-two",
+            "ability": "middleware.html",
+            "html": "a <!-- c1 --> <!-- c2 --> b"
+        },
+        {
+            "id": "comment-nl-text-nl",
+            "ability": "middleware.html",
+            "html": "<p>Hi\n<!-- c -->\nthere</p>"
+        },
+        {
+            "id": "comment-ws-inside",
+            "ability": "middleware.html",
+            "html": "<div>\n<!-- a\n\n   b -->\n<p>x</p>\n</div>"
+        },
+        {
+            "id": "comment-ws-before-tag",
+            "ability": "middleware.html",
+            "html": "<div> <!-- c --><p>x</p></div>"
+        },
+        {
+            "id": "comment-ws-after-tag",
+            "ability": "middleware.html",
+            "html": "<div><!-- c --> <p>x</p></div>"
+        },
+        {
+            "id": "comment-start",
+            "ability": "middleware.html",
+            "html": "<!-- top --><html>a</html>"
+        },
+        {
+            "id": "comment-end",
+            "ability": "middleware.html",
+            "html": "<html>a</html><!-- end -->"
+        },
+        {
+            "id": "comment-only",
+            "ability": "middleware.html",
+            "html": "<!-- only -->"
+        },
+        {
+            "id": "comment-unterminated",
+            "ability": "middleware.html",
+            "html": "<p>a</p><!-- never closed <p>b</p>"
+        },
+        {
+            "id": "comment-dashes",
+            "ability": "middleware.html",
+            "html": "<p>a</p><!-- a -- b -- --> <p>c</p>"
+        },
+        {
+            "id": "comment-bang",
+            "ability": "middleware.html",
+            "html": "<p>a</p><!--[if !IE]> --><p>b</p>"
+        },
+        {
+            "id": "conditional-comment",
+            "ability": "middleware.html",
+            "html": "<div>a</div>\n<!--[if IE]><p>ie</p><![endif]-->\n<p>b</p>"
+        },
+        {
+            "id": "conditional-comment-space",
+            "ability": "middleware.html",
+            "html": "<![if !IE]> <p>x</p> <![endif]>"
+        },
+        {
+            "id": "conditional-downlevel",
+            "ability": "middleware.html",
+            "html": "<!--[if lt IE 9]>\n<script src=\"x\"></script>\n<![endif]-->"
+        },
+        {
+            "id": "conditional-after-tag",
+            "ability": "middleware.html",
+            "html": "<div>a</div>\n<!--[if IE]>\n  <p>ie</p>\n<![endif]-->\n<p>b</p>"
+        },
+        {
+            "id": "conditional-tab",
+            "ability": "middleware.html",
+            "html": "<!--[if\tIE]><p>x</p><![endif]--> <p>y</p>"
+        },
+        {
+            "id": "conditional-nospace",
+            "ability": "middleware.html",
+            "html": "<!--[ifIE]><p>x</p><![endif]-->"
+        },
+        {
+            "id": "conditional-inside-text",
+            "ability": "middleware.html",
+            "html": "<p>a <!--[if IE]>ie<![endif]--> b</p>"
+        },
+        {
+            "id": "comment-slash-inside",
+            "ability": "middleware.html",
+            "html": "<a href=\"x\"> <!-- a/b --> c</a>"
+        },
+        {
+            "id": "comment-keep-between-blocks",
+            "ability": "middleware.html",
+            "html": "<div>a</div>\n<!-- c -->\n<p>b</p>",
+            "remove_comments": false
+        },
+        {
+            "id": "comment-keep-inline",
+            "ability": "middleware.html",
+            "html": "<span>a</span> <!-- c --> <span>b</span>",
+            "remove_comments": false
+        },
+        {
+            "id": "comment-keep-text",
+            "ability": "middleware.html",
+            "html": "Hello <!-- name --> world",
+            "remove_comments": false
+        },
+        {
+            "id": "comment-keep-inner-ws",
+            "ability": "middleware.html",
+            "html": "<p> <!-- a  b --> x</p>",
+            "remove_comments": false
+        },
+        {
+            "id": "comment-keep-in-element",
+            "ability": "middleware.html",
+            "html": "<p> <!-- c --> Hello</p>",
+            "remove_comments": false
+        },
+        {
+            "id": "comment-keep-text-close",
+            "ability": "middleware.html",
+            "html": "<p>Hello <!-- c --> </p>",
+            "remove_comments": false
+        },
+        {
+            "id": "comment-keep-text-open",
+            "ability": "middleware.html",
+            "html": "<p>Hello <!-- c --> <b>world</b></p>",
+            "remove_comments": false
+        },
+        {
+            "id": "comment-keep-adjacent-tags",
+            "ability": "middleware.html",
+            "html": "<div>\n<!-- c -->\n<p>x</p>\n</div>",
+            "remove_comments": false
+        },
+        {
+            "id": "comment-keep-two",
+            "ability": "middleware.html",
+            "html": "<div>\n<!-- a -->\n<!-- b -->\n<p>x</p>\n</div>",
+            "remove_comments": false
+        },
+        {
+            "id": "comment-keep-after-open",
+            "ability": "middleware.html",
+            "html": "<div> <!-- c --> text</div>",
+            "remove_comments": false
+        },
+        {
+            "id": "comment-keep-before-close",
+            "ability": "middleware.html",
+            "html": "<div>text <!-- c --> </div>",
+            "remove_comments": false
+        },
+        {
+            "id": "comment-keep-slash-attr",
+            "ability": "middleware.html",
+            "html": "<a href=\"/foo\"> <!-- c --> x</a>",
+            "remove_comments": false
+        },
+        {
+            "id": "nbsp",
+            "ability": "middleware.html",
+            "html": "<p>a&nbsp;&nbsp;b</p><p>a&nbsp;&nbsp; b</p><p>a&nbsp;&nbsp;<b>b</b></p>"
+        },
+        {
+            "id": "nbsp-three",
+            "ability": "middleware.html",
+            "html": "<p>a&nbsp;&nbsp;&nbsp;b</p>"
+        },
+        {
+            "id": "nbsp-four",
+            "ability": "middleware.html",
+            "html": "<p>&nbsp;&nbsp;&nbsp;&nbsp;b</p>"
+        },
+        {
+            "id": "nbsp-tag",
+            "ability": "middleware.html",
+            "html": "<p>a</p>&nbsp;<p>b</p>"
+        },
+        {
+            "id": "nbsp-after-tag",
+            "ability": "middleware.html",
+            "html": "<p>&nbsp;&nbsp;x</p><p>y</p>"
+        },
+        {
+            "id": "entities",
+            "ability": "middleware.html",
+            "html": "<p>Tom & Jerry &amp; co &copy; 2024 &#169; &lt;b&gt; &unknown;</p>"
+        },
+        {
+            "id": "text-gt",
+            "ability": "middleware.html",
+            "html": "<p>5 > 3</p><p>ok</p>"
+        },
+        {
+            "id": "text-gt-space-tag",
+            "ability": "middleware.html",
+            "html": "<p>5 > 3 <b>x</b></p>"
+        },
+        {
+            "id": "text-lt",
+            "ability": "middleware.html",
+            "html": "<p>5 < 3</p><p>ok</p>"
+        },
+        {
+            "id": "text-gt-nl",
+            "ability": "middleware.html",
+            "html": "<p>5 >\n  3</p>"
+        },
+        {
+            "id": "text-gt-before-tag",
+            "ability": "middleware.html",
+            "html": "<p>5 >\n<b>3</b></p>"
+        },
+        {
+            "id": "cdata",
+            "ability": "middleware.html",
+            "html": "<p>a</p><![CDATA[ x > y ]]><p>b</p>"
+        },
+        {
+            "id": "uppercase-tag",
+            "ability": "middleware.html",
+            "html": "<DIV CLASS=\"x\">\n  Hi\n</DIV>"
+        },
+        {
+            "id": "uppercase-close",
+            "ability": "middleware.html",
+            "html": "<div>x</DIV>"
+        },
+        {
+            "id": "unquoted-attr",
+            "ability": "middleware.html",
+            "html": "<div class=x hidden>\n  a\n</div>"
+        },
+        {
+            "id": "single-quoted",
+            "ability": "middleware.html",
+            "html": "<div class='a b'>\n  x\n</div>"
+        },
+        {
+            "id": "attr-nospace",
+            "ability": "middleware.html",
+            "html": "<input value=\"a\"disabled>"
+        },
+        {
+            "id": "attr-ws",
+            "ability": "middleware.html",
+            "html": "<div\n  class=\"a\"\n  id=\"b\"\n>\n  <p>x</p>\n</div>"
+        },
+        {
+            "id": "attr-value-ws",
+            "ability": "middleware.html",
+            "html": "<div title=\"a  b\" data-x=\"1\n2\">\n  <p>x</p>\n</div>"
+        },
+        {
+            "id": "attr-gt-in-value",
+            "ability": "middleware.html",
+            "html": "<div title=\"a > b\">\n  x\n</div>"
+        },
+        {
+            "id": "attr-lt-in-value",
+            "ability": "middleware.html",
+            "html": "<div title=\"a < b\">\n  x\n</div>"
+        },
+        {
+            "id": "attr-quote-space",
+            "ability": "middleware.html",
+            "html": "<div title='say \"hi\"  there'>\n  x\n</div>"
+        },
+        {
+            "id": "tag-space-before-gt",
+            "ability": "middleware.html",
+            "html": "<div >\n  x\n</div >"
+        },
+        {
+            "id": "end-tag-attrs",
+            "ability": "middleware.html",
+            "html": "<div>x</div class=\"y\">"
+        },
+        {
+            "id": "void-elements",
+            "ability": "middleware.html",
+            "html": "<hr>\n<br>\n<img src=\"x\">\n<meta charset=\"utf-8\">\n<link rel=\"stylesheet\" href=\"a.css\">"
+        },
+        {
+            "id": "nested-list",
+            "ability": "middleware.html",
+            "html": "<ul>\n  <li>one</li>\n  <li>two</li>\n</ul>"
+        },
+        {
+            "id": "table",
+            "ability": "middleware.html",
+            "html": "<table>\n  <tr>\n    <td>a</td>\n    <td>b</td>\n  </tr>\n</table>"
+        },
+        {
+            "id": "inline-mixed",
+            "ability": "middleware.html",
+            "html": "<p>Click <a href=\"#\">here</a> or <b>there</b> now.</p>"
+        },
+        {
+            "id": "inline-newlines",
+            "ability": "middleware.html",
+            "html": "<a href=\"#\">A</a>\n<a href=\"#\">B</a>\n<span>x</span>  <span>y</span>"
+        },
+        {
+            "id": "inline-inner-ws",
+            "ability": "middleware.html",
+            "html": "Hello<span> world </span>again."
+        },
+        {
+            "id": "button-inner-ws",
+            "ability": "middleware.html",
+            "html": "<button>\n  Click\n</button>"
+        },
+        {
+            "id": "svg",
+            "ability": "middleware.html",
+            "html": "<svg viewBox=\"0 0 10 10\">\n  <circle cx=\"5\" cy=\"5\" r=\"4\"/>\n</svg>"
+        },
+        {
+            "id": "textarea",
+            "ability": "middleware.html",
+            "html": "<textarea>\n  keep\n   me\n</textarea>"
+        },
+        {
+            "id": "pre",
+            "ability": "middleware.html",
+            "html": "<pre>\n  keep   me\n    here\n</pre>"
+        },
+        {
+            "id": "pre-with-markup",
+            "ability": "middleware.html",
+            "html": "<pre><code>x = 1;\n  y = 2;</code></pre>"
+        },
+        {
+            "id": "title",
+            "ability": "middleware.html",
+            "html": "<title>\n  Hello\n</title>"
+        },
+        {
+            "id": "iframe-fallback",
+            "ability": "middleware.html",
+            "html": "<iframe src=\"x\">\n  <p>Your browser doesn't support iframes.</p>\n</iframe>"
+        },
+        {
+            "id": "script-content",
+            "ability": "middleware.html",
+            "html": "<html><body><script>var a = \"<div>  <span>x</span></div>\";\nvar b = 'a  b';</script></body></html>"
+        },
+        {
+            "id": "style-content",
+            "ability": "middleware.html",
+            "html": "<html><head><style>\n.a { color: red; }\n.b > i { color: blue }\n</style></head></html>"
+        },
+        {
+            "id": "script-empty",
+            "ability": "middleware.html",
+            "html": "<html><body><script>\n</script></body></html>"
+        },
+        {
+            "id": "script-in-attr",
+            "ability": "middleware.html",
+            "html": "<div data-code=\"</script>\">\n  x\n</div>"
+        },
+        {
+            "id": "unterminated-tag",
+            "ability": "middleware.html",
+            "html": "<div class=\"a\"\n  <p>x</p>"
+        },
+        {
+            "id": "unterminated-comment",
+            "ability": "middleware.html",
+            "html": "<p>a</p><!-- x"
+        },
+        {
+            "id": "lt-text",
+            "ability": "middleware.html",
+            "html": "<p>a < b</p>"
+        },
+        {
+            "id": "lt-letter",
+            "ability": "middleware.html",
+            "html": "<p>a <b>bold</b></p>"
+        },
+        {
+            "id": "bad-nested-quotes",
+            "ability": "middleware.html",
+            "html": "<div title=\"a'b>c\">\n  x\n</div>"
+        },
+        {
+            "id": "guard-pre",
+            "ability": "middleware.html",
+            "html": "<pre>\n  a\n   b\n</pre>",
+            "guard": "D2",
+            "assert": "rust",
+            "rust": "<pre>\n  a\n   b\n</pre>",
+            "policy": "php"
+        },
+        {
+            "id": "guard-textarea",
+            "ability": "middleware.html",
+            "html": "<textarea>\n  a\n   b\n</textarea>",
+            "guard": "D2",
+            "assert": "rust",
+            "rust": "<textarea>\n  a\n   b\n</textarea>",
+            "policy": "php"
+        },
+        {
+            "id": "guard-comment-glue-text",
+            "ability": "middleware.html",
+            "html": "Hello <!-- name --> world",
+            "guard": "D3",
+            "assert": "rust",
+            "rust": "Hello world",
+            "policy": "php"
+        },
+        {
+            "id": "guard-comment-glue-inline",
+            "ability": "middleware.html",
+            "html": "<span>a</span> <!-- c --> <span>b</span>",
+            "guard": "D3",
+            "assert": "rust",
+            "rust": "<span>a</span> <span>b</span>",
+            "policy": "php"
+        },
+        {
+            "id": "guard-attr-value-ws",
+            "ability": "middleware.html",
+            "html": "<div title=\"a  b\" data-x=\"1\n2\">\n  <p>x</p>\n</div>",
+            "guard": "D11",
+            "assert": "rust",
+            "rust": "<div title=\"a  b\" data-x=\"1\n2\"><p>x</p></div>",
+            "policy": "php"
+        },
+        {
+            "id": "guard-inline-space",
+            "ability": "middleware.html",
+            "html": "<a href=\"#\">A</a>\n<a href=\"#\">B</a>",
+            "guard": "D17",
+            "assert": "rust",
+            "rust": "<a href=\"#\">A</a> <a href=\"#\">B</a>",
+            "policy": "safe"
+        },
+        {
+            "id": "guard-inline-inner",
+            "ability": "middleware.html",
+            "html": "Hello<span> world </span>again.",
+            "guard": "D17",
+            "assert": "rust",
+            "rust": "Hello<span> world </span>again.",
+            "policy": "safe"
+        },
+        {
+            "id": "guard-inline-open-tag",
+            "ability": "middleware.html",
+            "html": "Go <a href=\"foo\"> x</a> now",
+            "guard": "D17",
+            "assert": "rust",
+            "rust": "Go <a href=\"foo\"> x</a> now",
+            "policy": "safe"
+        },
+        {
+            "id": "guard-img-newline",
+            "ability": "middleware.html",
+            "html": "<img src=\"a\">\n<img src=\"b\">",
+            "guard": "D17",
+            "assert": "rust",
+            "rust": "<img src=\"a\"> <img src=\"b\">",
+            "policy": "safe"
+        },
+        {
+            "id": "guard-inline-keeps-block-rule",
+            "ability": "middleware.html",
+            "html": "<div>a</div>\n<div>\n  <p>b</p>\n</div>\n<span>c</span>\n<span>d</span>",
+            "guard": "D17",
+            "assert": "rust",
+            "rust": "<div>a</div><div><p>b</p></div><span>c</span> <span>d</span>",
+            "policy": "safe"
+        },
+        {
+            "id": "guard-comment-kept-safe",
+            "ability": "middleware.html",
+            "html": "<div>a</div>\n<!-- c -->\n<p>b</p>\n<span>x</span> <!-- c --> <span>y</span>",
+            "guard": "D22",
+            "assert": "rust",
+            "rust": "<div>a</div><!-- c --><p>b</p><span>x</span> <!-- c --> <span>y</span>",
+            "policy": "safe",
+            "remove_comments": false
+        }
+    ]
+}

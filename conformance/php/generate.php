@@ -1,46 +1,89 @@
 <?php
 
-// Runs every case in ../cases through fahlisaputra/laravel-minify and writes ../fixtures/<group>.json with a
-// provenance header. Replace the dispatch with the package's calls.
-
 declare(strict_types=1);
+
+// Runs every case in conformance/cases through fahlisaputra/laravel-minify v1.2.5 and writes
+// conformance/fixtures/<group>.json and conformance/fixtures/manifest.json. Run by conformance/generate.sh.
+// A case where PHP throws ends the run with an error, unless the case expects it (the helper group).
 
 require __DIR__ . '/vendor/autoload.php';
 
-$casesDir = dirname(__DIR__) . '/cases';
-$outDir = dirname(__DIR__) . '/fixtures';
-@mkdir($outDir, 0o755, true);
+use OxbladeMinifyConformance\Json;
+use OxbladeMinifyConformance\Run;
+use OxbladeMinifyConformance\Workdir;
 
-$installed = json_decode((string) file_get_contents(__DIR__ . '/vendor/composer/installed.json'), true);
-$versions = [];
-foreach ($installed['packages'] ?? $installed as $package) {
-    $versions[$package['name']] = $package['version'];
-}
-ksort($versions);
+$root = dirname(__DIR__);
+$casesDirectory = $root . '/cases';
+$fixtures = $root . '/fixtures';
+@mkdir($fixtures, 0700, true);
 
-foreach (glob($casesDir . '/*.json') ?: [] as $file) {
-    $group = basename($file, '.json');
-    $cases = json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
-    $out = [];
-    foreach ($cases['cases'] as $case) {
-        $out[] = ['id' => $case['id'], 'out' => dispatch($case)];
+$lock = json_decode((string) file_get_contents(__DIR__ . '/composer.lock'), true, 512, JSON_THROW_ON_ERROR);
+$packages = [];
+
+foreach ([$lock['packages'], $lock['packages-dev'] ?? []] as $list) {
+    foreach ($list as $package) {
+        $packages[$package['name']] = $package['version'];
     }
-    $fixture = [
-        'generated_by' => [
-            'generator' => 'conformance/php/generate.php',
-            'php' => PHP_VERSION,
-            'packages' => $versions,
-        ],
-        'group' => $group,
-        'cases' => $out,
-    ];
-    file_put_contents("$outDir/$group.json", json_encode($fixture, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");
 }
 
-/** @param array<string, mixed> $case */
-function dispatch(array $case): mixed
-{
-    return match ($case['fn']) {
-        default => throw new InvalidArgumentException("unknown fn {$case['fn']}"),
-    };
+ksort($packages);
+
+$provenance = [
+    'generator' => 'conformance/php/generate.php',
+    'php' => PHP_VERSION,
+    'packages' => $packages,
+    'libxml2' => LIBXML_DOTTED_VERSION,
+    'pcre2' => PCRE_VERSION,
+];
+
+$encode = static function (mixed $value) use (&$encode): mixed {
+    if (is_array($value)) {
+        return array_map($encode, $value);
+    }
+
+    return is_string($value) ? Json::string($value) : $value;
+};
+
+$files = [];
+$count = 0;
+
+foreach (array_merge(glob($casesDirectory . '/*.json') ?: []) as $file) {
+    $group = basename($file, '.json');
+    $definition = json_decode((string) file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
+    $trees = $definition['trees'] ?? [];
+    $out = [];
+
+    foreach ($definition['cases'] as $case) {
+        $result = match ($group) {
+            'css' => Run::css($case),
+            'javascript' => Run::javascript($case),
+            'html' => Run::html($case),
+            'document' => Run::document($case),
+            'http' => Run::http($case),
+            'assets' => Run::assets($case, $trees[$case['tree'] ?? 'default'] ?? []),
+            'helper' => Run::helper($case, $trees[$case['tree'] ?? 'default'] ?? []),
+            default => throw new InvalidArgumentException("unknown case group {$group}"),
+        };
+        $out[] = ['id' => $case['id']] + array_diff_key($case, ['id' => true]) + $result;
+    }
+
+    $count += count($out);
+    $files[$group . '.json'] = count($out);
+    $document = ['generated_by' => $provenance, 'group' => $group] + array_diff_key($definition, ['cases' => true, 'trees' => true])
+        + ['cases' => $encode($out)];
+    file_put_contents("{$fixtures}/{$group}.json", Json::dump($document));
 }
+
+foreach (array_diff(array_map('basename', glob($fixtures . '/*.json') ?: []), array_keys($files), ['manifest.json']) as $stale) {
+    unlink("{$fixtures}/{$stale}");
+}
+
+$manifest = [
+    'generated_by' => $provenance,
+    'case_count' => $count,
+    'files' => $files,
+];
+file_put_contents("{$fixtures}/manifest.json", Json::dump($manifest));
+Workdir::cleanup();
+
+echo "{$count} cases in ", count($files), " fixture files\n";

@@ -2,3 +2,4 @@
 /conformance/php/vendor
 /fuzz/target
 /fuzz/corpus/*/.*
+/conformance/php/.work

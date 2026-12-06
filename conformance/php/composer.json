@@ -5,9 +5,17 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
-        "fahlisaputra/laravel-minify": "v1.2.5"
+        "fahlisaputra/laravel-minify": "v1.2.5",
+        "laravel/framework": "v13.45.0",
+        "orchestra/testbench-core": "^11.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "OxbladeMinifyConformance\\": "src/"
+        }
     },
     "config": {
-        "sort-packages": true
+        "sort-packages": true,
+        "platform-check": false
     }
 }

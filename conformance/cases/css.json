@@ -1,0 +1,483 @@
+{
+    "description": "CSS::replace on stylesheets: every rule of the eleven passes, with and without the semicolon inserter.",
+    "cases": [
+        {
+            "id": "basic",
+            "ability": "css.replace",
+            "css": "body {\n    font-family: 'Figtree', sans-serif;\n    color: #336699;\n    background-position: 0;\n    margin: 0 0 0 0;\n}\n/* a comment */\n.a { border: none; }\n@media (min-width: 600px) {\n    .b { color: red !important; }\n}"
+        },
+        {
+            "id": "empty",
+            "ability": "css.replace",
+            "css": ""
+        },
+        {
+            "id": "whitespace-only",
+            "ability": "css.replace",
+            "css": "  \n\t \r\n"
+        },
+        {
+            "id": "no-final-newline",
+            "ability": "css.replace",
+            "css": ".a { color: red }"
+        },
+        {
+            "id": "tabs",
+            "ability": "css.replace",
+            "css": "\t.a\t{\t\tcolor\t:\tred\t;\t}\t\n"
+        },
+        {
+            "id": "crlf",
+            "ability": "css.replace",
+            "css": ".a {\r\n  color: red;\r\n}\r\n"
+        },
+        {
+            "id": "lone-cr",
+            "ability": "css.replace",
+            "css": ".a {\r  color: red;\r}\r"
+        },
+        {
+            "id": "form-feed",
+            "ability": "css.replace",
+            "css": ".a {\f  color: red;\f}\f"
+        },
+        {
+            "id": "vertical-tab",
+            "ability": "css.replace",
+            "css": ".a {\u000b  color: red;\u000b}\u000b"
+        },
+        {
+            "id": "comment-block-removed",
+            "ability": "css.replace",
+            "css": "/*! first */ .a{color:red} /* gone */\n.b{color:blue} /* mid\nline */\n"
+        },
+        {
+            "id": "comment-bang-kept",
+            "ability": "css.replace",
+            "css": "/*! preserved */ .a{color:red}\n/*!* nested stars ** */ .b{}\n"
+        },
+        {
+            "id": "comment-cc-kept",
+            "ability": "css.replace",
+            "css": "/*@cc_on kept */ .a{color:red}\n"
+        },
+        {
+            "id": "comment-bang-after-ws",
+            "ability": "css.replace",
+            "css": ".a { color: red /*! keep */; }\n.b { /* remove */ color: blue /*@cc_on keep*/; }\n"
+        },
+        {
+            "id": "comment-unterminated",
+            "ability": "css.replace",
+            "css": ".a { color: red; }\n/* never closed .b { color: blue }\n"
+        },
+        {
+            "id": "comment-with-quotes",
+            "ability": "css.replace",
+            "css": "/* \"not a string\" 'neither' */ .a { color: red }\n"
+        },
+        {
+            "id": "comment-between-selector-and-block",
+            "ability": "css.replace",
+            "css": ".a\n/* c */\n{\n  color: red\n}\n"
+        },
+        {
+            "id": "comment-only",
+            "ability": "css.replace",
+            "css": "/* just a comment */\n"
+        },
+        {
+            "id": "comment-two-adjacent",
+            "ability": "css.replace",
+            "css": "/* a *//* b */ .a{color:red}\n"
+        },
+        {
+            "id": "comment-leading-trailing",
+            "ability": "css.replace",
+            "css": "  /* lead */ .a{color:red} /* trail */  \n"
+        },
+        {
+            "id": "string-double",
+            "ability": "css.replace",
+            "css": ".a::before { content: \"a; } b\"; }\n"
+        },
+        {
+            "id": "string-single",
+            "ability": "css.replace",
+            "css": ".a::before { content: 'a; } b'; }\n"
+        },
+        {
+            "id": "string-single-word",
+            "ability": "css.replace",
+            "css": ".a::after { content: \"hello\"; }\n.b::before { content: 'x'; }\n.c::after { content:\"hello\"; }\n"
+        },
+        {
+            "id": "string-font-family",
+            "ability": "css.replace",
+            "css": "body { font-family: \"Open Sans\", 'Helvetica Neue', Arial, sans-serif; }\n.h { font-family: 'Lato'; }\n.g { font-family: \"Open-Sans\"; }\n"
+        },
+        {
+            "id": "string-escapes",
+            "ability": "css.replace",
+            "css": ".a { content: 'a\\\\b'; font-family: \"x\\\\y\"; content: \"q\\\"z\"; }\n"
+        },
+        {
+            "id": "string-unterminated",
+            "ability": "css.replace",
+            "css": ".a { font-family: \"Open Sans;color:red}\n.b { color: blue; }\n"
+        },
+        {
+            "id": "string-comment-lookalike",
+            "ability": "css.replace",
+            "css": ".a::before { content: \"/* not a comment */\"; }\n.b::after { content: 'url(x.png)'; }\n"
+        },
+        {
+            "id": "string-content-brace",
+            "ability": "css.replace",
+            "css": ".x::before { content: \"} { /* x */\"; }\n.b { content: \"{\"; }\n.c { content: \"\"; }\n"
+        },
+        {
+            "id": "string-unicode",
+            "ability": "css.replace",
+            "css": ".a::before { content: \"é — 😀 ü\"; }\n/* ü comment */\n"
+        },
+        {
+            "id": "ws-descendant-combinators",
+            "ability": "css.replace",
+            "css": "div > p + span ~ a , b\n{\n  color : red ;\n}\n"
+        },
+        {
+            "id": "ws-runs-before-digits",
+            "ability": "css.replace",
+            "css": ".a { margin: 3px  10px   0   20px; }\n.b { padding: 1px 2px; }\n.c { margin: 0   auto; }\n"
+        },
+        {
+            "id": "ws-tab-before-digit",
+            "ability": "css.replace",
+            "css": ".a{margin:\t10px}\n"
+        },
+        {
+            "id": "ws-newline-before-digit",
+            "ability": "css.replace",
+            "css": ".a{margin:\n10px}\n"
+        },
+        {
+            "id": "ws-runs-between-letters",
+            "ability": "css.replace",
+            "css": ".a\n  .b\n{\tcolor\n:\nred\n}\n"
+        },
+        {
+            "id": "ws-around-brackets",
+            "ability": "css.replace",
+            "css": ".a{transform:translate( 10px , 20px ) ;}\n.b { content: [ x ] ( y ) }\n"
+        },
+        {
+            "id": "ws-around-colon",
+            "ability": "css.replace",
+            "css": ".a{min-width: 600px;color: red;margin:0 auto}\n.b{min-width : 600px;color : red}\n"
+        },
+        {
+            "id": "ws-pseudo-class-spaces",
+            "ability": "css.replace",
+            "css": "a : hover { color : red }\nb : focus{}\n"
+        },
+        {
+            "id": "ws-attribute-operators",
+            "ability": "css.replace",
+            "css": "a[href ~= \"x\"]{color:red}\nb[data-x |= y]{color:blue}\nc[href ^= z]{color:green}\nd[href $= w]{color:teal}\ne[href *= v]{color:gray}\nf[href = u]{color:silver}\n"
+        },
+        {
+            "id": "ws-semicolon-before-brace",
+            "ability": "css.replace",
+            "css": ".a { color: red ; }\n.b { ; }\n.c { color: blue;\n}\n"
+        },
+        {
+            "id": "ws-trailing-semicolon",
+            "ability": "css.replace",
+            "css": ".a { color: red; ; }\n.b { color: blue;; }\n"
+        },
+        {
+            "id": "ws-selector-leading",
+            "ability": "css.replace",
+            "css": "   .a   >   .b   +   .c   ~   .d   ,   .e   \n  {  \n  color   :   red   ;  \n  }  \n"
+        },
+        {
+            "id": "ws-calc",
+            "ability": "css.replace",
+            "css": ".a { width: calc( 100% - 10px ); padding: calc(1rem + 2em); margin: calc(10px) calc(20px); }\n.b { width: calc(100% / 3); aspect-ratio: 16 / 9; grid-column: 1 / -1; }\n"
+        },
+        {
+            "id": "number-leading-zero",
+            "ability": "css.replace",
+            "css": ".a { margin: 0.5em 0.25rem -0.5px 0px 0; opacity: 0.6; transition: all 0.30s ease-in-out; }\n"
+        },
+        {
+            "id": "number-plus-and-zeros",
+            "ability": "css.replace",
+            "css": ".a { margin: -0.5px; top: +0.5px; width: 00.5px; height: 0.0px; flex: 1 1 0.000; opacity: 0.50; z-index: 0; }\n"
+        },
+        {
+            "id": "number-after-bracket",
+            "ability": "css.replace",
+            "css": ".a { color: rgba(0.5,0.5,0.5,1); }\n.b { background: hsla(0.5, 0.5, 0.5, 0.5); }\n"
+        },
+        {
+            "id": "zero-units",
+            "ability": "css.replace",
+            "css": ".a { margin: 0em; top: 0vh; width: 10px; height: 0%; background-position: 0; transform: translate(0px, 0); }\n.b { padding: 0px 0em 0% 0pt 0rem 0vh 0vw 0cm 0mm 0in 0pc 0ex 0ch 0vmin 0vmax 0; }\n.c { margin:0px; top:0PX; left: 0ex; }\n.d { width: 10px0px; }\n"
+        },
+        {
+            "id": "zero-shorthand",
+            "ability": "css.replace",
+            "css": ".a { margin: 0 0 0 0; padding: 0 0 0 0; }\n.b { margin: 0 0; }\n.c { margin: 0 0 0 0 0; }\n.d { margin: 0 0 !important; }\n.e { margin:0 0;}\n.f { margin: 0\t0; }\n.g { margin: 0  0; }\n.h { margin: -0 0; }\n"
+        },
+        {
+            "id": "background-position-zero",
+            "ability": "css.replace",
+            "css": ".a { background-position: 0; }\n.b { background-position:0}\n.c { BACKGROUND-POSITION: 0; }\n.d { background-position: 0 0; }\n.e { background-position: 0 center; }\n"
+        },
+        {
+            "id": "hex-colours",
+            "ability": "css.replace",
+            "css": ".a { color: #aabbcc; }\n.b { color: #AABBCC; }\n.c { color: #123456; }\n.d { color: #abcd; }\n.e { color: #abcdef; }\n.f { color: #ABCDEF; }\n.g { color:#aabbcc}\n.h { color: #aaa; }\n.i { color: #aaaaaa; }\n.j { color: #aAbBcC; }\n.k { color: #aabbccdd; }\n.l { color: #aabbccddeeff; }\n.m { background: #aabbcc, #112233; }\n.n { border-color: -#aabbcc; }\n.o { color: x#aabbcc; }\n"
+        },
+        {
+            "id": "border-none",
+            "ability": "css.replace",
+            "css": ".a { border: none; }\n.b { outline: none; }\n.c { border: none !important; }\n.d { border:none}\n.e { BORDER: none; }\n.f { border: none; outline: none; }\n.g { border-top: none; }\n.h { background: none; }\n.i { border : none; }\n.j { border: nonex; }\n"
+        },
+        {
+            "id": "important",
+            "ability": "css.replace",
+            "css": ".a { color: red !important; }\n.b { color: red ! important; }\n.c { color: red !IMPORTANT; }\n.d { color: red !importantx; }\n.e { color: red  !  important ; }\n"
+        },
+        {
+            "id": "empty-rules",
+            "ability": "css.replace",
+            "css": ".a {}\n.b { }\n.c\n{\n}\n@media print {\n  .d {\n  }\n}\n.e { color: red; }\n/* comment */\n.f { }\n.g{},.h{}\n.i { } .j { }\n"
+        },
+        {
+            "id": "empty-nested",
+            "ability": "css.replace",
+            "css": "@media print { .a { } }\n@supports (display: grid) {}\n.k{}\n"
+        },
+        {
+            "id": "selectors",
+            "ability": "css.replace",
+            "css": "a[href^=\"http\"]:hover::after { content: \"\"; }\ninput[type=\"checkbox\" i] { accent-color: red; }\n[title~=\"hello world\"] { color: red; }\n[data-x=\"a b\"] { color: blue; }\na[href^=\"https://\"] { color: navy; }\na[href^=http] { color: maroon; }\n[type=text] { color: teal; }\ninput[type = \"text\"] { color: red; }\n"
+        },
+        {
+            "id": "selector-attribute-unquoted",
+            "ability": "css.replace",
+            "css": "a[href^=http]{color:red}\n.b[data-x=a]{color:blue}\n.c[lang=en]{color:green}\n.d[data-x=\"123\"]{color:gray}\n.e[data-x=\"a-b_c\"]{color:silver}\n"
+        },
+        {
+            "id": "at-media",
+            "ability": "css.replace",
+            "css": "@media screen and (min-width: 600px) and (max-width: 900px) { .a { color: red } }\n@media only screen and (orientation: landscape)\n{\n  .b { color: blue }\n}\n@media screen\nand (max-width: 600px)\n{\n  .c { color: green }\n}\n@media print, screen { .d { color: red } }\n"
+        },
+        {
+            "id": "at-supports",
+            "ability": "css.replace",
+            "css": "@supports (display: grid) and (not (display: inline-grid)) { .a { display: grid } }\n@supports not (display: grid) { .a { float: left } }\n"
+        },
+        {
+            "id": "at-font-face",
+            "ability": "css.replace",
+            "css": "@font-face {\n  font-family: 'Inter';\n  src: url('/fonts/inter.woff2') format('woff2'),\n       url(\"/fonts/inter.woff\") format(\"woff\");\n  unicode-range: U+0025-00FF, U+0131, U+0152-0153;\n  font-display: swap;\n}\n"
+        },
+        {
+            "id": "at-keyframes",
+            "ability": "css.replace",
+            "css": "@keyframes spin {\n  from { transform: rotate(0deg); }\n  to { transform: rotate(360deg); }\n}\n@media (prefers-reduced-motion: reduce) {\n  * { animation: none !important; }\n}\n"
+        },
+        {
+            "id": "at-import-namespace",
+            "ability": "css.replace",
+            "css": "@charset \"UTF-8\";\n@import url(\"a.css\") screen and (min-width: 600px);\n@import 'b.css';\n@namespace svg url(http://www.w3.org/2000/svg);\n"
+        },
+        {
+            "id": "at-nested",
+            "ability": "css.replace",
+            "css": "@media screen {\n  @supports (display: grid) {\n    .a { color: red; }\n  }\n}\n@layer base {\n  .b { color: blue; }\n}\n@container (width > 400px) {\n  .c { color: green; }\n}\n"
+        },
+        {
+            "id": "at-charset-single-quotes",
+            "ability": "css.replace",
+            "css": "@charset 'utf-8';\n.a{color:red}\n"
+        },
+        {
+            "id": "at-page",
+            "ability": "css.replace",
+            "css": "@page :first { margin: 1in; }\n@page { size: A4; }\n"
+        },
+        {
+            "id": "url-quoted",
+            "ability": "css.replace",
+            "css": ".a { background: url( \"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'/>\" ) no-repeat; }\n.b { background: url('a b.png'); }\n.c { background: url(\"x.png\"); }\n.d { background: URL(\"y.png\"); }\n"
+        },
+        {
+            "id": "url-unquoted",
+            "ability": "css.replace",
+            "css": ".a { background: url( a.png ) no-repeat; }\n.b { background: url(http://x/y.png); }\n.c { background:url(//x/y.png)}\n.d { background: url(  a.png  ); }\n"
+        },
+        {
+            "id": "url-data-base64",
+            "ability": "css.replace",
+            "css": ".a { background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUg==) no-repeat; }\n.b { background: url(\"data:image/png;base64,iVBORw0KGgo=\") }\n"
+        },
+        {
+            "id": "url-data-svg",
+            "ability": "css.replace",
+            "css": ".a { background-image: url(\"data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M0 0'/%3E%3C/svg%3E\"); }\n"
+        },
+        {
+            "id": "url-paren",
+            "ability": "css.replace",
+            "css": ".a { background: url(\"x(y).png\") }\n.b { background: url('a(b).png'); }\n.c { background: url(\"x y.png\"); }\n.d { background: url(\"x\\\"y.png\"); }\n"
+        },
+        {
+            "id": "custom-properties",
+            "ability": "css.replace",
+            "css": ":root {\n  --gap: 4px;\n  --main-color: #ff0000;\n  --font: 'Figtree', sans-serif;\n}\n.a { gap: var(--gap,  10px); color: var(--main-color); font-family: var(--font); }\n"
+        },
+        {
+            "id": "modern-values",
+            "ability": "css.replace",
+            "css": ".g { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 1rem 2rem; }\n.a { color: rgb(0 0 0 / 50%); background: rgb(255, 255, 255, 0.5); }\n.b { font: 12px/1.5 \"Helvetica Neue\", Arial, sans-serif; }\n.c { transition: margin-right 2s ease-in-out, padding-left .3s; transform: translate(0px, 0px) rotate(0deg); }\n.d { grid-template-areas: \"header header\" \"main side\"; }\n.e { box-shadow: 0 0 0 0 rgba(0,0,0,.5); }\n"
+        },
+        {
+            "id": "ie-hacks",
+            "ability": "css.replace",
+            "css": ".a { *color: red; _width: 1px; }\n.b { color: blue !ie; }\n"
+        },
+        {
+            "id": "semicolon-basic",
+            "ability": "css.replace",
+            "css": ".a {\n  color: red\n}\n@media (min-width: 600px)\n{\n  .b { color: red }\n}\n@media print\n{\n  .c { display: none }\n}\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "semicolon-trailing-comment",
+            "ability": "css.replace",
+            "css": ".a {\n  color: red; /* primary */\n  margin: 0;\n}\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "semicolon-missing-between",
+            "ability": "css.replace",
+            "css": ".a {\n  color: red\n  background: brown\n}\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "semicolon-selector-list-pseudo",
+            "ability": "css.replace",
+            "css": ".btn:hover,\n.btn:focus {\n  color: red;\n}\na:hover,\na:focus {\n  color: red;\n}\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "semicolon-comment-continuation",
+            "ability": "css.replace",
+            "css": "/*\n  color: red\n*/\n.a {\n  color: red;\n}\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "semicolon-crlf",
+            "ability": "css.replace",
+            "css": ".a {\r\n  color: red\r\n}\r\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "semicolon-media-prelude",
+            "ability": "css.replace",
+            "css": "@media (min-width: 600px)\n{\n  .b { color: red }\n}\n@media screen and (min-width: 600px) and (max-width: 900px)\n{\n  .b { color: red }\n}\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "semicolon-same-line-brace",
+            "ability": "css.replace",
+            "css": ".a { color: red }\n.b { color: red; }\n.c {\n  color: red }\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "escaped-quote",
+            "ability": "css.replace",
+            "css": ".y { content: 'a\\'b'; }\n.z { content: \"a\\\"b\"; }\n.w { font-family: 'It\\'s'; }\n",
+            "guard": "D10",
+            "assert": "rust",
+            "rust": ".y{content:'a\\'b'}.z{content:\"a\\\"b\"}.w{font-family:'It\\'s'}"
+        },
+        {
+            "id": "charset",
+            "ability": "css.replace",
+            "css": "@charset \"UTF-8\";\n.a{color:red}\n",
+            "guard": "D10",
+            "assert": "rust",
+            "rust": "@charset \"UTF-8\";.a{color:red}"
+        },
+        {
+            "id": "charset-single",
+            "ability": "css.replace",
+            "css": "@charset 'utf-8';\n.a{color:red}\n",
+            "guard": "D10",
+            "assert": "rust",
+            "rust": "@charset 'utf-8';.a{color:red}"
+        },
+        {
+            "id": "grid-template-areas-single-word",
+            "ability": "css.replace",
+            "css": ".g { grid-template-areas: \"a\" \"b\"; }\n",
+            "guard": "D10",
+            "assert": "rust",
+            "rust": ".g{grid-template-areas:\"a\" \"b\"}"
+        },
+        {
+            "id": "url-paren-guard",
+            "ability": "css.replace",
+            "css": ".a { background: url(\"x(y).png\") }\n.b { background: url('a b.png'); }\n",
+            "guard": "D10",
+            "assert": "rust",
+            "rust": ".a{background:url(\"x(y).png\")}.b{background:url('a b.png')}"
+        },
+        {
+            "id": "string-numeric",
+            "ability": "css.replace",
+            "css": ".a::before { content: \" 0.5 0px #aabbcc\"; }\n.b::before { content: \"0.5 0px\"; }\n.c { content: \"x 0.5\"; }\n.d { background: url(\"a 0px b\") }\n",
+            "guard": "D10",
+            "assert": "rust",
+            "rust": ".a::before{content:\" 0.5 0px #aabbcc\"}.b::before{content:\"0.5 0px\"}.c{content:\"x 0.5\"}.d{background:url(\"a 0px b\")}"
+        },
+        {
+            "id": "comment-bang-numeric",
+            "ability": "css.replace",
+            "css": "/*! keep 0.5 0px #aabbcc */ .a{color:red}\n",
+            "guard": "D10",
+            "assert": "rust",
+            "rust": "/*! keep 0.5 0px #aabbcc */ .a{color:red}"
+        },
+        {
+            "id": "custom-property-values",
+            "ability": "css.replace",
+            "css": ":root {\n  --origin: 0 0;\n  --pos: background-position:0;\n  --c: #aabbcc;\n  --b: border:none;\n}\n.a { margin: 0 0; background-position: 0; border: none; color: #aabbcc; }\n",
+            "guard": "D10",
+            "assert": "rust",
+            "rust": ":root{--origin:0 0;--pos:background-position:0;--c:#aabbcc;--b:border:none}.a{margin:0;background-position:0 0;border:0;color:#abc}"
+        },
+        {
+            "id": "hex-eight-digits",
+            "ability": "css.replace",
+            "css": ".a { color: #ffeeddcc; }\n.b { color: #aabbcc; }\n",
+            "guard": "D10",
+            "assert": "rust",
+            "rust": ".a{color:#ffeeddcc}.b{color:#abc}"
+        },
+        {
+            "id": "hex-long-run",
+            "ability": "css.replace",
+            "css": ".a { color: #aaaaaaaaaaaaaaaaaaaa; }\n",
+            "guard": "D10",
+            "assert": "rust",
+            "rust": ".a{color:#aaaaaaaaaaaaaaaaaaaa}"
+        }
+    ]
+}

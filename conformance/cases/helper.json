@@ -1,0 +1,146 @@
+{
+    "description": "The minify() helper: the URLs it builds and the exceptions it throws.",
+    "trees": {
+        "helper": {
+            "files": {
+                "resources/css/app.css": ".a { color: red }\n",
+                "resources/css/nested/theme.css": ".b { color: blue }\n",
+                "resources/js/app.js": "var a = 1;\n",
+                "resources/notes.txt": "not an asset\n",
+                "resources/views/page.blade.php": "<html>view</html>\n",
+                "storage/assets/private.css": ".p { color: green }\n"
+            },
+            "directories": [
+                "resources/css"
+            ]
+        }
+    },
+    "cases": [
+        {
+            "id": "leading-slash",
+            "ability": "helper.minify",
+            "tree": "helper",
+            "file": "/css/app.css"
+        },
+        {
+            "id": "no-slash",
+            "ability": "helper.minify",
+            "tree": "helper",
+            "file": "css/app.css"
+        },
+        {
+            "id": "nested",
+            "ability": "helper.minify",
+            "tree": "helper",
+            "file": "/css/nested/theme.css"
+        },
+        {
+            "id": "many-leading-slashes",
+            "ability": "helper.minify",
+            "tree": "helper",
+            "file": "///css/app.css"
+        },
+        {
+            "id": "leading-backslashes",
+            "ability": "helper.minify",
+            "tree": "helper",
+            "file": "\\\\css\\app.css"
+        },
+        {
+            "id": "javascript",
+            "ability": "helper.minify",
+            "tree": "helper",
+            "file": "/js/app.js"
+        },
+        {
+            "id": "missing",
+            "ability": "helper.minify",
+            "tree": "helper",
+            "file": "/css/missing.css"
+        },
+        {
+            "id": "missing-nested",
+            "ability": "helper.minify",
+            "tree": "helper",
+            "file": "/nope/x.css"
+        },
+        {
+            "id": "directory",
+            "ability": "helper.minify",
+            "tree": "helper",
+            "file": "/css"
+        },
+        {
+            "id": "directory-with-slash",
+            "ability": "helper.minify",
+            "tree": "helper",
+            "file": "/css/"
+        },
+        {
+            "id": "not-an-asset",
+            "ability": "helper.minify",
+            "tree": "helper",
+            "file": "/notes.txt"
+        },
+        {
+            "id": "view-file",
+            "ability": "helper.minify",
+            "tree": "helper",
+            "file": "/views/page.blade.php"
+        },
+        {
+            "id": "empty",
+            "ability": "helper.minify",
+            "tree": "helper",
+            "file": ""
+        },
+        {
+            "id": "dot-segments",
+            "ability": "helper.minify",
+            "tree": "helper",
+            "file": "/css/../css/app.css"
+        },
+        {
+            "id": "outside-storage",
+            "ability": "helper.minify",
+            "tree": "helper",
+            "file": "/../storage/assets/private.css"
+        },
+        {
+            "id": "custom-route",
+            "ability": "helper.minify",
+            "tree": "helper",
+            "file": "/css/app.css",
+            "config": {
+                "assets_route": "assets"
+            }
+        },
+        {
+            "id": "custom-storage",
+            "ability": "helper.minify",
+            "tree": "helper",
+            "file": "/private.css",
+            "config": {
+                "assets_storage": "storage/assets"
+            }
+        },
+        {
+            "id": "assets-disabled",
+            "ability": "helper.minify",
+            "tree": "helper",
+            "file": "/css/app.css",
+            "config": {
+                "assets_enabled": false
+            }
+        },
+        {
+            "id": "assets-disabled-missing-file",
+            "ability": "helper.minify",
+            "tree": "helper",
+            "file": "/css/missing.css",
+            "config": {
+                "assets_enabled": false
+            }
+        }
+    ]
+}
