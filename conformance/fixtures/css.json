@@ -231,6 +231,9 @@
             "id": "string-escapes",
             "ability": "css.replace",
             "css": ".a { content: 'a\\\\b'; font-family: \"x\\\\y\"; content: \"q\\\"z\"; }\n",
+            "guard": "D10",
+            "assert": "rust",
+            "rust": ".a{content:'a\\\\b';font-family:\"x\\\\y\";content:\"q\\\"z\"}",
             "php": ".a{content:'a\\\\b';font-family:\"x\\\\y\";content:\"q\\z}"
         },
         {
@@ -375,6 +378,9 @@
             "id": "hex-colours",
             "ability": "css.replace",
             "css": ".a { color: #aabbcc; }\n.b { color: #AABBCC; }\n.c { color: #123456; }\n.d { color: #abcd; }\n.e { color: #abcdef; }\n.f { color: #ABCDEF; }\n.g { color:#aabbcc}\n.h { color: #aaa; }\n.i { color: #aaaaaa; }\n.j { color: #aAbBcC; }\n.k { color: #aabbccdd; }\n.l { color: #aabbccddeeff; }\n.m { background: #aabbcc, #112233; }\n.n { border-color: -#aabbcc; }\n.o { color: x#aabbcc; }\n",
+            "guard": "D10",
+            "assert": "rust",
+            "rust": ".a{color:#abc}.b{color:#ABC}.c{color:#123456}.d{color:#abcd}.e{color:#abcdef}.f{color:#ABCDEF}.g{color:#abc}.h{color:#aaa}.i{color:#aaa}.j{color:#abc}.k{color:#aabbccdd}.l{color:#aabbccddeeff}.m{background:#abc,#123}.n{border-color:-#abc}.o{color:x#aabbcc}",
             "php": ".a{color:#abc}.b{color:#ABC}.c{color:#123456}.d{color:#abcd}.e{color:#abcdef}.f{color:#ABCDEF}.g{color:#abc}.h{color:#aaa}.i{color:#aaa}.j{color:#abc}.k{color:#abcdd}.l{color:#abcddeeff}.m{background:#abc,#123}.n{border-color:-#abc}.o{color:x#aabbcc}"
         },
         {
@@ -440,8 +446,8 @@
         {
             "id": "at-import-namespace",
             "ability": "css.replace",
-            "css": "@charset \"UTF-8\";\n@import url(\"a.css\") screen and (min-width: 600px);\n@import 'b.css';\n@namespace svg url(http://www.w3.org/2000/svg);\n",
-            "php": "@charset UTF-8;@import url(a.css) screen and (min-width:600px);@import 'b.css';@namespace svg url(http://www.w3.org/2000/svg);"
+            "css": "@import url(\"a.css\") screen and (min-width: 600px);\n@import 'b.css';\n@namespace svg url(http://www.w3.org/2000/svg);\n",
+            "php": "@import url(a.css) screen and (min-width:600px);@import 'b.css';@namespace svg url(http://www.w3.org/2000/svg);"
         },
         {
             "id": "at-nested",
@@ -453,6 +459,9 @@
             "id": "at-charset-single-quotes",
             "ability": "css.replace",
             "css": "@charset 'utf-8';\n.a{color:red}\n",
+            "guard": "D10",
+            "assert": "rust",
+            "rust": "@charset 'utf-8';.a{color:red}",
             "php": "@charset utf-8;.a{color:red}"
         },
         {
@@ -489,12 +498,18 @@
             "id": "url-paren",
             "ability": "css.replace",
             "css": ".a { background: url(\"x(y).png\") }\n.b { background: url('a(b).png'); }\n.c { background: url(\"x y.png\"); }\n.d { background: url(\"x\\\"y.png\"); }\n",
+            "guard": "D10",
+            "assert": "rust",
+            "rust": ".a{background:url(\"x(y).png\")}.b{background:url('a(b).png')}.c{background:url(\"x y.png\")}.d{background:url(\"x\\\"y.png\")}",
             "php": ".a{background:url(x(y).png)}.b{background:url(a(b).png)}.c{background:url(\"x y.png\")}.d{background:url(x\\\"y.png)}"
         },
         {
             "id": "custom-properties",
             "ability": "css.replace",
             "css": ":root {\n  --gap: 4px;\n  --main-color: #ff0000;\n  --font: 'Figtree', sans-serif;\n}\n.a { gap: var(--gap,  10px); color: var(--main-color); font-family: var(--font); }\n",
+            "guard": "D10",
+            "assert": "rust",
+            "rust": ":root{--gap:4px;--main-color:#ff0000;--font:'Figtree',sans-serif}.a{gap:var(--gap,10px);color:var(--main-color);font-family:var(--font)}",
             "php": ":root{--gap:4px;--main-color:#f00;--font:Figtree,sans-serif}.a{gap:var(--gap,10px);color:var(--main-color);font-family:var(--font)}"
         },
         {

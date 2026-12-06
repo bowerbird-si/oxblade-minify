@@ -22,10 +22,11 @@ php = "8.4"
 setup = "install-php-extensions @composer >/dev/null"
 command = "conformance/generate.sh"
 outputs = ["conformance/fixtures"]
+hand_maintained = ["conformance/fixtures/random-differences.json"]
 
 [fixtures]
 # The number of cases across conformance/fixtures/*.json.
-count = 554
+count = 856
 source = "self"
 
 [parity]
@@ -150,14 +151,32 @@ status = "planned"
 [[ability]]
 id = "css.replace"
 upstream = "Fahlisaputra\\Minify\\Helpers\\CSS::replace($value, $allowInsertSemicolon = true)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/oxblade-minify/tests/css.rs::matches_php",
+  "crates/oxblade-minify/tests/css.rs::matches_php_with_the_semicolon_inserter",
+  "crates/oxblade-minify/tests/random.rs::random_stylesheets_match_php",
+  "conformance/fixtures/css.json#basic",
+  "conformance/fixtures/css.json#string-font-family",
+  "conformance/fixtures/css.json#ws-runs-before-digits",
+  "conformance/fixtures/css.json#number-leading-zero",
+]
 
 [[ability]]
 id = "javascript.replace"
 upstream = "Fahlisaputra\\Minify\\Helpers\\Javascript::replace($value, $allowInsertSemicolon = true)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/oxblade-minify/tests/javascript.rs::matches_php",
+  "crates/oxblade-minify/tests/javascript.rs::matches_php_with_the_semicolon_inserter",
+  "crates/oxblade-minify/tests/random.rs::random_scripts_match_php",
+  "conformance/fixtures/javascript.json#regex-literal",
+  "conformance/fixtures/javascript.json#template-literal",
+  "conformance/fixtures/javascript.json#object-keys",
+  "conformance/fixtures/javascript.json#line-comment-after-string",
+]
 
 [[ability]]
 id = "javascript.obfuscate"

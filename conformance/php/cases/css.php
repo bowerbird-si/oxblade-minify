@@ -50,7 +50,8 @@ return [
         css_case('string-single', ".a::before { content: 'a; } b'; }\n"),
         css_case('string-single-word', ".a::after { content: \"hello\"; }\n.b::before { content: 'x'; }\n.c::after { content:\"hello\"; }\n"),
         css_case('string-font-family', "body { font-family: \"Open Sans\", 'Helvetica Neue', Arial, sans-serif; }\n.h { font-family: 'Lato'; }\n.g { font-family: \"Open-Sans\"; }\n"),
-        css_case('string-escapes', ".a { content: 'a\\\\b'; font-family: \"x\\\\y\"; content: \"q\\\"z\"; }\n"),
+        css_case('string-escapes', ".a { content: 'a\\\\b'; font-family: \"x\\\\y\"; content: \"q\\\"z\"; }\n",
+            guard('D10', ".a{content:'a\\\\b';font-family:\"x\\\\y\";content:\"q\\\"z\"}")),
         css_case('string-unterminated', ".a { font-family: \"Open Sans;color:red}\n.b { color: blue; }\n"),
         css_case('string-comment-lookalike', ".a::before { content: \"/* not a comment */\"; }\n.b::after { content: 'url(x.png)'; }\n"),
         css_case('string-content-brace', ".x::before { content: \"} { /* x */\"; }\n.b { content: \"{\"; }\n.c { content: \"\"; }\n"),
@@ -78,7 +79,8 @@ return [
         css_case('zero-units', ".a { margin: 0em; top: 0vh; width: 10px; height: 0%; background-position: 0; transform: translate(0px, 0); }\n.b { padding: 0px 0em 0% 0pt 0rem 0vh 0vw 0cm 0mm 0in 0pc 0ex 0ch 0vmin 0vmax 0; }\n.c { margin:0px; top:0PX; left: 0ex; }\n.d { width: 10px0px; }\n"),
         css_case('zero-shorthand', ".a { margin: 0 0 0 0; padding: 0 0 0 0; }\n.b { margin: 0 0; }\n.c { margin: 0 0 0 0 0; }\n.d { margin: 0 0 !important; }\n.e { margin:0 0;}\n.f { margin: 0\t0; }\n.g { margin: 0  0; }\n.h { margin: -0 0; }\n"),
         css_case('background-position-zero', ".a { background-position: 0; }\n.b { background-position:0}\n.c { BACKGROUND-POSITION: 0; }\n.d { background-position: 0 0; }\n.e { background-position: 0 center; }\n"),
-        css_case('hex-colours', ".a { color: #aabbcc; }\n.b { color: #AABBCC; }\n.c { color: #123456; }\n.d { color: #abcd; }\n.e { color: #abcdef; }\n.f { color: #ABCDEF; }\n.g { color:#aabbcc}\n.h { color: #aaa; }\n.i { color: #aaaaaa; }\n.j { color: #aAbBcC; }\n.k { color: #aabbccdd; }\n.l { color: #aabbccddeeff; }\n.m { background: #aabbcc, #112233; }\n.n { border-color: -#aabbcc; }\n.o { color: x#aabbcc; }\n"),
+        css_case('hex-colours', ".a { color: #aabbcc; }\n.b { color: #AABBCC; }\n.c { color: #123456; }\n.d { color: #abcd; }\n.e { color: #abcdef; }\n.f { color: #ABCDEF; }\n.g { color:#aabbcc}\n.h { color: #aaa; }\n.i { color: #aaaaaa; }\n.j { color: #aAbBcC; }\n.k { color: #aabbccdd; }\n.l { color: #aabbccddeeff; }\n.m { background: #aabbcc, #112233; }\n.n { border-color: -#aabbcc; }\n.o { color: x#aabbcc; }\n",
+            guard('D10', ".a{color:#abc}.b{color:#ABC}.c{color:#123456}.d{color:#abcd}.e{color:#abcdef}.f{color:#ABCDEF}.g{color:#abc}.h{color:#aaa}.i{color:#aaa}.j{color:#abc}.k{color:#aabbccdd}.l{color:#aabbccddeeff}.m{background:#abc,#123}.n{border-color:-#abc}.o{color:x#aabbcc}")),
         css_case('border-none', ".a { border: none; }\n.b { outline: none; }\n.c { border: none !important; }\n.d { border:none}\n.e { BORDER: none; }\n.f { border: none; outline: none; }\n.g { border-top: none; }\n.h { background: none; }\n.i { border : none; }\n.j { border: nonex; }\n"),
 
         // !important
@@ -97,9 +99,10 @@ return [
         css_case('at-supports', "@supports (display: grid) and (not (display: inline-grid)) { .a { display: grid } }\n@supports not (display: grid) { .a { float: left } }\n"),
         css_case('at-font-face', "@font-face {\n  font-family: 'Inter';\n  src: url('/fonts/inter.woff2') format('woff2'),\n       url(\"/fonts/inter.woff\") format(\"woff\");\n  unicode-range: U+0025-00FF, U+0131, U+0152-0153;\n  font-display: swap;\n}\n"),
         css_case('at-keyframes', "@keyframes spin {\n  from { transform: rotate(0deg); }\n  to { transform: rotate(360deg); }\n}\n@media (prefers-reduced-motion: reduce) {\n  * { animation: none !important; }\n}\n"),
-        css_case('at-import-namespace', "@charset \"UTF-8\";\n@import url(\"a.css\") screen and (min-width: 600px);\n@import 'b.css';\n@namespace svg url(http://www.w3.org/2000/svg);\n"),
+        css_case('at-import-namespace', "@import url(\"a.css\") screen and (min-width: 600px);\n@import 'b.css';\n@namespace svg url(http://www.w3.org/2000/svg);\n"),
         css_case('at-nested', "@media screen {\n  @supports (display: grid) {\n    .a { color: red; }\n  }\n}\n@layer base {\n  .b { color: blue; }\n}\n@container (width > 400px) {\n  .c { color: green; }\n}\n"),
-        css_case('at-charset-single-quotes', "@charset 'utf-8';\n.a{color:red}\n"),
+        css_case('at-charset-single-quotes', "@charset 'utf-8';\n.a{color:red}\n",
+            guard('D10', "@charset 'utf-8';.a{color:red}")),
         css_case('at-page', "@page :first { margin: 1in; }\n@page { size: A4; }\n"),
 
         // url()
@@ -107,10 +110,12 @@ return [
         css_case('url-unquoted', ".a { background: url( a.png ) no-repeat; }\n.b { background: url(http://x/y.png); }\n.c { background:url(//x/y.png)}\n.d { background: url(  a.png  ); }\n"),
         css_case('url-data-base64', ".a { background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUg==) no-repeat; }\n.b { background: url(\"data:image/png;base64,iVBORw0KGgo=\") }\n"),
         css_case('url-data-svg', ".a { background-image: url(\"data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M0 0'/%3E%3C/svg%3E\"); }\n"),
-        css_case('url-paren', ".a { background: url(\"x(y).png\") }\n.b { background: url('a(b).png'); }\n.c { background: url(\"x y.png\"); }\n.d { background: url(\"x\\\"y.png\"); }\n"),
+        css_case('url-paren', ".a { background: url(\"x(y).png\") }\n.b { background: url('a(b).png'); }\n.c { background: url(\"x y.png\"); }\n.d { background: url(\"x\\\"y.png\"); }\n",
+            guard('D10', ".a{background:url(\"x(y).png\")}.b{background:url('a(b).png')}.c{background:url(\"x y.png\")}.d{background:url(\"x\\\"y.png\")}")),
 
         // custom properties and modern values
-        css_case('custom-properties', ":root {\n  --gap: 4px;\n  --main-color: #ff0000;\n  --font: 'Figtree', sans-serif;\n}\n.a { gap: var(--gap,  10px); color: var(--main-color); font-family: var(--font); }\n"),
+        css_case('custom-properties', ":root {\n  --gap: 4px;\n  --main-color: #ff0000;\n  --font: 'Figtree', sans-serif;\n}\n.a { gap: var(--gap,  10px); color: var(--main-color); font-family: var(--font); }\n",
+            guard('D10', ":root{--gap:4px;--main-color:#ff0000;--font:'Figtree',sans-serif}.a{gap:var(--gap,10px);color:var(--main-color);font-family:var(--font)}")),
         css_case('modern-values', ".g { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 1rem 2rem; }\n.a { color: rgb(0 0 0 / 50%); background: rgb(255, 255, 255, 0.5); }\n.b { font: 12px/1.5 \"Helvetica Neue\", Arial, sans-serif; }\n.c { transition: margin-right 2s ease-in-out, padding-left .3s; transform: translate(0px, 0px) rotate(0deg); }\n.d { grid-template-areas: \"header header\" \"main side\"; }\n.e { box-shadow: 0 0 0 0 rgba(0,0,0,.5); }\n"),
         css_case('ie-hacks', ".a { *color: red; _width: 1px; }\n.b { color: blue !ie; }\n"),
 

@@ -27,6 +27,8 @@ conformance/
 | `http` | the middleware and the asset route inside a Laravel application | `kind`, `middleware`, `uri`, `config`, `headers`, `status`, `view_data` |
 | `assets` | the asset route over a directory tree | `tree`, `uri`, `config`, `runtime_config`, `method` |
 | `helper` | `minify($file)` | `tree`, `file`, `config` |
+| `random-css` | 150 seeded stylesheets through `CSS::replace($css, $insert_semicolon)` | `css`, `insert_semicolon` |
+| `random-javascript` | 150 seeded scripts through `Javascript::replace($js, $insert_semicolon)` | `js`, `insert_semicolon` |
 
 ## Assertions
 
@@ -51,8 +53,17 @@ such documents can match PHP byte for byte.
 
 ## Fixture count
 
-`[fixtures] count` in `parity.toml` is the number of cases across the seven fixture files, equal to
+`[fixtures] count` in `parity.toml` is the number of cases across the nine fixture files, equal to
 `case_count` in `fixtures/manifest.json`.
+
+## The random corpora
+
+The two `random-*` groups are a differential test: `php/cases/_random.php` gives a seeded sequence
+that every PHP version reproduces, and each corpus is built from the pieces the PHP expressions act
+on, so cases combine them in ways the hand-written cases don't. A port may differ from PHP on a
+random case only when `fixtures/random-differences.json` lists it, with the port's output, the
+guard it comes under and the reason. That file is the one hand-maintained file in `fixtures/`:
+the generator never writes it, and only its `guard` and `why` fields are written by hand.
 
 ## Regenerate and check
 
@@ -61,6 +72,7 @@ scripts/kit parity regenerate
 scripts/kit parity check
 ```
 
-Never edit a fixture by hand, and never edit `cases/*.json` by hand: change `php/cases/*.php` and
-regenerate. Every case gets a fresh application directory under `php/.work` (ignored by Git), which
-the generator removes when it ends. No case contacts the network.
+Never edit a fixture by hand, apart from the `guard` and `why` fields of `random-differences.json`,
+and never edit `cases/*.json` by hand: change `php/cases/*.php` and regenerate. Every case gets a
+fresh application directory under `php/.work` (ignored by Git), which the generator removes when it
+ends. No case contacts the network.

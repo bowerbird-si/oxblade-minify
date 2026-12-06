@@ -1,0 +1,1143 @@
+{
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.4.27",
+        "packages": {
+            "brick/math": "1.0.0",
+            "carbonphp/carbon-doctrine-types": "3.2.1",
+            "composer/semver": "3.6.0",
+            "dflydev/dot-access-data": "v3.0.3",
+            "doctrine/inflector": "2.1.1",
+            "doctrine/lexer": "3.0.3",
+            "dragonmantank/cron-expression": "v3.6.1",
+            "egulias/email-validator": "4.0.5",
+            "fahlisaputra/laravel-minify": "v1.2.5",
+            "fruitcake/php-cors": "v1.4.0",
+            "graham-campbell/result-type": "v1.2.0",
+            "guzzlehttp/guzzle": "8.6.2",
+            "guzzlehttp/promises": "3.2.0",
+            "guzzlehttp/psr7": "3.6.1",
+            "guzzlehttp/uri-template": "v2.0.1",
+            "laravel/framework": "v13.45.0",
+            "laravel/prompts": "v0.3.28",
+            "laravel/serializable-closure": "v2.2.0",
+            "league/commonmark": "2.10.11",
+            "league/config": "v1.2.0",
+            "league/flysystem": "3.36.0",
+            "league/flysystem-local": "3.35.3",
+            "league/mime-type-detection": "1.17.0",
+            "league/uri": "7.10.1",
+            "league/uri-interfaces": "7.10.1",
+            "monolog/monolog": "3.13.0",
+            "nesbot/carbon": "3.15.2",
+            "nette/schema": "v1.4.0",
+            "nette/utils": "v4.1.6",
+            "nunomaduro/termwind": "v2.4.1",
+            "orchestra/sidekick": "v1.2.23",
+            "orchestra/testbench-core": "v11.6.2",
+            "phpoption/phpoption": "1.10.0",
+            "psr/clock": "1.0.0",
+            "psr/container": "2.0.2",
+            "psr/event-dispatcher": "1.0.0",
+            "psr/http-client": "1.0.3",
+            "psr/http-factory": "1.1.0",
+            "psr/http-message": "2.0",
+            "psr/log": "3.0.2",
+            "psr/simple-cache": "3.0.0",
+            "ramsey/collection": "2.1.1",
+            "ramsey/uuid": "4.10.0",
+            "symfony/clock": "v8.2.0",
+            "symfony/console": "v8.2.0",
+            "symfony/css-selector": "v8.2.0",
+            "symfony/deprecation-contracts": "v3.8.1",
+            "symfony/error-handler": "v8.2.0",
+            "symfony/event-dispatcher": "v8.2.0",
+            "symfony/event-dispatcher-contracts": "v3.8.1",
+            "symfony/finder": "v8.2.0",
+            "symfony/http-foundation": "v8.2.0",
+            "symfony/http-kernel": "v8.2.0",
+            "symfony/mailer": "v8.2.0",
+            "symfony/mime": "v8.2.0",
+            "symfony/polyfill-ctype": "v1.37.0",
+            "symfony/polyfill-deepclone": "v1.44.1",
+            "symfony/polyfill-intl-grapheme": "v1.44.1",
+            "symfony/polyfill-intl-idn": "v1.43.0",
+            "symfony/polyfill-intl-normalizer": "v1.43.0",
+            "symfony/polyfill-mbstring": "v1.44.1",
+            "symfony/polyfill-php80": "v1.43.0",
+            "symfony/polyfill-php82": "v1.43.0",
+            "symfony/polyfill-php83": "v1.44.1",
+            "symfony/polyfill-php84": "v1.43.0",
+            "symfony/polyfill-php85": "v1.44.0",
+            "symfony/polyfill-php86": "v1.44.1",
+            "symfony/polyfill-time": "v1.42.0",
+            "symfony/process": "v8.2.0",
+            "symfony/routing": "v8.2.0",
+            "symfony/service-contracts": "v3.8.1",
+            "symfony/string": "v8.2.0",
+            "symfony/translation": "v8.2.0",
+            "symfony/translation-contracts": "v3.8.1",
+            "symfony/uid": "v8.2.0",
+            "symfony/var-dumper": "v8.2.0",
+            "tijsverkoyen/css-to-inline-styles": "v2.4.0",
+            "vlucas/phpdotenv": "v5.8.1",
+            "voku/portable-ascii": "2.1.1"
+        },
+        "libxml2": "2.9.14",
+        "pcre2": "10.44 2024-06-07"
+    },
+    "group": "random-css",
+    "description": "A seeded corpus of stylesheets, for the differential test of the CSS minifier.",
+    "cases": [
+        {
+            "id": "random-css-000",
+            "ability": "css.replace",
+            "css": "@charset \"UTF-8\";\n  @font-face \n {\ta:hover,\n    { z-index: 0; \n margin: 0 0 0 0;\nbackground: url(//x/y.png); background: url( a.png );\t\n    }  } @media print\r\n{\r\ninput[type=\"text\"]\t{ \n color: #aabbcc; width: 0em;background: url( a.png );\topacity: 0.50;  \n    } *  {\r\n \n }\n   }  ",
+            "insert_semicolon": false,
+            "php": "@charset UTF-8;@font-face{a:hover,{z-index:0;margin:0;background:url(//x/y.png);background:url(a.png)}}@media print{input[type=text]{color:#abc;width:0;background:url(a.png);opacity:.50}}"
+        },
+        {
+            "id": "random-css-001",
+            "ability": "css.replace",
+            "css": "@charset 'utf-8';\t.b-c {background-position: 0;  transition: margin-right 2s ease-in-out /*/ */\n    color: rgb(0 0 0 / 50%);  /*/ */}  .a, .b \n {/* \"str\" */ \n transition: margin-right 2s ease-in-out;\t/*/ */\r\n}",
+            "insert_semicolon": true,
+            "php": "@charset utf-8;.b-c{background-position:0 0;transition:margin-right 2s ease-in-out color:rgb(0 0 0 / 50%)}.a,.b{transition:margin-right 2s ease-in-out;}"
+        },
+        {
+            "id": "random-css-002",
+            "ability": "css.replace",
+            "css": "@charset 'utf-8';  .a {\nmargin: 0 0 0 0; \n background: url(\"a.png\"); \n background: url(//x/y.png);z-index: 0;  \r\n}\ta:hover { /* a\nb */ color: #ABCDEF;\n/*/*/border: none;  /* a\nb */\r\ncolor: rgb(0 0 0 / 50%)\r\n\n    } .a\t{ \n font-family: \"Open Sans\";  font-family: 'Lato'; \n border: none;\n     }\t/*/ */input[type=\"text\"] {\r\n/*/ */\nbackground: url(//x/y.png);/* \"str\" */ \n }\n",
+            "insert_semicolon": true,
+            "php": "@charset utf-8;.a{margin:0;;background:url(a.png);;background:url(//x/y.png);z-index:0;}a:hover{color:#ABCDEF;border:0;color:rgb(0 0 0 / 50%)}.a{font-family:\"Open Sans\";font-family:Lato;;border:0}input[type=text]{background:url(//x/y.png);}"
+        },
+        {
+            "id": "random-css-003",
+            "ability": "css.replace",
+            "css": "@charset 'utf-8'; p + span ~ a , b{\n  transform: translate(0px, 0);\n  \t}  .a{ \n /* a\nb */\r\ntransition: margin-right 2s ease-in-out\nfilter: progid:X.gradient(startColorstr='#80000000');--pos: background-position:0\n  /*! keep */\n    border: none;\r\n/*/ */}[data-x^=y]  { height: 0%;/* c */\r\ntransition: margin-right 2s ease-in-out; \n outline: none;  padding: 0px 0em 0% 0rem 0ch; \n    } /*/ */ p + span ~ a , b\n{\n  color: red !IMPORTANT; width: calc(100% - 10px);\r\nbackground: url( a.png );height: 0%;\t  }input[type=\"text\"]\n{ \n /*/*/\n    }",
+            "insert_semicolon": true,
+            "php": "@charset utf-8;p + span~a,b{transform:translate(0px,0)}.a{transition:margin-right 2s ease-in-out;filter:progid:X.gradient(startColorstr='#80000000');--pos:background-position:0 0;/*! keep */\nborder:none;}[data-x^=y]{height:0;transition:margin-right 2s ease-in-out;;outline:0;padding:0 0 0 0rem 0ch;}p + span~a,b{color:red!IMPORTANT;width:calc(100% - 10px);;background:url(a.png);height:0}"
+        },
+        {
+            "id": "random-css-004",
+            "ability": "css.replace",
+            "css": "@import 'y.css'; \n #id\n    { width: 0em;\n  display: grid; \n content: '';  \r\n}  ",
+            "insert_semicolon": false,
+            "php": "@import 'y.css';#id{width:0;display:grid;content:''}"
+        },
+        {
+            "id": "random-css-005",
+            "ability": "css.replace",
+            "css": "@namespace svg url(http://www.w3.org/2000/svg); \n @layer base\t{ _x \n { --pos: background-position:0;width: 0em; flex: 1 1 0.000;\r\n--custom: 0 0; \n \t} a:hover\t{ margin: 0 0 0 0;padding: 0px 0em 0% 0rem 0ch;  transform: translate(0px, 0);\theight: 0%; \n  }\r\n} @media (min-width: 600px)\n{ a:hover,\n  {\ngap: 1rem  2rem; \n  } \n .x::before{ border: none;background-position: 0 0; color: red !IMPORTANT;\n    aspect-ratio: 16 / 9;\t}\n  \n} @layer base\t{a:hover,{ background: url(\"a.png\"); grid-template-areas: \"a\" \"b\";  width: 10px;\ncolor: rgb(0 0 0 / 50%);  }\n     \n }\n  @media print\r\n{\r\na[href^=\"http\"]\r\n{\n    font-family: 'Figtree', sans-serif; \n padding: 0px 0em 0% 0rem 0ch;height: 0%;color: #aabbccdd; \n \n    } } ",
+            "insert_semicolon": false,
+            "php": "@namespace svg url(http://www.w3.org/2000/svg);@layer base{_x{--pos:background-position:0 0;width:0;flex:1 1 .000;--custom:0}a:hover{margin:0;padding:0 0 0 0rem 0ch;transform:translate(0px,0);height:0}}@media (min-width:600px){a:hover,{gap:1rem 2rem}.x::before{border:0;background-position:0 0;color:red!IMPORTANT;aspect-ratio:16 / 9}}@layer base{a:hover,{background:url(a.png);grid-template-areas:a b;width:10px;color:rgb(0 0 0 / 50%)}}@media print{a[href^=http]{font-family:Figtree,sans-serif;padding:0 0 0 0rem 0ch;height:0;color:#abcdd}}"
+        },
+        {
+            "id": "random-css-006",
+            "ability": "css.replace",
+            "css": ".b-c {width: 10px;\n  /* c */ margin: 0px \n transition: margin-right 2s ease-in-out;\tcolor: #ABCDEF\t\t}\n.B\n  {width: 0em;\r\nmargin: 0 0 0 0 0;\n    \t} \n *\r\n{ background: url(\"a.png\");\t/* \"str\" */\t} ",
+            "insert_semicolon": true,
+            "php": ".b-c{width:10px;margin:0 transition:margin-right 2s ease-in-out;color:#ABCDEF}.B{width:0;margin:0 0 0 0 0}*{background:url(a.png)}"
+        },
+        {
+            "id": "random-css-007",
+            "ability": "css.replace",
+            "css": "@import url(\"x.css\"); a[href^=\"http\"]  {\nfont-family: 'Lato';\r\npadding: .5em 00.5px;\n    width: 0em; display: grid;  \r\n}\n.y::after\n{ \n /*/ */content: \"\";\n    }\ta[href^=\"http\"]{\n  } ",
+            "insert_semicolon": false,
+            "php": "@import url(x.css);a[href^=http]{font-family:Lato;padding:.5em .5px;width:0;display:grid}.y::after{content:\"\"}"
+        },
+        {
+            "id": "random-css-008",
+            "ability": "css.replace",
+            "css": "@charset 'utf-8';/* c */  [data-x^=y]\n{\tbackground: url( a.png );\n    margin: 0px;opacity: 0.50;\r\nfilter: progid:X.gradient(startColorstr='#80000000');}",
+            "insert_semicolon": false,
+            "php": "@charset utf-8;[data-x^=y]{background:url(a.png);margin:0;opacity:.50;filter:progid:X.gradient(startColorstr='#80000000')}"
+        },
+        {
+            "id": "random-css-009",
+            "ability": "css.replace",
+            "css": "*{\r\n\n} ",
+            "insert_semicolon": false,
+            "php": ""
+        },
+        {
+            "id": "random-css-010",
+            "ability": "css.replace",
+            "css": "@import url(\"x.css\");@supports (display: grid)  { .x::before {  background: url(\"x(y).png\");  color: #ABCDEF;\tcontent: '';}\n.y::after  {\ndisplay: grid; \n font-family: 'Figtree', sans-serif;\ncolor: red !important;  }\n    \t}\t",
+            "insert_semicolon": false,
+            "php": "@import url(x.css);@supports (display:grid){.x::before{background:url(x(y).png);color:#ABCDEF;content:''}.y::after{display:grid;font-family:Figtree,sans-serif;color:red!important}}"
+        },
+        {
+            "id": "random-css-011",
+            "ability": "css.replace",
+            "css": "@import 'y.css'; div > p  {}\r\n.B {  \t}\na:hover,\n    {\taspect-ratio: 16 / 9; /* a\nb */\r\nheight: 0%color: #aabbccdd; \n  }\n  ",
+            "insert_semicolon": false,
+            "php": "@import 'y.css';div>p{}a:hover,{aspect-ratio:16 / 9;height:0color:#abcdd}"
+        },
+        {
+            "id": "random-css-012",
+            "ability": "css.replace",
+            "css": "@charset \"UTF-8\";a[href^=\"http\"]\t{\n    color: #aabbcc;\tfont-family: 'Figtree', sans-serif;\t  }\r\n@supports (display: grid)\n{\t  }\n    ",
+            "insert_semicolon": false,
+            "php": "@charset UTF-8;a[href^=http]{color:#abc;font-family:Figtree,sans-serif}@supports (display:grid){}"
+        },
+        {
+            "id": "random-css-013",
+            "ability": "css.replace",
+            "css": "@charset \"UTF-8\"; .a\n    {border: none;/*! keep */\nopacity: 0.50; \n --custom: 0 0;/*/*/ }input[type=\"text\"]{\r\n\n    }  .a, .b{\r\n\n    }",
+            "insert_semicolon": false,
+            "php": "@charset UTF-8;.a{border:0;/*! keep */\nopacity:.50;--custom:0}.a,.b{}"
+        },
+        {
+            "id": "random-css-014",
+            "ability": "css.replace",
+            "css": "@charset \"UTF-8\";@supports (display: grid) \n {  input[type=\"text\"]\n{\tmargin: 0 0 0 0 0;\tfont-family: 'Figtree', sans-serif;\n  content: \"\";\r\n}\np + span ~ a , b\t{ margin: 0px;\nmargin: 0px;\n  opacity: 0.50; }   }\t@supports (display: grid)\r\n{}\n@supports (display: grid) {  [data-x^=y] {color: #123456;flex: 1 1 0.000; color: #aabbccdd;   }\n}\t@layer base{\ndiv > p { margin: 0 0 0 0;\n    }\t \n }\n    @media print \n {\n     }",
+            "insert_semicolon": false,
+            "php": "@charset UTF-8;@supports (display:grid){input[type=text]{margin:0 0 0 0 0;font-family:Figtree,sans-serif;content:\"\"}p + span~a,b{margin:0;margin:0;opacity:.50}}@supports (display:grid){}@supports (display:grid){[data-x^=y]{color:#123456;flex:1 1 .000;color:#abcdd}}@layer base{div>p{margin:0}}@media print{}"
+        },
+        {
+            "id": "random-css-015",
+            "ability": "css.replace",
+            "css": "@import 'y.css'; -y-\t{\n    /*/*/ font-family: 'Lato';/*! keep */ display: grid  /*/*/\r\ngrid-template-areas: \"a\" \"b\";  /*/ */  }\n    input[type=\"text\"]\n  {\t \n }\r\n/* it's */ \n @layer base\n    { a:hover, {\tcolor: rgb(0 0 0 / 50%);background: url(\"x(y).png\");color: #123456; \n margin: 0px;\r\n}   } \n @keyframes x {\n}\t@layer base \n {a:hover{ color: red !important;\tcolor: #123456;\r\nmargin: 0 0 0 0;\n} \n \n  }  ",
+            "insert_semicolon": false,
+            "php": "@import 'y.css';-y-{font-family:Lato;/*! keep */ display:grid grid-template-areas:a b}@layer base{a:hover,{color:rgb(0 0 0 / 50%);background:url(x(y).png);color:#123456;margin:0}}@keyframes x{}@layer base{a:hover{color:red!important;color:#123456;margin:0}}"
+        },
+        {
+            "id": "random-css-016",
+            "ability": "css.replace",
+            "css": "@import 'y.css';\n    .B\n{filter: progid:X.gradient(startColorstr='#80000000') opacity: 0.50;  /*! keep */\n  border: none;\n  }\n    @layer base\r\n{}  ",
+            "insert_semicolon": false,
+            "php": "@import 'y.css';.B{filter:progid:X.gradient(startColorstr='#80000000') opacity:.50;/*! keep */\nborder:none}@layer base{}"
+        },
+        {
+            "id": "random-css-017",
+            "ability": "css.replace",
+            "css": "@import url(\"x.css\"); [data-x^=y]{\n  border: none;filter: progid:X.gradient(startColorstr='#80000000') padding: 0px 0em 0% 0rem 0ch;\n  /* a\nb */ flex: 1 1 0.000; \n} /* it's */\r\n_x\n    {\n  }",
+            "insert_semicolon": false,
+            "php": "@import url(x.css);[data-x^=y]{border:0;filter:progid:X.gradient(startColorstr='#80000000') padding:0 0 0 0rem 0ch;flex:1 1 .000}"
+        },
+        {
+            "id": "random-css-018",
+            "ability": "css.replace",
+            "css": "@import 'y.css';\t/*! keep */ \n p + span ~ a , b\n    {\ncolor: #123456;\npadding: 0px 0em 0% 0rem 0ch;\n    background: url(\"a.png\"); background-position: 0 0; \n } .b-c\n  {\n    /*/*/ flex: 1 1 0.000;\naspect-ratio: 16 / 9   }  a:hover {  background: url(//x/y.png); content: \"\";\n    \n}\t.B\n    {\n    content: \"\"; \n /*/*/\ncolor: #123456;\t\t} a:hover,\n    {\r\ncolor: rgb(0 0 0 / 50%);    } \n ",
+            "insert_semicolon": false,
+            "php": "@import 'y.css';/*! keep */ p + span~a,b{color:#123456;padding:0 0 0 0rem 0ch;background:url(a.png);background-position:0 0}.b-c{flex:1 1 .000;aspect-ratio:16 / 9}a:hover{background:url(//x/y.png);content:\"\"}.B{content:\"\";color:#123456}a:hover,{color:rgb(0 0 0 / 50%)}"
+        },
+        {
+            "id": "random-css-019",
+            "ability": "css.replace",
+            "css": "@charset 'utf-8'; \n /* c */\r\n.a{ color: rgb(0 0 0 / 50%);\nbackground: url( a.png );\r\nz-index: 0;\t} p + span ~ a , b{\n  /*! keep */ } \n .a, .b\n    {background: url(\"a.png\");\r\n\n  }\n.a, .b \n { }\t",
+            "insert_semicolon": false,
+            "php": "@charset utf-8;.a{color:rgb(0 0 0 / 50%);background:url(a.png);z-index:0}p + span~a,b{/*! keep */}.a,.b{background:url(a.png)}"
+        },
+        {
+            "id": "random-css-020",
+            "ability": "css.replace",
+            "css": "@namespace svg url(http://www.w3.org/2000/svg); /*/*/[data-x^=y]{transition: margin-right 2s ease-in-out;color: #123456;color: rgb(0 0 0 / 50%);\n  margin: 0 0 0 0; \r\n} ",
+            "insert_semicolon": false,
+            "php": "@namespace svg url(http://www.w3.org/2000/svg);[data-x^=y]{transition:margin-right 2s ease-in-out;color:#123456;color:rgb(0 0 0 / 50%);margin:0}"
+        },
+        {
+            "id": "random-css-021",
+            "ability": "css.replace",
+            "css": "@charset \"UTF-8\";\n@media print \n {\t.x::before\t{ \n \t}\n  \t} \n @keyframes x {.a, .b\n{color: red !IMPORTANT;\n    background: url(//x/y.png);\tcontent: \"x y\";margin: 0 0 0 0 0;\n    }\n    \n  } \n ",
+            "insert_semicolon": false,
+            "php": "@charset UTF-8;@media print{}@keyframes x{.a,.b{color:red!IMPORTANT;background:url(//x/y.png);content:\"x y\";margin:0 0 0 0 0}}"
+        },
+        {
+            "id": "random-css-022",
+            "ability": "css.replace",
+            "css": "@namespace svg url(http://www.w3.org/2000/svg);\ta[href^=\"http\"]{ \n \n    }\r\n*\n    {\n  } .b-c{/* it's */\twidth: calc(100% - 10px) \n} -y-\n{width: calc(100% - 10px);\nborder-top: none;  font-family: 'Figtree', sans-serif;background: url( a.png );\n  \t}\t*{\tbackground: url(\"x(y).png\");  /*/*/} ",
+            "insert_semicolon": true,
+            "php": "@namespace svg url(http://www.w3.org/2000/svg);a[href^=http]{}.b-c{width:calc(100% - 10px)}-y-{width:calc(100% - 10px);border-top:none;font-family:Figtree,sans-serif;background:url(a.png)}*{background:url(x(y).png)}"
+        },
+        {
+            "id": "random-css-023",
+            "ability": "css.replace",
+            "css": "@charset \"UTF-8\";.a, .b{\n    }  #id{\n    /* it's */\t}",
+            "insert_semicolon": true,
+            "php": "@charset UTF-8;.a,.b{}"
+        },
+        {
+            "id": "random-css-024",
+            "ability": "css.replace",
+            "css": "@charset \"UTF-8\";\n    -y-\t{\nfont-family: \"Open Sans\";\n    outline: none; transition: margin-right 2s ease-in-out;\n    \t} /*/ */\n  _x{\nfont-family: \"Open Sans\"}\r\na:hover\t{\tcontent: \"0.5 0px #aabbcc\";\n\n  } \n ",
+            "insert_semicolon": false,
+            "php": "@charset UTF-8;-y-{font-family:\"Open Sans\";outline:0;transition:margin-right 2s ease-in-out}_x{font-family:\"Open Sans\"}a:hover{content:\"0.5 0 #abc\"}"
+        },
+        {
+            "id": "random-css-025",
+            "ability": "css.replace",
+            "css": "@namespace svg url(http://www.w3.org/2000/svg); \n @media (min-width: 600px)\n  {  .x::before {\nmargin: 0 0 0 0; \r\n} \n a:hover,\t{color: rgb(0 0 0 / 50%);\n  flex: 1 1 0.000;content: \"0.5 0px #aabbcc\";border-top: none;\n  }   \n }  @media screen and (max-width: 900px)\n    {\n  }\r\n@layer base\t{  div > p\n    {\n  transition: margin-right 2s ease-in-out;\r\nbackground: url( a.png );color: #123456;  flex: 1 1 0.000; \n  \n }\n \n }\t@font-face\t{\r\n#id \n { \n margin: 0px;filter: progid:X.gradient(startColorstr='#80000000');} \n}\n@keyframes x  {  div > p{\ntop: +0.5px; \n width: 0em;\r\n\n    }\t}\n",
+            "insert_semicolon": false,
+            "php": "@namespace svg url(http://www.w3.org/2000/svg);@media (min-width:600px){.x::before{margin:0}a:hover,{color:rgb(0 0 0 / 50%);flex:1 1 .000;content:\"0.5 0 #abc\";border-top:none}}@media screen and (max-width:900px){}@layer base{div>p{transition:margin-right 2s ease-in-out;background:url(a.png);color:#123456;flex:1 1 .000}}@font-face{#id{margin:0;filter:progid:X.gradient(startColorstr='#80000000')}}@keyframes x{div>p{top:+0.5px;width:0}}"
+        },
+        {
+            "id": "random-css-026",
+            "ability": "css.replace",
+            "css": "@import 'y.css';\n    a:hover{\n  width: 10px font-family: 'Figtree', sans-serif;\n    display: grid font-family: 'Figtree', sans-serif;}\r\na[href^=\"http\"]{transform: translate(0px, 0);\n--pos: background-position:0; display: grid;    }\ta:hover,\n    {/* a\nb */\n    height: 0%\t\n  }.b-c\n    {  \n}\n    a:hover {\t/* c */\n  content: \"\"\n    \n  } ",
+            "insert_semicolon": false,
+            "php": "@import 'y.css';a:hover{width:10px font-family:Figtree,sans-serif;display:grid font-family:Figtree,sans-serif}a[href^=http]{transform:translate(0px,0);--pos:background-position:0 0;display:grid}a:hover,{height:0}a:hover{content:\"\"}"
+        },
+        {
+            "id": "random-css-027",
+            "ability": "css.replace",
+            "css": "a:hover,\r\n{ \n /* \"str\" */ background: url(//x/y.png);border-top: none;\tfont-family: 'Figtree', sans-serif; \n grid-template-areas: \"a\" \"b\"; \n /* c */\r\n}",
+            "insert_semicolon": true,
+            "php": "a:hover,{background:url(//x/y.png);border-top:none;font-family:Figtree,sans-serif;grid-template-areas:a b;}"
+        },
+        {
+            "id": "random-css-028",
+            "ability": "css.replace",
+            "css": "@import url(\"x.css\");/* a\nb */\t@font-face\r\n{#id{\n  height: 0%; color: #aabbcc;  background-position: 0 0;\n    color: rgb(0 0 0 / 50%);\n\n    }\t\n  }@media print{\na[href^=\"http\"]{ background-position: 0 0;\r\nmargin: 0px;   }\r\n\t}@keyframes x\r\n{\n    a:hover,\r\n{width: 10px;\t--pos: background-position:0;transform: translate(0px, 0);\n} \n \r\n} ",
+            "insert_semicolon": false,
+            "php": "@import url(x.css);@font-face{#id{height:0;color:#abc;background-position:0 0;color:rgb(0 0 0 / 50%)}}@media print{a[href^=http]{background-position:0 0;margin:0}}@keyframes x{a:hover,{width:10px;--pos:background-position:0 0;transform:translate(0px,0)}}"
+        },
+        {
+            "id": "random-css-029",
+            "ability": "css.replace",
+            "css": ".a \n {\ncontent: \"0.5 0px #aabbcc\"; z-index: 0;\r\n/* a\nb */\n  content: \"0.5 0px #aabbcc\";\n  color: #123456\n    }\t.y::after \n {  \n }  .y::after {margin: 0 0 0 0;\tbackground-position: 0;display: grid;\r\n/* \"str\" */  }",
+            "insert_semicolon": true,
+            "php": ".a{content:\"0.5 0 #abc\";z-index:0;;content:\"0.5 0 #abc\";color:#123456}.y::after{margin:0;background-position:0 0;display:grid}"
+        },
+        {
+            "id": "random-css-030",
+            "ability": "css.replace",
+            "css": "@namespace svg url(http://www.w3.org/2000/svg);\ta[href^=\"http\"]{  opacity: 0.50;border: none;\n  padding: 0px 0em 0% 0rem 0ch; } ",
+            "insert_semicolon": false,
+            "php": "@namespace svg url(http://www.w3.org/2000/svg);a[href^=http]{opacity:.50;border:0;padding:0 0 0 0rem 0ch}"
+        },
+        {
+            "id": "random-css-031",
+            "ability": "css.replace",
+            "css": "@import 'y.css';\n  @layer base\r\n{ a:hover, {\r\ngrid-template-areas: \"a\" \"b\";\n    \n  } .a, .b{\nbackground: url(\"a.png\");color: #123456; margin: 0 0 0 0;\naspect-ratio: 16 / 9; }\r\n }\n@font-face{div > p {\n  display: grid; margin: 0 0 0 0 0;\n  }\n    .b-c\r\n{\n  outline: none;}  } @supports (display: grid){   \n }\n  @supports (display: grid)\n    {  _x\t{ display: grid;  }\r\n}\r\n",
+            "insert_semicolon": false,
+            "php": "@import 'y.css';@layer base{a:hover,{grid-template-areas:a b}.a,.b{background:url(a.png);color:#123456;margin:0;aspect-ratio:16 / 9}}@font-face{div>p{display:grid;margin:0 0 0 0 0}.b-c{outline:0}}@supports (display:grid){}@supports (display:grid){_x{display:grid}}"
+        },
+        {
+            "id": "random-css-032",
+            "ability": "css.replace",
+            "css": "@import 'y.css'; *  {\r\n/* \"str\" */ width: 0em;/* \"str\" */ \n padding: 0px 0em 0% 0rem 0ch;\n    \n    } \n .y::after \n { font-family: 'Figtree', sans-serif;height: 0%;\t} \n .x::before\t{ \n /*/*/content: \"0.5 0px #aabbcc\";\r\nfilter: progid:X.gradient(startColorstr='#80000000')  /* \"str\" */\n    --custom: 0 0; \n /* a\nb */  } .x::before {\n  --pos: background-position:0;\n  } ",
+            "insert_semicolon": false,
+            "php": "@import 'y.css';*{width:0;padding:0 0 0 0rem 0ch}.y::after{font-family:Figtree,sans-serif;height:0}.x::before{content:\"0.5 0 #abc\";filter:progid:X.gradient(startColorstr='#80000000') --custom:0}.x::before{--pos:background-position:0 0}"
+        },
+        {
+            "id": "random-css-033",
+            "ability": "css.replace",
+            "css": "@import url(\"x.css\");.y::after \n {\nbackground: url(//x/y.png);flex: 1 1 0.000;/* c */\nbackground: url(\"a.png\")  }\t-y-{ transform: translate(0px, 0);\r\n\n}",
+            "insert_semicolon": false,
+            "php": "@import url(x.css);.y::after{background:url(//x/y.png);flex:1 1 .000;background:url(a.png)}-y-{transform:translate(0px,0)}"
+        },
+        {
+            "id": "random-css-034",
+            "ability": "css.replace",
+            "css": "@import 'y.css';  @media screen and (max-width: 900px)\n{ [data-x^=y]\n{  top: +0.5px;content: \"x y\";filter: progid:X.gradient(startColorstr='#80000000'); width: 10px;  } div > p { \n color: rgb(0 0 0 / 50%);  filter: progid:X.gradient(startColorstr='#80000000'); content: '';\n    \n  }\n\n}\n@media screen and (max-width: 900px) \n { \n  }  @media print{* {\nfont-family: 'Lato';\n    \n    }\na:hover,\r\n{ height: 0%;\n    top: +0.5px;\n    }  \n }@media (min-width: 600px)\n    {\n    \n}  @layer base{ \n  }\r\n",
+            "insert_semicolon": false,
+            "php": "@import 'y.css';@media screen and (max-width:900px){[data-x^=y]{top:+0.5px;content:\"x y\";filter:progid:X.gradient(startColorstr='#80000000');width:10px}div>p{color:rgb(0 0 0 / 50%);filter:progid:X.gradient(startColorstr='#80000000');content:''}}@media screen and (max-width:900px){}@media print{*{font-family:Lato}a:hover,{height:0;top:+0.5px}}@media (min-width:600px){}@layer base{}"
+        },
+        {
+            "id": "random-css-035",
+            "ability": "css.replace",
+            "css": "@import url(\"x.css\");\r\n/* it's */\t.a\n  { /* a\nb */  margin: 0px\nfont-family: \"Open Sans\";\r\nmargin: 0 0 0 0 0 /* a\nb */\n  font-family: 'Lato';\n    /* \"str\" */\n  } _x\t{\twidth: calc(100% - 10px);\r\n/* c */border-top: none;\n\r\n}\n  @media (min-width: 600px) {  \n    }@media (min-width: 600px)\r\n{ \n _x{  height: 0%; \n  }\n  }\n",
+            "insert_semicolon": false,
+            "php": "@import url(x.css);.a{margin:0\nfont-family:\"Open Sans\";margin:0 0 0 0 0 font-family:Lato}_x{width:calc(100% - 10px);border-top:none}@media (min-width:600px){}@media (min-width:600px){_x{height:0}}"
+        },
+        {
+            "id": "random-css-036",
+            "ability": "css.replace",
+            "css": "@charset 'utf-8';\r\n.a {\n  display: grid\n    }div > p\r\n{border-top: none; content: \"\";\r\ngap: 1rem  2rem; gap: 1rem  2rem;  }\n/* c */a[href^=\"http\"] \n {\n--pos: background-position:0transition: margin-right 2s ease-in-out;\n    background: url(\"x(y).png\") }  .y::after\n  {\r\nmargin: 0 0 0 0 0;\n    margin: 0 0 0 0;\theight: 0%; color: #123456;  }\n    ",
+            "insert_semicolon": false,
+            "php": "@charset utf-8;.a{display:grid}div>p{border-top:none;content:\"\";gap:1rem 2rem;gap:1rem 2rem}a[href^=http]{--pos:background-position:0transition:margin-right 2s ease-in-out;background:url(x(y).png)}.y::after{margin:0 0 0 0 0;margin:0;height:0;color:#123456}"
+        },
+        {
+            "id": "random-css-037",
+            "ability": "css.replace",
+            "css": "@import 'y.css';\t@keyframes x  {  }\n    @media (min-width: 600px)  {p + span ~ a , b{font-family: 'Figtree', sans-serif;\n  color: #123456; content: \"x y\";\n    padding: 0px 0em 0% 0rem 0ch; \n   } a:hover,{  }\n    } @keyframes x\n    {\n  .a, .b{\n    --custom: 0 0;\ntransition: margin-right 2s ease-in-out;\n}  .x::before\n{\n    color: #123456;\n }}@media print{\n    }\t",
+            "insert_semicolon": false,
+            "php": "@import 'y.css';@keyframes x{}@media (min-width:600px){p + span~a,b{font-family:Figtree,sans-serif;color:#123456;content:\"x y\";padding:0 0 0 0rem 0ch}}@keyframes x{.a,.b{--custom:0;transition:margin-right 2s ease-in-out}.x::before{color:#123456}}@media print{}"
+        },
+        {
+            "id": "random-css-038",
+            "ability": "css.replace",
+            "css": "* { /*/*/ flex: 1 1 0.000; background-position: 0\tpadding: .5em 00.5px;\n   }\r\na:hover,{   } ",
+            "insert_semicolon": false,
+            "php": "*{flex:1 1 .000;background-position:0\tpadding:.5em .5px}"
+        },
+        {
+            "id": "random-css-039",
+            "ability": "css.replace",
+            "css": ".a\r\n{\n  content: \"0.5 0px #aabbcc\"; \n content: \"0.5 0px #aabbcc\";\tcolor: #aabbccdd; top: +0.5px; \n    }a:hover \n {\r\n/* \"str\" */background-position: 0 0 /*/ */\ncontent: \"x y\";\n/* a\nb */\n}\t/* \"str\" */ .x::before {/*/*/background: url(\"x(y).png\")\t  }\n  a:hover\n  {height: 0%; padding: 0px 0em 0% 0rem 0ch;\naspect-ratio: 16 / 9;\t}\t-y- \n {\ncolor: #123456;  \n    }",
+            "insert_semicolon": false,
+            "php": ".a{content:\"0.5 0 #abc\";content:\"0.5 0 #abc\";color:#abcdd;top:+0.5px}a:hover{background-position:0 0 content:\"x y\"}.x::before{background:url(x(y).png)}a:hover{height:0;padding:0 0 0 0rem 0ch;aspect-ratio:16 / 9}-y-{color:#123456}"
+        },
+        {
+            "id": "random-css-040",
+            "ability": "css.replace",
+            "css": "@charset 'utf-8';  .a{ border: none;\n    /*! keep */\n    height: 0%;\n  /*/ */transform: translate(0px, 0)  } \n .x::before\n{\n  margin: 0px; \n transition: margin-right 2s ease-in-out; }_x{ font-family: \"Open Sans\";\r\nbackground: url(//x/y.png);  margin: 0 0 0 0;display: grid; \n \n    } \n @media screen and (max-width: 900px)\n{  .a, .b\n{\n}\ninput[type=\"text\"] \n {\nfont-family: 'Figtree', sans-serif; border-top: none;\n      }\n\n  } @font-face\n    {\n     }\n  ",
+            "insert_semicolon": false,
+            "php": "@charset utf-8;.a{border:0;/*! keep */\nheight:0;transform:translate(0px,0)}.x::before{margin:0;transition:margin-right 2s ease-in-out}_x{font-family:\"Open Sans\";background:url(//x/y.png);margin:0;display:grid}@media screen and (max-width:900px){input[type=text]{font-family:Figtree,sans-serif;border-top:none}}"
+        },
+        {
+            "id": "random-css-041",
+            "ability": "css.replace",
+            "css": "@namespace svg url(http://www.w3.org/2000/svg);\r\n/*/ */\ta:hover\n  { content: \"0.5 0px #aabbcc\"; /*/ */\nopacity: 0.50;/*/*/ color: red !IMPORTANT;\n    filter: progid:X.gradient(startColorstr='#80000000');/* \"str\" */\n    } .a{top: +0.5px;\n  height: 0%\tcontent: \"x y\";\n     }  .B {   } p + span ~ a , b \n {/*/ */\r\n}\n",
+            "insert_semicolon": true,
+            "php": "@namespace svg url(http://www.w3.org/2000/svg);a:hover{content:\"0.5 0 #abc\";opacity:.50;color:red!IMPORTANT;filter:progid:X.gradient(startColorstr='#80000000');}.a{top:+0.5px;height:0\tcontent:\"x y\"}p + span~a,b{}"
+        },
+        {
+            "id": "random-css-042",
+            "ability": "css.replace",
+            "css": "@import 'y.css';\r\n/* \"str\" */\r\n@layer base\n{\n#id {\n  aspect-ratio: 16 / 9;\t \n } .x::before { background: url(\"a.png\");\tfilter: progid:X.gradient(startColorstr='#80000000'); margin: 0px;}   }\n@media (min-width: 600px)\n    { .y::after \n { display: grid;\ntransition: margin-right 2s ease-in-out;  }  \n } ",
+            "insert_semicolon": false,
+            "php": "@import 'y.css';@layer base{#id{aspect-ratio:16 / 9}.x::before{background:url(a.png);filter:progid:X.gradient(startColorstr='#80000000');margin:0}}@media (min-width:600px){.y::after{display:grid;transition:margin-right 2s ease-in-out}}"
+        },
+        {
+            "id": "random-css-043",
+            "ability": "css.replace",
+            "css": "@import 'y.css';\r\n/*! keep */\tinput[type=\"text\"]\n  { \n gap: 1rem  2rem;  \n } ",
+            "insert_semicolon": false,
+            "php": "@import 'y.css';/*! keep */\tinput[type=text]{gap:1rem 2rem}"
+        },
+        {
+            "id": "random-css-044",
+            "ability": "css.replace",
+            "css": "@namespace svg url(http://www.w3.org/2000/svg);.x::before\n{\n    background: url(\"a.png\");\n    gap: 1rem  2rem\n   }_x\n  { margin: 0px;color: #123456;  color: red !important;\twidth: calc(100% - 10px);\n    \n}\t/* \"str\" */  #id\n{\t/* \"str\" */ \n background: url(\"x(y).png\");\r\nfilter: progid:X.gradient(startColorstr='#80000000'); \n /* a\nb */ font-family: 'Lato';\n  } ",
+            "insert_semicolon": false,
+            "php": "@namespace svg url(http://www.w3.org/2000/svg);.x::before{background:url(a.png);gap:1rem 2rem}_x{margin:0;color:#123456;color:red!important;width:calc(100% - 10px)}#id{background:url(x(y).png);filter:progid:X.gradient(startColorstr='#80000000');font-family:Lato}"
+        },
+        {
+            "id": "random-css-045",
+            "ability": "css.replace",
+            "css": "@namespace svg url(http://www.w3.org/2000/svg);\r\n.B {\n  transition: margin-right 2s ease-in-out;\n    /*/ */ }",
+            "insert_semicolon": true,
+            "php": "@namespace svg url(http://www.w3.org/2000/svg);.B{transition:margin-right 2s ease-in-out}"
+        },
+        {
+            "id": "random-css-046",
+            "ability": "css.replace",
+            "css": "@import url(\"x.css\");\n.b-c{ } *{\ntop: +0.5px; /*! keep */ opacity: 0.50content: \"0.5 0px #aabbcc\";\ntop: +0.5px\n } .a, .b\n    { color: #ABCDEF;border: none;\r\n\n  }",
+            "insert_semicolon": false,
+            "php": "@import url(x.css);.b-c{}*{top:+0.5px;/*! keep */ opacity:.50content:\"0.5 0 #abc\";top:+0.5px}.a,.b{color:#ABCDEF;border:0}"
+        },
+        {
+            "id": "random-css-047",
+            "ability": "css.replace",
+            "css": "@namespace svg url(http://www.w3.org/2000/svg);/*/*/*\r\n{\twidth: 0em;  color: #ABCDEF; color: #ABCDEF;\n }\n    /* it's */ \n [data-x^=y]\n{\r\nfont-family: \"Open Sans\";  background: url( a.png )\t/* a\nb */\n  background: url( a.png );\n  transition: margin-right 2s ease-in-out;\n    \t} @keyframes x {\n-y-\r\n{  margin: 0 0 0 0;transform: translate(0px, 0);\n \n }\n  }@media (min-width: 600px) {\np + span ~ a , b\n{margin: 0 0 0 0 0;  outline: none;\n    color: rgb(0 0 0 / 50%);\r\nopacity: 0.50;   }  }",
+            "insert_semicolon": false,
+            "php": "@namespace svg url(http://www.w3.org/2000/svg);*{width:0;color:#ABCDEF;color:#ABCDEF}[data-x^=y]{font-family:\"Open Sans\";background:url(a.png)\tbackground:url(a.png);transition:margin-right 2s ease-in-out}@keyframes x{-y-{margin:0;transform:translate(0px,0)}}@media (min-width:600px){p + span~a,b{margin:0 0 0 0 0;outline:0;color:rgb(0 0 0 / 50%);opacity:.50}}"
+        },
+        {
+            "id": "random-css-048",
+            "ability": "css.replace",
+            "css": "@charset 'utf-8';\r\n#id \n { \t}\n    [data-x^=y] { color: #123456;\t\r\n} \n .a\t{gap: 1rem  2rem; background-position: 0; gap: 1rem  2rem;\n/*/*/background-position: 0\n}\r\n",
+            "insert_semicolon": false,
+            "php": "@charset utf-8;#id{}[data-x^=y]{color:#123456}.a{gap:1rem 2rem;background-position:0 0;gap:1rem 2rem;background-position:0 0}"
+        },
+        {
+            "id": "random-css-049",
+            "ability": "css.replace",
+            "css": "[data-x^=y] \n {/*/*/\n  margin: 0 0 0 0; \n content: \"\";\n/* it's */ }\n_x\n  {/* a\nb */\ncolor: red !important;\n    /*/ */\twidth: calc(100% - 10px);\ncontent: '' z-index: 0;  \n    }\r\n/*! keep */@keyframes x\n    {}\n    /*/*/\n    _x \n { content: \"x y\"; \n color: #aabbccdd;gap: 1rem  2rem;\r\ndisplay: grid;  \r\n}",
+            "insert_semicolon": false,
+            "php": "[data-x^=y]{margin:0;content:\"\"}_x{color:red!important;width:calc(100% - 10px);content:'' z-index:0}/*! keep */@keyframes x{}_x{content:\"x y\";color:#abcdd;gap:1rem 2rem;display:grid}"
+        },
+        {
+            "id": "random-css-050",
+            "ability": "css.replace",
+            "css": "@charset 'utf-8';  @supports (display: grid)\t{#id\n{ padding: 0px 0em 0% 0rem 0ch;\n  color: #ABCDEF;\n    \n    }\t\n  } \n @supports (display: grid)\n{\n    .b-c\n  {background: url(\"x(y).png\"); border: none;\ttransform: translate(0px, 0);\n    content: '';\t \n }#id\t{ color: red !IMPORTANT; gap: 1rem  2rem;\ncontent: '';\t}\r\n }@media (min-width: 600px)\t{ a:hover,{ \n color: rgb(0 0 0 / 50%);\t  }-y-\t{ \n padding: 0px 0em 0% 0rem 0ch;  \n  }\n  \t} ",
+            "insert_semicolon": false,
+            "php": "@charset utf-8;@supports (display:grid){#id{padding:0 0 0 0rem 0ch;color:#ABCDEF}}@supports (display:grid){.b-c{background:url(x(y).png);border:0;transform:translate(0px,0);content:''}#id{color:red!IMPORTANT;gap:1rem 2rem;content:''}}@media (min-width:600px){a:hover,{color:rgb(0 0 0 / 50%)}-y-{padding:0 0 0 0rem 0ch}}"
+        },
+        {
+            "id": "random-css-051",
+            "ability": "css.replace",
+            "css": "@namespace svg url(http://www.w3.org/2000/svg);_x { background: url(\"x(y).png\");  /*/ */\tgrid-template-areas: \"a\" \"b\";\t} \n ",
+            "insert_semicolon": false,
+            "php": "@namespace svg url(http://www.w3.org/2000/svg);_x{background:url(x(y).png);grid-template-areas:a b}"
+        },
+        {
+            "id": "random-css-052",
+            "ability": "css.replace",
+            "css": "@charset 'utf-8';\n  _x\n  {  border: none;  border: none}\n    /* \"str\" */\n@font-face {\n    _x { color: rgb(0 0 0 / 50%);\r\ncolor: rgb(0 0 0 / 50%);  color: rgb(0 0 0 / 50%); \t} \n -y-\n    { \n margin: 0 0 0 0 0;\n  content: \"\";  padding: 0px 0em 0% 0rem 0ch; \n \n  }  \t} @media screen and (max-width: 900px)  {   }  @supports (display: grid)\n  { .x::before { color: #ABCDEF;  width: calc(100% - 10px);\n  transform: translate(0px, 0);\n  }input[type=\"text\"] {\r\ngap: 1rem  2rem;height: 0%;--custom: 0 0;background: url(\"a.png\"); \t}\n   }\t",
+            "insert_semicolon": false,
+            "php": "@charset utf-8;_x{border:0;border:0}@font-face{_x{color:rgb(0 0 0 / 50%);color:rgb(0 0 0 / 50%);color:rgb(0 0 0 / 50%)}-y-{margin:0 0 0 0 0;content:\"\";padding:0 0 0 0rem 0ch}}@media screen and (max-width:900px){}@supports (display:grid){.x::before{color:#ABCDEF;width:calc(100% - 10px);transform:translate(0px,0)}input[type=text]{gap:1rem 2rem;height:0;--custom:0;background:url(a.png)}}"
+        },
+        {
+            "id": "random-css-053",
+            "ability": "css.replace",
+            "css": "p + span ~ a , b {\n  font-family: 'Figtree', sans-serif;\r\n/*/*/\r\n} #id\n    {\r\n/*! keep */\n  margin: 0 0 0 0 0;\nbackground-position: 0;  /* c */  font-family: 'Figtree', sans-serif  content: \"x y\";\n  \t}\n    a[href^=\"http\"] { height: 0%; font-family: \"Open Sans\";gap: 1rem  2rem;  }  ",
+            "insert_semicolon": false,
+            "php": "p + span~a,b{font-family:Figtree,sans-serif}#id{/*! keep */\nmargin:0 0 0 0 0;background-position:0 0;font-family:Figtree,sans-serif content:\"x y\"}a[href^=http]{height:0;font-family:\"Open Sans\";gap:1rem 2rem}"
+        },
+        {
+            "id": "random-css-054",
+            "ability": "css.replace",
+            "css": "@charset \"UTF-8\"; \n @font-face\n{\n  p + span ~ a , b{ outline: none;\n    border-top: none; } .x::before\n  { font-family: 'Lato';grid-template-areas: \"a\" \"b\";\tcolor: rgb(0 0 0 / 50%);\n   }\n    }\n    /*/ */  .a, .b{\r\ncontent: '';\n  filter: progid:X.gradient(startColorstr='#80000000');\t  }[data-x^=y]\r\n{\n    background: url(\"a.png\");\n  padding: .5em 00.5px;/*! keep */ }  .B{\n}div > p\n  {\topacity: 0.50; display: grid; \n  } \n ",
+            "insert_semicolon": false,
+            "php": "@charset UTF-8;@font-face{p + span~a,b{outline:0;border-top:none}.x::before{font-family:Lato;grid-template-areas:a b;color:rgb(0 0 0 / 50%)}}.a,.b{content:'';filter:progid:X.gradient(startColorstr='#80000000')}[data-x^=y]{background:url(a.png);padding:.5em .5px;/*! keep */}div>p{opacity:.50;display:grid}"
+        },
+        {
+            "id": "random-css-055",
+            "ability": "css.replace",
+            "css": "@charset \"UTF-8\";\t@font-face\n    {\n     }\t@media (min-width: 600px) \n {\r\ndiv > p  {\n }\t} @layer base{\t* \n { \n gap: 1rem  2rem;\n    font-family: \"Open Sans\";\r\ncontent: \"x y\";\n\n}\ta:hover,\n  { color: #ABCDEF;\nflex: 1 1 0.000; border-top: none;\n    \n    } }\n  ",
+            "insert_semicolon": false,
+            "php": "@charset UTF-8;@font-face{}@media (min-width:600px){}@layer base{*{gap:1rem 2rem;font-family:\"Open Sans\";content:\"x y\"}a:hover,{color:#ABCDEF;flex:1 1 .000;border-top:none}}"
+        },
+        {
+            "id": "random-css-056",
+            "ability": "css.replace",
+            "css": "@namespace svg url(http://www.w3.org/2000/svg);\n    .y::after\t{  color: #aabbcc \n /* a\nb */opacity: 0.50; \n z-index: 0;\r\n}\r\n@supports (display: grid) \n {.a\n    {padding: 0px 0em 0% 0rem 0ch;\n    width: calc(100% - 10px);   \n } \n }\n/*/*/ .b-c\t{\r\ngrid-template-areas: \"a\" \"b\";  }  /*/ */  div > p\t{\n    outline: none\n    /* it's */\ncontent: \"0.5 0px #aabbcc\";  /* a\nb */\t}",
+            "insert_semicolon": true,
+            "php": "@namespace svg url(http://www.w3.org/2000/svg);.y::after{color:#abc opacity:.50;z-index:0;}@supports (display:grid){.a{padding:0 0 0 0rem 0ch;width:calc(100% - 10px);}}.b-c{grid-template-areas:a b}div>p{outline:0;content:\"0.5 0 #abc\"}"
+        },
+        {
+            "id": "random-css-057",
+            "ability": "css.replace",
+            "css": "@import 'y.css';  a:hover,{ \n filter: progid:X.gradient(startColorstr='#80000000');  }\r\n.y::after\t{\tpadding: 0px 0em 0% 0rem 0ch;\t/* it's */ }\n  *\t{\n    }",
+            "insert_semicolon": false,
+            "php": "@import 'y.css';a:hover,{filter:progid:X.gradient(startColorstr='#80000000')}.y::after{padding:0 0 0 0rem 0ch}"
+        },
+        {
+            "id": "random-css-058",
+            "ability": "css.replace",
+            "css": "@namespace svg url(http://www.w3.org/2000/svg);.B{\r\n/* c */\tbackground: url(//x/y.png);  color: red !important \n color: #aabbcc;\r\nwidth: 0em} *\t{ color: #123456;filter: progid:X.gradient(startColorstr='#80000000');\n } \n ",
+            "insert_semicolon": false,
+            "php": "@namespace svg url(http://www.w3.org/2000/svg);.B{background:url(//x/y.png);color:red!importantcolor:#abc;width:0}*{color:#123456;filter:progid:X.gradient(startColorstr='#80000000')}"
+        },
+        {
+            "id": "random-css-059",
+            "ability": "css.replace",
+            "css": "@charset \"UTF-8\";\n@supports (display: grid)  {\n    }\r\n@media screen and (max-width: 900px) {\n  .b-c  { \n background: url(\"x(y).png\"); font-family: \"Open Sans\"; \n \n    }  \n}\t/* \"str\" */\n    _x {  }",
+            "insert_semicolon": false,
+            "php": "@charset UTF-8;@supports (display:grid){}@media screen and (max-width:900px){.b-c{background:url(x(y).png);font-family:\"Open Sans\"}}"
+        },
+        {
+            "id": "random-css-060",
+            "ability": "css.replace",
+            "css": "@charset 'utf-8'; @media screen and (max-width: 900px) \n {\n.a\t{\n  background-position: 0;\r\nwidth: calc(100% - 10px); content: '';  \r\n}\n    } ",
+            "insert_semicolon": false,
+            "php": "@charset utf-8;@media screen and (max-width:900px){.a{background-position:0 0;width:calc(100% - 10px);content:''}}"
+        },
+        {
+            "id": "random-css-061",
+            "ability": "css.replace",
+            "css": "@import url(\"x.css\");a[href^=\"http\"]\r\n{ \r\n}",
+            "insert_semicolon": false,
+            "php": "@import url(x.css);a[href^=http]{}"
+        },
+        {
+            "id": "random-css-062",
+            "ability": "css.replace",
+            "css": "@charset 'utf-8';  #id  {color: #123456;\t\n  }\r\n@layer base{\t \n }\n    @supports (display: grid)\n  {\n    \t} ",
+            "insert_semicolon": false,
+            "php": "@charset utf-8;#id{color:#123456}@layer base{}@supports (display:grid){}"
+        },
+        {
+            "id": "random-css-063",
+            "ability": "css.replace",
+            "css": ".a\n{\n    /*/*/}  .b-c\r\n{\n    \t}\n    -y- { color: #ABCDEF;\tmargin: 0px;\n    content: ''; \n}\n    ",
+            "insert_semicolon": false,
+            "php": ".b-c{}-y-{color:#ABCDEF;margin:0;content:''}"
+        },
+        {
+            "id": "random-css-064",
+            "ability": "css.replace",
+            "css": "@import 'y.css';  @media (min-width: 600px){\n  \r\n}\n@layer base { \n \n  }  @font-face {\n     \n }",
+            "insert_semicolon": false,
+            "php": "@import 'y.css';@media (min-width:600px){}@layer base{}"
+        },
+        {
+            "id": "random-css-065",
+            "ability": "css.replace",
+            "css": "@import 'y.css';\r\n.x::before {\tcolor: red !important;\n  /* it's */outline: none;  /* a\nb */\r\ncontent: \"x y\" \n}\n    input[type=\"text\"]  {\n  background: url( a.png ); \t}  ",
+            "insert_semicolon": false,
+            "php": "@import 'y.css';.x::before{color:red!important;outline:0;content:\"x y\"}input[type=text]{background:url(a.png)}"
+        },
+        {
+            "id": "random-css-066",
+            "ability": "css.replace",
+            "css": "@namespace svg url(http://www.w3.org/2000/svg); @media (min-width: 600px) { \n .b-c{ border: none;\n     \n }  }",
+            "insert_semicolon": false,
+            "php": "@namespace svg url(http://www.w3.org/2000/svg);@media (min-width:600px){.b-c{border:0}}"
+        },
+        {
+            "id": "random-css-067",
+            "ability": "css.replace",
+            "css": "@charset \"UTF-8\";\n.a, .b{content: \"0.5 0px #aabbcc\" padding: .5em 00.5px;\n    /* \"str\" */\nwidth: calc(100% - 10px);\t\t}\r\n/*/ */a[href^=\"http\"] \n { content: '';\r\nwidth: calc(100% - 10px);\nmargin: 0px;} ",
+            "insert_semicolon": false,
+            "php": "@charset UTF-8;.a,.b{content:\"0.5 0 #abc\" padding:.5em .5px;width:calc(100% - 10px)}a[href^=http]{content:'';width:calc(100% - 10px);margin:0}"
+        },
+        {
+            "id": "random-css-068",
+            "ability": "css.replace",
+            "css": "@charset 'utf-8';  @media screen and (max-width: 900px)  {.y::after\n{\r\ncolor: #aabbcc;margin: 0 0 0 0; \n transform: translate(0px, 0);  content: \"x y\";\n    \t} \n -y- {\r\ndisplay: grid; z-index: 0;color: #aabbccdd; width: calc(100% - 10px);\n    \n}\n    }@keyframes x  {\t.b-c\n  {color: #aabbcc;\n\n} }\n    ",
+            "insert_semicolon": false,
+            "php": "@charset utf-8;@media screen and (max-width:900px){.y::after{color:#abc;margin:0;transform:translate(0px,0);content:\"x y\"}-y-{display:grid;z-index:0;color:#abcdd;width:calc(100% - 10px)}}@keyframes x{.b-c{color:#abc}}"
+        },
+        {
+            "id": "random-css-069",
+            "ability": "css.replace",
+            "css": "@charset \"UTF-8\";\n  #id\n{\n    font-family: \"Open Sans\"; }\ninput[type=\"text\"] {\nz-index: 0;border-top: none; \n \n  }\na[href^=\"http\"]  {\n  border-top: none;\t/*/*/\n  margin: 0 0 0 0 \n}\t.x::before { } \n ",
+            "insert_semicolon": false,
+            "php": "@charset UTF-8;#id{font-family:\"Open Sans\"}input[type=text]{z-index:0;border-top:none}a[href^=http]{border-top:none;margin:0}"
+        },
+        {
+            "id": "random-css-070",
+            "ability": "css.replace",
+            "css": "/* it's */ @font-face\n    {\n    .x::before {   }\n\n  }\n    @font-face{ p + span ~ a , b  {}\t}\n    ",
+            "insert_semicolon": false,
+            "php": "@font-face{}@font-face{p + span~a,b{}}"
+        },
+        {
+            "id": "random-css-071",
+            "ability": "css.replace",
+            "css": ".b-c  { margin: 0 0 0 0;/* a\nb */\t}\n/*! keep */ \n .y::after\n    {\ntransform: translate(0px, 0);color: #aabbccdd;  }\t@media screen and (max-width: 900px) {  \n}\r\n@media (min-width: 600px){ .B\n  {\n    height: 0%; color: #ABCDEF;  \t}\n  .a\n    { content: \"x y\"; transition: margin-right 2s ease-in-out;  z-index: 0;\n  padding: .5em 00.5px; \n    } \n   }\n",
+            "insert_semicolon": false,
+            "php": ".b-c{margin:0}/*! keep */ .y::after{transform:translate(0px,0);color:#abcdd}@media screen and (max-width:900px){}@media (min-width:600px){.B{height:0;color:#ABCDEF}.a{content:\"x y\";transition:margin-right 2s ease-in-out;z-index:0;padding:.5em .5px}}"
+        },
+        {
+            "id": "random-css-072",
+            "ability": "css.replace",
+            "css": "@import url(\"x.css\");\r\ndiv > p\n  {background-position: 0 0;margin: 0 0 0 0 0  /* it's */ background: url(\"x(y).png\");\n  /*! keep */ \n }\t.x::before{\n  /* \"str\" */\r\npadding: .5em 00.5px;\r\npadding: 0px 0em 0% 0rem 0ch; \n  }@font-face {\r\ninput[type=\"text\"] \n {margin: 0px;\ncontent: \"0.5 0px #aabbcc\";    }-y-\n    {width: 0em;\n    \n  }\n}",
+            "insert_semicolon": false,
+            "php": "@import url(x.css);div>p{background-position:0 0;margin:0 0 0 0 0 background:url(x(y).png);/*! keep */}.x::before{padding:.5em .5px;padding:0 0 0 0rem 0ch}@font-face{input[type=text]{margin:0;content:\"0.5 0 #abc\"}-y-{width:0}}"
+        },
+        {
+            "id": "random-css-073",
+            "ability": "css.replace",
+            "css": "a:hover, \n {\n/* a\nb */color: #aabbccdd\t  }\n/* c */\t@supports (display: grid)\r\n{\r\n }@media print\n  {  [data-x^=y]\n{ \t}\n    \n    }\t",
+            "insert_semicolon": false,
+            "php": "a:hover,{color:#abcdd}@supports (display:grid){}@media print{}"
+        },
+        {
+            "id": "random-css-074",
+            "ability": "css.replace",
+            "css": "@import 'y.css';\ndiv > p  {background-position: 0 0;\n  }\n  _x\n{ \n margin: 0px;color: rgb(0 0 0 / 50%);border: none;\r\n\r\n}\n-y- \n {   }  @supports (display: grid)\n{\n      }\n",
+            "insert_semicolon": false,
+            "php": "@import 'y.css';div>p{background-position:0 0}_x{margin:0;color:rgb(0 0 0 / 50%);border:0}@supports (display:grid){}"
+        },
+        {
+            "id": "random-css-075",
+            "ability": "css.replace",
+            "css": "@import url(\"x.css\"); /*/ */\n    [data-x^=y]\t{\n  padding: .5em 00.5px;background: url(\"a.png\");\n  }  @font-face\t{ -y-\n  {\n    color: rgb(0 0 0 / 50%);\r\n\t}\n     }\t",
+            "insert_semicolon": false,
+            "php": "@import url(x.css);[data-x^=y]{padding:.5em .5px;background:url(a.png)}@font-face{-y-{color:rgb(0 0 0 / 50%)}}"
+        },
+        {
+            "id": "random-css-076",
+            "ability": "css.replace",
+            "css": "input[type=\"text\"]\r\n{ color: #aabbcc; /*/ */\r\nbackground-position: 0;\n\t} \n ",
+            "insert_semicolon": false,
+            "php": "input[type=text]{color:#abc;background-position:0 0}"
+        },
+        {
+            "id": "random-css-077",
+            "ability": "css.replace",
+            "css": "@namespace svg url(http://www.w3.org/2000/svg);\n  .y::after {width: 0em;  content: \"0.5 0px #aabbcc\";\r\ncontent: '';  /*/ */margin: 0px;\n  }a:hover,\t{\n    background: url( a.png );  margin: 0 0 0 0 0;  background: url(\"x(y).png\");\r\nbackground: url(\"x(y).png\"); }\r\na:hover,\n  {/* c */z-index: 0; content: ''display: grid;/*/ */  color: #123456;  }\n",
+            "insert_semicolon": false,
+            "php": "@namespace svg url(http://www.w3.org/2000/svg);.y::after{width:0;content:\"0.5 0 #abc\";content:'';margin:0}a:hover,{background:url(a.png);margin:0 0 0 0 0;background:url(x(y).png);background:url(x(y).png)}a:hover,{z-index:0;content:''display:grid;color:#123456}"
+        },
+        {
+            "id": "random-css-078",
+            "ability": "css.replace",
+            "css": "a:hover,  { /* \"str\" */ \n }.a, .b\n  { font-family: 'Figtree', sans-serif;\n    aspect-ratio: 16 / 9\n    content: \"x y\"; \n /*/*/  padding: .5em 00.5px;}\n    @supports (display: grid) \n {a:hover, {color: #123456;\nfilter: progid:X.gradient(startColorstr='#80000000');\t }\n  }",
+            "insert_semicolon": false,
+            "php": ".a,.b{font-family:Figtree,sans-serif;aspect-ratio:16 / 9\ncontent:\"x y\";padding:.5em .5px}@supports (display:grid){a:hover,{color:#123456;filter:progid:X.gradient(startColorstr='#80000000')}}"
+        },
+        {
+            "id": "random-css-079",
+            "ability": "css.replace",
+            "css": "@namespace svg url(http://www.w3.org/2000/svg);\r\ndiv > p{\nheight: 0%;/* a\nb */margin: 0 0 0 0;\r\n \n }@supports (display: grid)\n  {.b-c\n    {  padding: 0px 0em 0% 0rem 0ch;}.b-c {\tbackground: url( a.png );\n    color: rgb(0 0 0 / 50%);grid-template-areas: \"a\" \"b\";\ngrid-template-areas: \"a\" \"b\";   }  \n    }  ",
+            "insert_semicolon": false,
+            "php": "@namespace svg url(http://www.w3.org/2000/svg);div>p{height:0;margin:0}@supports (display:grid){.b-c{padding:0 0 0 0rem 0ch}.b-c{background:url(a.png);color:rgb(0 0 0 / 50%);grid-template-areas:a b;grid-template-areas:a b}}"
+        },
+        {
+            "id": "random-css-080",
+            "ability": "css.replace",
+            "css": "@import 'y.css';\t/*/ */.x::before  { \n width: calc(100% - 10px);  /*/*/ background-position: 0\r\ncolor: red !important; margin: 0px \n}\ta[href^=\"http\"] { opacity: 0.50;\n    margin: 0px;\ttop: +0.5px;   \n } ",
+            "insert_semicolon": false,
+            "php": "@import 'y.css';.x::before{width:calc(100% - 10px);background-position:0\rcolor:red!important;margin:0}a[href^=http]{opacity:.50;margin:0;top:+0.5px}"
+        },
+        {
+            "id": "random-css-081",
+            "ability": "css.replace",
+            "css": "input[type=\"text\"] {\nheight: 0%; color: #123456;\n}\r\n[data-x^=y]\r\n{ font-family: \"Open Sans\";\r\nbackground: url(\"x(y).png\");\n      }@media print\n{\n}\n  /* \"str\" */\ta:hover,{\npadding: .5em 00.5px; }\t",
+            "insert_semicolon": false,
+            "php": "input[type=text]{height:0;color:#123456}[data-x^=y]{font-family:\"Open Sans\";background:url(x(y).png)}@media print{}a:hover,{padding:.5em .5px}"
+        },
+        {
+            "id": "random-css-082",
+            "ability": "css.replace",
+            "css": "@import 'y.css';  @media print{\n  \n}\n@keyframes x  { .a { font-family: 'Figtree', sans-serif; margin: 0px;  width: calc(100% - 10px);content: '';  }\n     } @layer base{\t }\n@media screen and (max-width: 900px) {\n-y-\n  { content: \"\";\toutline: none;\ncolor: red !important;  }  }\n  @layer base{\n  .a\t{\ncolor: red !important;\n    margin: 0px;\nmargin: 0 0 0 0 0;\n    } .a\n{ \n filter: progid:X.gradient(startColorstr='#80000000');z-index: 0;\r\n}\n  }\n  ",
+            "insert_semicolon": false,
+            "php": "@import 'y.css';@media print{}@keyframes x{.a{font-family:Figtree,sans-serif;margin:0;width:calc(100% - 10px);content:''}}@layer base{}@media screen and (max-width:900px){-y-{content:\"\";outline:0;color:red!important}}@layer base{.a{color:red!important;margin:0;margin:0 0 0 0 0}.a{filter:progid:X.gradient(startColorstr='#80000000');z-index:0}}"
+        },
+        {
+            "id": "random-css-083",
+            "ability": "css.replace",
+            "css": "@namespace svg url(http://www.w3.org/2000/svg);\n  -y-  {/* a\nb */ width: 0em;\taspect-ratio: 16 / 9;\n--pos: background-position:0;  }  @layer base {_x{ margin: 0 0 0 0 0;\t }   } @media screen and (max-width: 900px)\n  {\r\n}\n@layer base { \n [data-x^=y]\n  {\ncontent: \"0.5 0px #aabbcc\";\tgap: 1rem  2rem;filter: progid:X.gradient(startColorstr='#80000000');  filter: progid:X.gradient(startColorstr='#80000000');   } div > p  {\n  opacity: 0.50; \n opacity: 0.50; height: 0%;\n     }  } \n ",
+            "insert_semicolon": false,
+            "php": "@namespace svg url(http://www.w3.org/2000/svg);-y-{width:0;aspect-ratio:16 / 9;--pos:background-position:0 0}@layer base{_x{margin:0 0 0 0 0}}@media screen and (max-width:900px){}@layer base{[data-x^=y]{content:\"0.5 0 #abc\";gap:1rem 2rem;filter:progid:X.gradient(startColorstr='#80000000');filter:progid:X.gradient(startColorstr='#80000000')}div>p{opacity:.50;opacity:.50;height:0}}"
+        },
+        {
+            "id": "random-css-084",
+            "ability": "css.replace",
+            "css": "@import 'y.css';\r\n.a  {\r\n/* \"str\" */\n  transform: translate(0px, 0);/*/*/\r\n}/* c */\n  * \n {\t/* \"str\" */\ncolor: rgb(0 0 0 / 50%)height: 0%; \n \n} *\n{\n  \n}\n  ",
+            "insert_semicolon": false,
+            "php": "@import 'y.css';.a{transform:translate(0px,0)}*{color:rgb(0 0 0 / 50%)height:0}"
+        },
+        {
+            "id": "random-css-085",
+            "ability": "css.replace",
+            "css": "@namespace svg url(http://www.w3.org/2000/svg);\n    @media print {\t.B\n  {\tcolor: red !IMPORTANT;\theight: 0%; background: url(//x/y.png);\n }\t}\r\n@supports (display: grid) \n {.b-c  { background: url(\"x(y).png\"); \r\n}\r\n  }@media print{  div > p { \n  }  *\n{font-family: \"Open Sans\";\r\ncolor: #aabbcc; --custom: 0 0;\n    }\n} \n @supports (display: grid)\r\n{ [data-x^=y] \n {\t}\r\n}\n    /*! keep */\ninput[type=\"text\"]\n{\n    color: #aabbcc;width: 0em; \n  }\t",
+            "insert_semicolon": false,
+            "php": "@namespace svg url(http://www.w3.org/2000/svg);@media print{.B{color:red!IMPORTANT;height:0;background:url(//x/y.png)}}@supports (display:grid){.b-c{background:url(x(y).png)}}@media print{*{font-family:\"Open Sans\";color:#abc;--custom:0}}@supports (display:grid){}/*! keep */\ninput[type=text]{color:#abc;width:0}"
+        },
+        {
+            "id": "random-css-086",
+            "ability": "css.replace",
+            "css": "@namespace svg url(http://www.w3.org/2000/svg);  @supports (display: grid)\n  {\n   }\n    @media screen and (max-width: 900px)\n    { \r\n}",
+            "insert_semicolon": false,
+            "php": "@namespace svg url(http://www.w3.org/2000/svg);@supports (display:grid){}@media screen and (max-width:900px){}"
+        },
+        {
+            "id": "random-css-087",
+            "ability": "css.replace",
+            "css": ".b-c\n  {width: 10px;grid-template-areas: \"a\" \"b\";\ntop: +0.5px; \n /* it's */ }  .a\n    { /*! keep */gap: 1rem  2rem;  /* it's */  --custom: 0 0;\n  margin: 0 0 0 0 0\n  /*! keep */\tcontent: '';  /*! keep */\r\n} *\n{\r\n } ",
+            "insert_semicolon": false,
+            "php": ".b-c{width:10px;grid-template-areas:a b;top:+0.5px}.a{/*! keep */gap:1rem 2rem;--custom:0;margin:0 0 0 0 0\n/*! keep */\tcontent:'';/*! keep */}"
+        },
+        {
+            "id": "random-css-088",
+            "ability": "css.replace",
+            "css": "@charset \"UTF-8\"; a[href^=\"http\"] {\n    /* c */color: #123456;\n    height: 0%/*/*/ font-family: 'Lato';/* c */\topacity: 0.50;   } \n a:hover{\r\nfont-family: \"Open Sans\";\nfilter: progid:X.gradient(startColorstr='#80000000');\n \n }\t",
+            "insert_semicolon": false,
+            "php": "@charset UTF-8;a[href^=http]{color:#123456;height:0 font-family:Lato;opacity:.50}a:hover{font-family:\"Open Sans\";filter:progid:X.gradient(startColorstr='#80000000')}"
+        },
+        {
+            "id": "random-css-089",
+            "ability": "css.replace",
+            "css": "@import 'y.css'; \n @supports (display: grid)\t{\np + span ~ a , b\n  {\ncolor: rgb(0 0 0 / 50%); \n  } .x::before\n  {\r\ntop: +0.5px;color: red !important;\theight: 0%;\n   \n } \n  }",
+            "insert_semicolon": false,
+            "php": "@import 'y.css';@supports (display:grid){p + span~a,b{color:rgb(0 0 0 / 50%)}.x::before{top:+0.5px;color:red!important;height:0}}"
+        },
+        {
+            "id": "random-css-090",
+            "ability": "css.replace",
+            "css": "@import url(\"x.css\"); \n .a {  /* \"str\" */border-top: none;\n    /* c */  }input[type=\"text\"]\n  {  width: 0em;  }\t",
+            "insert_semicolon": false,
+            "php": "@import url(x.css);.a{border-top:none}input[type=text]{width:0}"
+        },
+        {
+            "id": "random-css-091",
+            "ability": "css.replace",
+            "css": "@charset 'utf-8';\n.B \n {\t} ",
+            "insert_semicolon": false,
+            "php": "@charset utf-8;.B{}"
+        },
+        {
+            "id": "random-css-092",
+            "ability": "css.replace",
+            "css": "@charset 'utf-8';a:hover, {\nopacity: 0.50; \n } \n input[type=\"text\"]\t{\toutline: none;\twidth: calc(100% - 10px);\r\nfont-family: \"Open Sans\";\n  \n}  .a, .b{ /*/ */color: #aabbccdd /*/*/ width: calc(100% - 10px); /* c */}  ",
+            "insert_semicolon": true,
+            "php": "@charset utf-8;a:hover,{opacity:.50;}input[type=text]{outline:0;width:calc(100% - 10px);font-family:\"Open Sans\"}.a,.b{color:#abcdd width:calc(100% - 10px)}"
+        },
+        {
+            "id": "random-css-093",
+            "ability": "css.replace",
+            "css": "@import 'y.css'; a:hover\t{\tbackground: url( a.png );\toutline: none;\tborder: none; \t} .a {\t/* c */ \n transform: translate(0px, 0) \n color: #123456; border: none  \n }\r\n.y::after{\n    color: #aabbccdd;\tbackground-position: 0 0;  margin: 0 0 0 0 0; \n    } ",
+            "insert_semicolon": false,
+            "php": "@import 'y.css';a:hover{background:url(a.png);outline:0;border:0}.a{transform:translate(0px,0) color:#123456;border:0}.y::after{color:#abcdd;background-position:0 0;margin:0 0 0 0 0}"
+        },
+        {
+            "id": "random-css-094",
+            "ability": "css.replace",
+            "css": "[data-x^=y]\r\n{\tcolor: red !important;\r\nfont-family: 'Lato'; color: #aabbcc;\n    color: red !important;\r\n\n    }_x\n    { \n } @media print\t{.y::after{  color: red !important;display: grid; \n background-position: 0 0;  }  }\n    ",
+            "insert_semicolon": false,
+            "php": "[data-x^=y]{color:red!important;font-family:Lato;color:#abc;color:red!important}@media print{.y::after{color:red!important;display:grid;background-position:0 0}}"
+        },
+        {
+            "id": "random-css-095",
+            "ability": "css.replace",
+            "css": "@import 'y.css';\n.a\n{\n/*! keep */\ttop: +0.5px; width: 10px;--pos: background-position:0;color: #aabbccdd;/*/*/\n  }/* \"str\" */input[type=\"text\"] \n {\n  background: url(\"x(y).png\");\r\n--custom: 0 0;\n  padding: 0px 0em 0% 0rem 0ch; /*! keep */\r\n}\n",
+            "insert_semicolon": true,
+            "php": "@import 'y.css';.a{/*! keep */\ttop:+0.5px;width:10px;--pos:background-position:0 0;color:#abcdd}input[type=text]{background:url(x(y).png);;--custom:0;padding:0 0 0 0rem 0ch;/*! keep */}"
+        },
+        {
+            "id": "random-css-096",
+            "ability": "css.replace",
+            "css": "@charset \"UTF-8\"; .B {\t}\n  /* \"str\" */p + span ~ a , b{\n\r\n} input[type=\"text\"]  {background: url(\"a.png\"); } \n ",
+            "insert_semicolon": false,
+            "php": "@charset UTF-8;.B{}p + span~a,b{}input[type=text]{background:url(a.png)}"
+        },
+        {
+            "id": "random-css-097",
+            "ability": "css.replace",
+            "css": "@import 'y.css';@media print\n  { \n}@media (min-width: 600px)\n  { *{  background: url(\"x(y).png\");\n    font-family: \"Open Sans\"; \n height: 0%;height: 0%;  \t}  \n  }\n    /*/*/\r\na[href^=\"http\"] \n {\n  color: #123456;\t\t}  .b-c{ \n }\n  ",
+            "insert_semicolon": false,
+            "php": "@import 'y.css';@media print{}@media (min-width:600px){*{background:url(x(y).png);font-family:\"Open Sans\";height:0;height:0}}a[href^=http]{color:#123456}"
+        },
+        {
+            "id": "random-css-098",
+            "ability": "css.replace",
+            "css": "@import url(\"x.css\");\n.a \n {\n }  /*! keep */\r\n@keyframes x\n{ \n}\r\n",
+            "insert_semicolon": false,
+            "php": "@import url(x.css);.a{}/*! keep */\r@keyframes x{}"
+        },
+        {
+            "id": "random-css-099",
+            "ability": "css.replace",
+            "css": "@charset \"UTF-8\";\n/* \"str\" */-y-{    }/*! keep */a[href^=\"http\"]\t{ \n    }\tinput[type=\"text\"]{\n  color: #ABCDEF; /*/*/\n    padding: .5em 00.5px\ttransition: margin-right 2s ease-in-out;gap: 1rem  2rem\r\n} ",
+            "insert_semicolon": false,
+            "php": "@charset UTF-8;-y-{}/*! keep */a[href^=http]{}input[type=text]{color:#ABCDEF;padding:.5em .5px\ttransition:margin-right 2s ease-in-out;gap:1rem 2rem}"
+        },
+        {
+            "id": "random-css-100",
+            "ability": "css.replace",
+            "css": "a:hover,  {top: +0.5px\n   } a[href^=\"http\"] \n {\n    color: #123456;\n  }\r\n*{ font-family: 'Lato';\tcolor: #aabbccdd; /* it's */\t}.a  {\r\ngrid-template-areas: \"a\" \"b\";\r\nwidth: calc(100% - 10px)margin: 0px;\r\n\t}\r\na:hover,\n{  border: none; opacity: 0.50; \n color: #aabbccdd;  }\n    ",
+            "insert_semicolon": false,
+            "php": "a:hover,{top:+0.5px}a[href^=http]{color:#123456}*{font-family:Lato;color:#abcdd}.a{grid-template-areas:a b;width:calc(100% - 10px)margin:0}a:hover,{border:0;opacity:.50;color:#abcdd}"
+        },
+        {
+            "id": "random-css-101",
+            "ability": "css.replace",
+            "css": "@charset \"UTF-8\";\n  @supports (display: grid)\t{\r\n\r\n}\r\n@media print { \n   }\t",
+            "insert_semicolon": false,
+            "php": "@charset UTF-8;@supports (display:grid){}@media print{}"
+        },
+        {
+            "id": "random-css-102",
+            "ability": "css.replace",
+            "css": "-y- \n {\n  /* a\nb */ \n margin: 0px\n     }.a\n{\ncolor: #aabbccdd;height: 0%;\n    \n    }",
+            "insert_semicolon": false,
+            "php": "-y-{margin:0}.a{color:#abcdd;height:0}"
+        },
+        {
+            "id": "random-css-103",
+            "ability": "css.replace",
+            "css": "@charset 'utf-8';  @layer base\n{ .a, .b{\nbackground: url(//x/y.png);\r\nborder: none; opacity: 0.50;\n} \n .y::after\n    {\n     \n }\n  \n  }\n  @font-face \n {\n.y::after  {  \t}_x {  color: red !important;\t}\n    \n  } \n ",
+            "insert_semicolon": false,
+            "php": "@charset utf-8;@layer base{.a,.b{background:url(//x/y.png);border:0;opacity:.50}}@font-face{_x{color:red!important}}"
+        },
+        {
+            "id": "random-css-104",
+            "ability": "css.replace",
+            "css": "@import url(\"x.css\"); \n .a, .b  {background: url(\"x(y).png\")content: \"\";font-family: 'Figtree', sans-serifopacity: 0.50; \t} p + span ~ a , b { \n font-family: 'Figtree', sans-serif;\n    top: +0.5px;  width: 10px;  \r\n} \n a:hover \n { width: 10px; /* a\nb */\tmargin: 0 0 0 0 0;/* \"str\" */\ncolor: #aabbcc;content: '';\n    /* c */} ",
+            "insert_semicolon": true,
+            "php": "@import url(x.css);.a,.b{background:url(x(y).png)content:\"\";font-family:Figtree,sans-serifopacity:.50}p + span~a,b{font-family:Figtree,sans-serif;top:+0.5px;width:10px;}a:hover{width:10px;margin:0 0 0 0 0;color:#abc;content:''}"
+        },
+        {
+            "id": "random-css-105",
+            "ability": "css.replace",
+            "css": "/*/*/ .x::before\n    {\tbackground: url(\"x(y).png\");\n    --pos: background-position:0;\n  background: url(\"x(y).png\");  \r\n}/* it's */ \n .b-c\t{\r\n/*/*/ content: \"0.5 0px #aabbcc\";\n    opacity: 0.50; \n color: #ABCDEF;\n  }\n  @media print {input[type=\"text\"]\n  {height: 0%;\n  \n}\tdiv > p{ \n color: #aabbcc; color: red !important;\r\n}\t  }\t@supports (display: grid)\n{\n  }\n",
+            "insert_semicolon": false,
+            "php": ".x::before{background:url(x(y).png);--pos:background-position:0 0;background:url(x(y).png)}.b-c{content:\"0.5 0 #abc\";opacity:.50;color:#ABCDEF}@media print{input[type=text]{height:0}div>p{color:#abc;color:red!important}}@supports (display:grid){}"
+        },
+        {
+            "id": "random-css-106",
+            "ability": "css.replace",
+            "css": "@charset 'utf-8';  .B \n {/* it's */\n  background-position: 0;\n  \n  }\t@supports (display: grid){ div > p\r\n{\r\n } \n .y::after\n    {\tbackground-position: 0;\ncontent: \"x y\";color: #ABCDEF;content: '';}  } ",
+            "insert_semicolon": false,
+            "php": "@charset utf-8;.B{background-position:0 0}@supports (display:grid){.y::after{background-position:0 0;content:\"x y\";color:#ABCDEF;content:''}}"
+        },
+        {
+            "id": "random-css-107",
+            "ability": "css.replace",
+            "css": "/*/ */\r\n.y::after\n  {\tfont-family: 'Lato'; background: url(\"a.png\")\t\t}\t-y- {\n     }  -y-{ color: red !IMPORTANT;\n    margin: 0px;\n    \r\n}\n    ",
+            "insert_semicolon": false,
+            "php": ".y::after{font-family:Lato;background:url(a.png)}-y-{color:red!IMPORTANT;margin:0}"
+        },
+        {
+            "id": "random-css-108",
+            "ability": "css.replace",
+            "css": "@import url(\"x.css\");p + span ~ a , b\r\n{\n    \r\n} input[type=\"text\"]\n  {\r\nwidth: 10px; border: none;\nwidth: 10px;\r\n\t} input[type=\"text\"]\n  {\n  /* \"str\" */\twidth: 10px;\tpadding: 0px 0em 0% 0rem 0chmargin: 0 0 0 0 0;\n\n    }\tp + span ~ a , b\n    {color: #123456; background-position: 0; color: #aabbccdd;  \r\n} ",
+            "insert_semicolon": false,
+            "php": "@import url(x.css);p + span~a,b{}input[type=text]{width:10px;border:0;width:10px}input[type=text]{width:10px;padding:0 0 0 0rem 0chmargin:0 0 0 0 0}p + span~a,b{color:#123456;background-position:0 0;color:#abcdd}"
+        },
+        {
+            "id": "random-css-109",
+            "ability": "css.replace",
+            "css": "@namespace svg url(http://www.w3.org/2000/svg); /* c */\n#id\r\n{\n  height: 0%;\nmargin: 0 0 0 0 0; \n filter: progid:X.gradient(startColorstr='#80000000');  \n } \n input[type=\"text\"]{\nbackground: url( a.png ); }\n@font-face  {\n} /*/*/ \n *{  width: 10px;\r\ncontent: '';\n  background: url(\"x(y).png\"); \n} \n .b-c{\topacity: 0.50;/* a\nb */ }",
+            "insert_semicolon": true,
+            "php": "@namespace svg url(http://www.w3.org/2000/svg);#id{height:0;margin:0 0 0 0 0;;filter:progid:X.gradient(startColorstr='#80000000');}input[type=text]{background:url(a.png)}*{width:10px;content:'';background:url(x(y).png);}.b-c{opacity:.50}"
+        },
+        {
+            "id": "random-css-110",
+            "ability": "css.replace",
+            "css": "@import 'y.css';a:hover, \n {\tborder: none; \n }\n    .b-c  { \n background-position: 0 0;\n    /*! keep */  }\n  *{ \n margin: 0 0 0 0 0;  /* \"str\" */\tfont-family: 'Lato'; \t}  @media screen and (max-width: 900px){ \n  \n } @layer base\n    {.y::after{\r\ncontent: \"x y\"; --pos: background-position:0;\n    background: url(\"a.png\"); \n padding: .5em 00.5px;\n     }\n  .x::before\n    { background: url( a.png );\r\ncolor: #123456; content: \"x y\";content: \"0.5 0px #aabbcc\";\r\n\n  }\t \n }",
+            "insert_semicolon": false,
+            "php": "@import 'y.css';a:hover,{border:0}.b-c{background-position:0 0;/*! keep */}*{margin:0 0 0 0 0;font-family:Lato}@media screen and (max-width:900px){}@layer base{.y::after{content:\"x y\";--pos:background-position:0 0;background:url(a.png);padding:.5em .5px}.x::before{background:url(a.png);color:#123456;content:\"x y\";content:\"0.5 0 #abc\"}}"
+        },
+        {
+            "id": "random-css-111",
+            "ability": "css.replace",
+            "css": "@charset 'utf-8';\t/* \"str\" */.y::after {\r\n/*! keep */ outline: none \n  }div > p  { padding: 0px 0em 0% 0rem 0ch;\r\n\n    }\na:hover,{\tfont-family: 'Lato';  width: 10px;\ngap: 1rem  2rem;\n  /* a\nb */ gap: 1rem  2rem\n\n} ",
+            "insert_semicolon": false,
+            "php": "@charset utf-8;.y::after{/*! keep */ outline:none}div>p{padding:0 0 0 0rem 0ch}a:hover,{font-family:Lato;width:10px;gap:1rem 2rem;gap:1rem 2rem}"
+        },
+        {
+            "id": "random-css-112",
+            "ability": "css.replace",
+            "css": "@import url(\"x.css\");#id \n {\n/* \"str\" */\tgrid-template-areas: \"a\" \"b\"; filter: progid:X.gradient(startColorstr='#80000000') \n \n    } div > p\n{\r\ncolor: #ABCDEF;\nopacity: 0.50;\n    color: red !IMPORTANT;   \n }  a[href^=\"http\"]\n  {\n/* it's */ }\n",
+            "insert_semicolon": true,
+            "php": "@import url(x.css);#id{grid-template-areas:a b;filter:progid:X.gradient(startColorstr='#80000000')}div>p{color:#ABCDEF;opacity:.50;color:red!IMPORTANT;}"
+        },
+        {
+            "id": "random-css-113",
+            "ability": "css.replace",
+            "css": "@namespace svg url(http://www.w3.org/2000/svg); /*! keep */ \n @media screen and (max-width: 900px)\n    { \t}\r\n",
+            "insert_semicolon": false,
+            "php": "@namespace svg url(http://www.w3.org/2000/svg);/*! keep */ @media screen and (max-width:900px){}"
+        },
+        {
+            "id": "random-css-114",
+            "ability": "css.replace",
+            "css": ".x::before{\r\ncolor: #123456; \n background: url(//x/y.png);\r\n/* \"str\" */width: calc(100% - 10px)/*/*/\nfilter: progid:X.gradient(startColorstr='#80000000'); \n /* \"str\" */ \n }\n    ",
+            "insert_semicolon": true,
+            "php": ".x::before{color:#123456;;background:url(//x/y.png);;width:calc(100% - 10px)\nfilter:progid:X.gradient(startColorstr='#80000000');}"
+        },
+        {
+            "id": "random-css-115",
+            "ability": "css.replace",
+            "css": "@charset 'utf-8';\r\na:hover,\r\n{\r\ncolor: #aabbccdd;content: '';\r\n\n    } a[href^=\"http\"] {\ntransition: margin-right 2s ease-in-out;  \n  }\n  @keyframes x  {.x::before\n  {opacity: 0.50; margin: 0 0 0 0; transform: translate(0px, 0);\n  filter: progid:X.gradient(startColorstr='#80000000'); \n }\ta:hover,\r\n{\ncolor: red !IMPORTANT; aspect-ratio: 16 / 9;\t}\n\n}\t",
+            "insert_semicolon": false,
+            "php": "@charset utf-8;a:hover,{color:#abcdd;content:''}a[href^=http]{transition:margin-right 2s ease-in-out}@keyframes x{.x::before{opacity:.50;margin:0;transform:translate(0px,0);filter:progid:X.gradient(startColorstr='#80000000')}a:hover,{color:red!IMPORTANT;aspect-ratio:16 / 9}}"
+        },
+        {
+            "id": "random-css-116",
+            "ability": "css.replace",
+            "css": ".B\n{  color: red !important;/* a\nb */  margin: 0 0 0 0 0 \n color: #aabbcc;\nfont-family: 'Lato'  }\n    /*/*/\n    @media print\n{\r\n.a, .b\n    { \n}.a\n  {\n    width: calc(100% - 10px);border: none;\tmargin: 0 0 0 0 0;\r\nborder-top: none;\n  \r\n}\n\t} \n @supports (display: grid)\n{\n     \n }\n    ",
+            "insert_semicolon": false,
+            "php": ".B{color:red!important;margin:0 0 0 0 0 color:#abc;font-family:Lato}@media print{.a{width:calc(100% - 10px);border:0;margin:0 0 0 0 0;border-top:none}}@supports (display:grid){}"
+        },
+        {
+            "id": "random-css-117",
+            "ability": "css.replace",
+            "css": "@namespace svg url(http://www.w3.org/2000/svg);\n    /* it's */\r\np + span ~ a , b{ }\n  @font-face\t{ p + span ~ a , b{ color: rgb(0 0 0 / 50%);display: grid;\r\n \n }   }\r\n@media print{  }\n  @media print{\n[data-x^=y]\n  {\n  color: red !important; \n color: #aabbcc; \n}div > p\n{\n    }\n     }\t@font-face\r\n{\n    \n}\r\n",
+            "insert_semicolon": false,
+            "php": "@namespace svg url(http://www.w3.org/2000/svg);p + span~a,b{}@font-face{p + span~a,b{color:rgb(0 0 0 / 50%);display:grid}}@media print{}@media print{[data-x^=y]{color:red!important;color:#abc}}"
+        },
+        {
+            "id": "random-css-118",
+            "ability": "css.replace",
+            "css": "@charset \"UTF-8\"; [data-x^=y]\n    {\r\n/* \"str\" */gap: 1rem  2rem;/*/*/ \n content: '';\n  \t}.a{\n  color: #aabbcc;\t\n  }\n    .a, .b\r\n{ \n font-family: \"Open Sans\";\r\n/* \"str\" */  }  ",
+            "insert_semicolon": true,
+            "php": "@charset UTF-8;[data-x^=y]{gap:1rem 2rem;content:''}.a{color:#abc;}.a,.b{font-family:\"Open Sans\";}"
+        },
+        {
+            "id": "random-css-119",
+            "ability": "css.replace",
+            "css": "@import 'y.css';\n  #id\r\n{ background-position: 0 0;--custom: 0 0;\r\nborder: none; }\n.b-c{\r\n}\n  @keyframes x\t{  }@layer base{\r\n_x\n  { \n margin: 0px;\n  padding: .5em 00.5px;   }\r\n.a, .b\n  {\ncontent: \"\"; \r\n} } @media screen and (max-width: 900px)\n  {\n  div > p \n {  \n }a[href^=\"http\"]\n    { \n gap: 1rem  2rem; width: 0em;\tpadding: 0px 0em 0% 0rem 0ch;\r\n\n}  \n }",
+            "insert_semicolon": false,
+            "php": "@import 'y.css';#id{background-position:0 0;--custom:0;border:0}@keyframes x{}@layer base{_x{margin:0;padding:.5em .5px}.a,.b{content:\"\"}}@media screen and (max-width:900px){a[href^=http]{gap:1rem 2rem;width:0;padding:0 0 0 0rem 0ch}}"
+        },
+        {
+            "id": "random-css-120",
+            "ability": "css.replace",
+            "css": "p + span ~ a , b \n {content: \"0.5 0px #aabbcc\";height: 0%;  /*! keep */\r\n} \n .B{\n  /*/*/ padding: .5em 00.5px;  padding: 0px 0em 0% 0rem 0ch; outline: none;padding: 0px 0em 0% 0rem 0ch; \n  }\n  /* \"str\" */  div > p\n  {\n  \t}\n    ",
+            "insert_semicolon": false,
+            "php": "p + span~a,b{content:\"0.5 0 #abc\";height:0;/*! keep */}.B{padding:.5em .5px;padding:0 0 0 0rem 0ch;outline:0;padding:0 0 0 0rem 0ch}"
+        },
+        {
+            "id": "random-css-121",
+            "ability": "css.replace",
+            "css": "@import 'y.css';  @media print\r\n{ \n  }  ",
+            "insert_semicolon": false,
+            "php": "@import 'y.css';@media print{}"
+        },
+        {
+            "id": "random-css-122",
+            "ability": "css.replace",
+            "css": "@namespace svg url(http://www.w3.org/2000/svg);[data-x^=y]\r\n{\r\nflex: 1 1 0.000;\n    } .y::after\n    {--custom: 0 0;\n    content: \"0.5 0px #aabbcc\";color: rgb(0 0 0 / 50%);\tpadding: 0px 0em 0% 0rem 0ch;\n\t}\ta:hover,\n{ /* \"str\" */margin: 0 0 0 0 0;outline: none\t \n } .b-c\r\n{  background: url(\"a.png\");\n  color: #ABCDEF;\t \n }-y-  { font-family: 'Figtree', sans-serif; \n /* it's */color: #123456;/*/ */  padding: 0px 0em 0% 0rem 0ch; }\t",
+            "insert_semicolon": false,
+            "php": "@namespace svg url(http://www.w3.org/2000/svg);[data-x^=y]{flex:1 1 .000}.y::after{--custom:0;content:\"0.5 0 #abc\";color:rgb(0 0 0 / 50%);padding:0 0 0 0rem 0ch}a:hover,{margin:0 0 0 0 0;outline:0}.b-c{background:url(a.png);color:#ABCDEF}-y-{font-family:Figtree,sans-serif;color:#123456;padding:0 0 0 0rem 0ch}"
+        },
+        {
+            "id": "random-css-123",
+            "ability": "css.replace",
+            "css": "@namespace svg url(http://www.w3.org/2000/svg);\n.x::before\n{\ncolor: red !IMPORTANT;  /* \"str\" */\tborder-top: none;\t\r\n} \n ",
+            "insert_semicolon": false,
+            "php": "@namespace svg url(http://www.w3.org/2000/svg);.x::before{color:red!IMPORTANT;border-top:none}"
+        },
+        {
+            "id": "random-css-124",
+            "ability": "css.replace",
+            "css": ".b-c\n  {\n    opacity: 0.50; \n filter: progid:X.gradient(startColorstr='#80000000');\nmargin: 0 0 0 0; \n \n  }@supports (display: grid){ \n [data-x^=y]{\t }  -y-\t{ \n filter: progid:X.gradient(startColorstr='#80000000');\r\nopacity: 0.50;content: \"\";\r\n\t}  \n  }\r\n@media (min-width: 600px)\n  { \n .y::after  {\n    content: \"0.5 0px #aabbcc\"; background: url( a.png );\n  }\r\n.a, .b  {z-index: 0;\r\nheight: 0%;}\n }\n@media screen and (max-width: 900px){  input[type=\"text\"] {\naspect-ratio: 16 / 9; display: grid;\ncolor: #ABCDEF; \n \t} \n  }\t",
+            "insert_semicolon": false,
+            "php": ".b-c{opacity:.50;filter:progid:X.gradient(startColorstr='#80000000');margin:0}@supports (display:grid){-y-{filter:progid:X.gradient(startColorstr='#80000000');opacity:.50;content:\"\"}}@media (min-width:600px){.y::after{content:\"0.5 0 #abc\";background:url(a.png)}.a,.b{z-index:0;height:0}}@media screen and (max-width:900px){input[type=text]{aspect-ratio:16 / 9;display:grid;color:#ABCDEF}}"
+        },
+        {
+            "id": "random-css-125",
+            "ability": "css.replace",
+            "css": "@charset 'utf-8';\r\na[href^=\"http\"] \n {  \n } .y::after {\n    width: 0em; \n}\n    /* it's */\r\na:hover\n  { /* it's */ z-index: 0;\n/*/*/\r\n}\n    ",
+            "insert_semicolon": true,
+            "php": "@charset utf-8;a[href^=http]{}.y::after{width:0;}a:hover{z-index:0}"
+        },
+        {
+            "id": "random-css-126",
+            "ability": "css.replace",
+            "css": "@charset 'utf-8';\n  a:hover,\n    {  display: grid;  background: url( a.png );\n    \n}\r\n.B\r\n{\n    /* it's */\r\n}\t#id\r\n{\n  /*/ */width: 10px;\nbackground: url( a.png );\tborder-top: none;\nbackground: url(\"x(y).png\");\t\t}@font-face { .a, .b\n    {\n  flex: 1 1 0.000;\n  width: calc(100% - 10px);\t} \n .b-c{  background: url(//x/y.png);  \t}\n   \n }\n  @media print \n {div > p\n{background-position: 0; content: \"x y\"; font-family: \"Open Sans\";  \n  } \n  }",
+            "insert_semicolon": false,
+            "php": "@charset utf-8;a:hover,{display:grid;background:url(a.png)}#id{width:10px;background:url(a.png);border-top:none;background:url(x(y).png)}@font-face{.a,.b{flex:1 1 .000;width:calc(100% - 10px)}.b-c{background:url(//x/y.png)}}@media print{div>p{background-position:0 0;content:\"x y\";font-family:\"Open Sans\"}}"
+        },
+        {
+            "id": "random-css-127",
+            "ability": "css.replace",
+            "css": "@charset 'utf-8';\n/* c */ [data-x^=y]\n  {\nbackground-position: 0;/* it's */ margin: 0 0 0 0;\t/*/ */  gap: 1rem  2rem;content: \"x y\";\r\n/* it's */} -y- {color: red !important;}\n  .B\r\n{margin: 0px;\t--pos: background-position:0; display: grid;\n  background-position: 0;\n  }",
+            "insert_semicolon": false,
+            "php": "@charset utf-8;[data-x^=y]{background-position:0 0;margin:0;gap:1rem 2rem;content:\"x y\"}-y-{color:red!important}.B{margin:0;--pos:background-position:0 0;display:grid;background-position:0 0}"
+        },
+        {
+            "id": "random-css-128",
+            "ability": "css.replace",
+            "css": ".y::after\n    {   } ",
+            "insert_semicolon": false,
+            "php": ""
+        },
+        {
+            "id": "random-css-129",
+            "ability": "css.replace",
+            "css": "@charset \"UTF-8\";\r\n@layer base {\n    \n    }\n",
+            "insert_semicolon": false,
+            "php": "@charset UTF-8;@layer base{}"
+        },
+        {
+            "id": "random-css-130",
+            "ability": "css.replace",
+            "css": "@import 'y.css';a:hover,\t{\n    color: #ABCDEFmargin: 0 0 0 0 0;width: 10px \n \n} \n .B\n{\t  }\n    .b-c { /* a\nb */ background-position: 0 0 \n /*/ */\tcontent: \"0.5 0px #aabbcc\"; /* a\nb */\t}input[type=\"text\"]\n    { gap: 1rem  2rem;\nmargin: 0 0 0 0 \n background: url(\"a.png\"); \n /* \"str\" */  top: +0.5px;\n   }",
+            "insert_semicolon": false,
+            "php": "@import 'y.css';a:hover,{color:#ABCDEFmargin:0 0 0 0 0;width:10px}.b-c{background-position:0 0 content:\"0.5 0 #abc\"}input[type=text]{gap:1rem 2rem;margin:0 0 0 0 background:url(a.png);top:+0.5px}"
+        },
+        {
+            "id": "random-css-131",
+            "ability": "css.replace",
+            "css": "@import 'y.css'; \n /* it's */\n#id\t{ color: red !important;\n    /*/ */ \n color: #aabbcc;  transform: translate(0px, 0) opacity: 0.50;\n    \t}\n  ",
+            "insert_semicolon": false,
+            "php": "@import 'y.css';#id{color:red!important;color:#abc;transform:translate(0px,0) opacity:.50}"
+        },
+        {
+            "id": "random-css-132",
+            "ability": "css.replace",
+            "css": "a:hover {\n/* \"str\" */\r\nfont-family: 'Figtree', sans-serif;/* \"str\" */\r\n}\n  _x {  outline: none;\t  } \n /*/*/ \n @supports (display: grid){  }",
+            "insert_semicolon": false,
+            "php": "a:hover{font-family:Figtree,sans-serif}_x{outline:0}@supports (display:grid){}"
+        },
+        {
+            "id": "random-css-133",
+            "ability": "css.replace",
+            "css": "@namespace svg url(http://www.w3.org/2000/svg); a[href^=\"http\"]{  border: none  background: url(\"a.png\");\t}\n    .B{ \n    }\t/*/ */\r\n_x\n    { /* \"str\" */ \n color: red !IMPORTANT;\t/* it's */\t}\np + span ~ a , b{background-position: 0;  border: none background: url(\"x(y).png\");\n    background: url(//x/y.png)   }\r\n",
+            "insert_semicolon": false,
+            "php": "@namespace svg url(http://www.w3.org/2000/svg);a[href^=http]{border:none background:url(a.png)}_x{color:red!IMPORTANT}p + span~a,b{background-position:0 0;border:none background:url(x(y).png);background:url(//x/y.png)}"
+        },
+        {
+            "id": "random-css-134",
+            "ability": "css.replace",
+            "css": "@namespace svg url(http://www.w3.org/2000/svg); .a, .b\n  {\n    opacity: 0.50;border-top: none; width: 0em;\r\n  }\n  @media screen and (max-width: 900px) {\t.b-c\n    {\n }a[href^=\"http\"]\t{width: calc(100% - 10px);  content: \"0.5 0px #aabbcc\";\n  background-position: 0; }  }\t",
+            "insert_semicolon": false,
+            "php": "@namespace svg url(http://www.w3.org/2000/svg);.a,.b{opacity:.50;border-top:none;width:0}@media screen and (max-width:900px){a[href^=http]{width:calc(100% - 10px);content:\"0.5 0 #abc\";background-position:0 0}}"
+        },
+        {
+            "id": "random-css-135",
+            "ability": "css.replace",
+            "css": "@charset \"UTF-8\";.y::after{ transition: margin-right 2s ease-in-out\tbackground-position: 0;\n}\r\n",
+            "insert_semicolon": false,
+            "php": "@charset UTF-8;.y::after{transition:margin-right 2s ease-in-out\tbackground-position:0 0}"
+        },
+        {
+            "id": "random-css-136",
+            "ability": "css.replace",
+            "css": "@import url(\"x.css\"); #id \n {/*/ */\nbackground-position: 0 0\n/*/*/\n  width: 10px;\n/* it's */\r\nfont-family: \"Open Sans\";/*! keep */\r\ncolor: red !important;}\n  @keyframes x\n{ \n p + span ~ a , b\n  {\ncontent: \"\"; content: \"0.5 0px #aabbcc\"; width: 10px;\r\n} \n}",
+            "insert_semicolon": false,
+            "php": "@import url(x.css);#id{background-position:0 0\nwidth:10px;font-family:\"Open Sans\";/*! keep */\rcolor:red!important}@keyframes x{p + span~a,b{content:\"\";content:\"0.5 0 #abc\";width:10px}}"
+        },
+        {
+            "id": "random-css-137",
+            "ability": "css.replace",
+            "css": "@import 'y.css';\n  /*! keep */ a:hover\n{\tmargin: 0px;\n  \n    }@keyframes x{\n    .b-c \n {  \n} \n    } \n @font-face\n    {   } ",
+            "insert_semicolon": false,
+            "php": "@import 'y.css';/*! keep */ a:hover{margin:0}@keyframes x{}"
+        },
+        {
+            "id": "random-css-138",
+            "ability": "css.replace",
+            "css": "@charset 'utf-8'; .b-c\n  {/*! keep */\tborder-top: none;\n  /* c */\tcolor: #aabbcc;/*! keep */\ttransform: translate(0px, 0); \n  } @font-face{\n  .a \n {\r\n  } [data-x^=y] \n {\nmargin: 0 0 0 0 0;\nflex: 1 1 0.000;  --custom: 0 0;\n    \r\n}\t}@layer base\n{   \n }",
+            "insert_semicolon": false,
+            "php": "@charset utf-8;.b-c{/*! keep */\tborder-top:none;color:#abc;/*! keep */\ttransform:translate(0px,0)}@font-face{[data-x^=y]{margin:0 0 0 0 0;flex:1 1 .000;--custom:0}}@layer base{}"
+        },
+        {
+            "id": "random-css-139",
+            "ability": "css.replace",
+            "css": "div > p{\n/* it's */\npadding: .5em 00.5px content: \"\";\tcolor: red !IMPORTANT\n  /* c */ \n width: calc(100% - 10px);\t/* a\nb */}\n    a:hover,\n  {\n    \n    }\n    ",
+            "insert_semicolon": false,
+            "php": "div>p{padding:.5em .5px content:\"\";color:red!IMPORTANTwidth:calc(100% - 10px)}"
+        },
+        {
+            "id": "random-css-140",
+            "ability": "css.replace",
+            "css": "@charset 'utf-8';\n  a[href^=\"http\"]  {opacity: 0.50; \n transform: translate(0px, 0); --pos: background-position:0;\n    }@media (min-width: 600px)\t{ \n a:hover\n  {transform: translate(0px, 0);\n    height: 0%;\r\n} a[href^=\"http\"]\r\n{\n      } \n    } @media screen and (max-width: 900px) \n {\t*\t{\nmargin: 0 0 0 0;\n    color: #aabbcc;\t\r\n}  }  @font-face\n    {.y::after {\r\n\r\n} \n a[href^=\"http\"]\n  {\n  --pos: background-position:0;\tgrid-template-areas: \"a\" \"b\";\n   }  \n    } ",
+            "insert_semicolon": false,
+            "php": "@charset utf-8;a[href^=http]{opacity:.50;transform:translate(0px,0);--pos:background-position:0 0}@media (min-width:600px){a:hover{transform:translate(0px,0);height:0}}@media screen and (max-width:900px){*{margin:0;color:#abc}}@font-face{a[href^=http]{--pos:background-position:0 0;grid-template-areas:a b}}"
+        },
+        {
+            "id": "random-css-141",
+            "ability": "css.replace",
+            "css": "@namespace svg url(http://www.w3.org/2000/svg);\n.y::after\n  {  } ",
+            "insert_semicolon": false,
+            "php": "@namespace svg url(http://www.w3.org/2000/svg);.y::after{}"
+        },
+        {
+            "id": "random-css-142",
+            "ability": "css.replace",
+            "css": "@charset 'utf-8'; .y::after \n {\r\ncontent: \"\";\n    \n    }\r\n@media (min-width: 600px)\r\n{   }\n@keyframes x {  .a, .b\t{ border: none;   }  \n  }\n    /* a\nb */ p + span ~ a , b \n {\nbackground: url(//x/y.png);\tcontent: \"0.5 0px #aabbcc\";  background: url( a.png );\n  \n    } \n ",
+            "insert_semicolon": false,
+            "php": "@charset utf-8;.y::after{content:\"\"}@media (min-width:600px){}@keyframes x{.a,.b{border:0}}p + span~a,b{background:url(//x/y.png);content:\"0.5 0 #abc\";background:url(a.png)}"
+        },
+        {
+            "id": "random-css-143",
+            "ability": "css.replace",
+            "css": "@namespace svg url(http://www.w3.org/2000/svg);\r\n@media screen and (max-width: 900px){\n  -y- {\t\n  } .B\n{ \r\n}\t\t}\n@media print \n {\ninput[type=\"text\"]  { \n  } _x{\n  border: none; \n width: 0em;\ntop: +0.5px;\ncolor: red !important;\r\n\n  } \n}@supports (display: grid) {\n    a:hover,{  --pos: background-position:0;\r\npadding: .5em 00.5px; \n \n  }\t\n  }  @supports (display: grid)  {\r\n[data-x^=y]\t{} \n a[href^=\"http\"]\n  { \n  \n }\r\n \n }@media print{\np + span ~ a , b\n  { \t}\n.a{ content: \"0.5 0px #aabbcc\";grid-template-areas: \"a\" \"b\"; \n}\r\n \n }",
+            "insert_semicolon": false,
+            "php": "@namespace svg url(http://www.w3.org/2000/svg);@media screen and (max-width:900px){.B{}}@media print{_x{border:0;width:0;top:+0.5px;color:red!important}}@supports (display:grid){a:hover,{--pos:background-position:0 0;padding:.5em .5px}}@supports (display:grid){a[href^=http]{}}@media print{p + span~a,b{}.a{content:\"0.5 0 #abc\";grid-template-areas:a b}}"
+        },
+        {
+            "id": "random-css-144",
+            "ability": "css.replace",
+            "css": "@import 'y.css';\n  input[type=\"text\"]\r\n{}  ",
+            "insert_semicolon": false,
+            "php": "@import 'y.css';input[type=text]{}"
+        },
+        {
+            "id": "random-css-145",
+            "ability": "css.replace",
+            "css": "@import 'y.css';\n  a:hover {\n  /* it's */ \n }  .x::before\r\n{/* \"str\" */\ncolor: red !important; transition: margin-right 2s ease-in-out;\n    --custom: 0 0;\r\n/* c */\r\n}  a:hover  { height: 0%; \n /*! keep */ content: \"\"; \n} \n ",
+            "insert_semicolon": false,
+            "php": "@import 'y.css';a:hover{}.x::before{color:red!important;transition:margin-right 2s ease-in-out;--custom:0}a:hover{height:0;/*! keep */ content:\"\"}"
+        },
+        {
+            "id": "random-css-146",
+            "ability": "css.replace",
+            "css": "@import url(\"x.css\"); a[href^=\"http\"]\n{\t}\n    #id  { }\r\n.B \n {\n  /*/ */color: #ABCDEF\r\ngrid-template-areas: \"a\" \"b\"; color: #ABCDEF width: 10px; } \n .y::after  {  margin: 0px;\n    transition: margin-right 2s ease-in-out;\n  --custom: 0 0; \n    }\n  p + span ~ a , b  {\n    /*/*/color: #ABCDEF\r\ncontent: \"x y\";   \n }\n    ",
+            "insert_semicolon": false,
+            "php": "@import url(x.css);a[href^=http]{}.B{color:#ABCDEF\rgrid-template-areas:a b;color:#ABCDEF width:10px}.y::after{margin:0;transition:margin-right 2s ease-in-out;--custom:0}p + span~a,b{color:#ABCDEF\rcontent:\"x y\"}"
+        },
+        {
+            "id": "random-css-147",
+            "ability": "css.replace",
+            "css": "a[href^=\"http\"]\r\n{padding: .5em 00.5px;\r\n\r\n} -y- \n {\tmargin: 0 0 0 0 0;\tbackground-position: 0;\tcontent: \"0.5 0px #aabbcc\";  \n } a[href^=\"http\"] \n {\tbackground: url( a.png ); /* \"str\" */\n    opacity: 0.50;/* c */ \n margin: 0px; \n } \n ",
+            "insert_semicolon": false,
+            "php": "a[href^=http]{padding:.5em .5px}-y-{margin:0 0 0 0 0;background-position:0 0;content:\"0.5 0 #abc\"}a[href^=http]{background:url(a.png);opacity:.50;margin:0}"
+        },
+        {
+            "id": "random-css-148",
+            "ability": "css.replace",
+            "css": "/* c */input[type=\"text\"] {\nheight: 0%;/* a\nb */\tcolor: #aabbcc;\n    /*/ */\tpadding: .5em 00.5px\r\ngap: 1rem  2rem;\t\t}\n  .a, .b\r\n{  } div > p {\n    /*/*/\r\n}\n",
+            "insert_semicolon": true,
+            "php": "input[type=text]{height:0;color:#abc;padding:.5em .5px\rgap:1rem 2rem}div>p{}"
+        },
+        {
+            "id": "random-css-149",
+            "ability": "css.replace",
+            "css": "@import 'y.css';a:hover{ \n border-top: none;\t} /* it's */ \n a[href^=\"http\"]\t{\n  font-family: 'Lato'\n  /* \"str\" */\tcolor: red !IMPORTANT;\ncolor: #aabbccdd; \n \r\n}  @layer base\n  {\n}\r\n@keyframes x{\n     \n }\n  ",
+            "insert_semicolon": false,
+            "php": "@import 'y.css';a:hover{border-top:none}a[href^=http]{font-family:Lato\ncolor:red!IMPORTANT;color:#abcdd}@layer base{}@keyframes x{}"
+        }
+    ]
+}

@@ -8,4 +8,7 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ### Added
 
+- The CSS and JavaScript minifiers, `css::replace` and `javascript::replace`: PHP's output byte for
+  byte wherever that output is right, and the script or stylesheet intact where PHP's isn't.
+- 856 PHP fixtures, 300 of them a seeded random corpus for the differential test of the minifiers.
 - The package scaffold.

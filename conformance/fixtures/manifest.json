@@ -86,7 +86,7 @@
         "libxml2": "2.9.14",
         "pcre2": "10.44 2024-06-07"
     },
-    "case_count": 554,
+    "case_count": 856,
     "files": {
         "assets.json": 68,
         "css.json": 88,
@@ -94,6 +94,8 @@
         "helper.json": 19,
         "html.json": 165,
         "http.json": 62,
-        "javascript.json": 104
+        "javascript.json": 106,
+        "random-css.json": 150,
+        "random-javascript.json": 150
     }
 }

@@ -1,0 +1,905 @@
+{
+    "description": "A seeded corpus of scripts, for the differential test of the JavaScript minifier.",
+    "cases": [
+        {
+            "id": "random-javascript-000",
+            "ability": "javascript.replace",
+            "js": "export const I = 2 var z = \"not // a\"\n  var e = 0.5 + 1e3\n/* a\nb */\n  x++\n(y) a?.b?.[c]?.(d)\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-001",
+            "ability": "javascript.replace",
+            "js": "x = y\n  .z()\n  .w();\nvar F = {a:1};\nconst s = `x ${ y + z } w`;\r\nfunction h() {\n  return\n  {a: 1}\n}\nvar H = a\n=> a;;\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-002",
+            "ability": "javascript.replace",
+            "js": "var D = \"a;}b\";\n// between\n// c\nvar w = x++ + y;\r\nconst c = \"s\";;\r\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-003",
+            "ability": "javascript.replace",
+            "js": "export const I = 2 function f(x) {\n  return x + 1\n}\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-004",
+            "ability": "javascript.replace",
+            "js": "class A { #x = 1 m() { return this.#x } }\n// between\na?.b?.[c]?.(d)\n\nvar p = {'if': 1, '2': 2, 'a-b': 3}\n// between\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-005",
+            "ability": "javascript.replace",
+            "js": "var L = 'a\\\\b';\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-006",
+            "ability": "javascript.replace",
+            "js": "var J = `x${y}`\n  ",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-007",
+            "ability": "javascript.replace",
+            "js": "label: for (;;) { break label; }\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-008",
+            "ability": "javascript.replace",
+            "js": "// line https://x.y/z\nvar a = 1\n\nvar L = 'a\\\\b'\n  const {a, b} = o const q = `tpl ${x} end`\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-009",
+            "ability": "javascript.replace",
+            "js": "/re[a-z]+/g.test(s)\r\nvar F = {a:1}\r\nx++\n(y)\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-010",
+            "ability": "javascript.replace",
+            "js": "var f = 1 .toString();\n  ",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-011",
+            "ability": "javascript.replace",
+            "js": "if (a) {\n  b()\n} else {\n  c()\n}\r\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-012",
+            "ability": "javascript.replace",
+            "js": "const r = `a\n  b`;\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-013",
+            "ability": "javascript.replace",
+            "js": "let M = - -1\n  ",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-014",
+            "ability": "javascript.replace",
+            "js": "let M = - -1\r\nvar B = /a\\/b/\n\nfunction h() {\n  return\n  {a: 1}\n}\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-015",
+            "ability": "javascript.replace",
+            "js": "function g(a,\nb) {\n  return a - -b\n}\n/re[a-z]+/g.test(s)\n\nexport const I = 2\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-016",
+            "ability": "javascript.replace",
+            "js": "class A { #x = 1; m() { return this.#x; } }\nvar H = a\n=> a;\n\nvar D = \"a;}b\";\r\n obj[\"k2\"];\nvar z = \"not // a\";\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-017",
+            "ability": "javascript.replace",
+            "js": "class A { #x = 1 m() { return this.#x } }\n\nconst s = `x ${ y + z } w`\n  ",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-018",
+            "ability": "javascript.replace",
+            "js": "obj[\"k2\"]\n  ",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-019",
+            "ability": "javascript.replace",
+            "js": "const r = `a\n  b`\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-020",
+            "ability": "javascript.replace",
+            "js": "/* a\nb */\n  var o = {'a': 1, 'b': 2};;\r\nvar A = 'a/*b*/c';\r\n/* c */var J = `x${y}`;\n// line;\r\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-021",
+            "ability": "javascript.replace",
+            "js": "#!/usr/bin/env node\nobj['key']\r\nx = y ?? z\r\nconst q = `tpl ${x} end`\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-022",
+            "ability": "javascript.replace",
+            "js": "const r = `a\n  b`;\n// line https://x.y/z var f = 1 .toString();\n c\n`d`\n  var a = 1;\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-023",
+            "ability": "javascript.replace",
+            "js": "obj[\"k2\"];\n\nvar w = x++ + y;\n var H = a\n=> a;\r\n/*@cc_on x @*/;\n\nconst {a, b} = o;\n  x = y\n  .z()\n  .w();;\n\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-024",
+            "ability": "javascript.replace",
+            "js": " typeof x === 'string'\n// between\nvar f = 1 .toString();;\r\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-025",
+            "ability": "javascript.replace",
+            "js": "var A = 'a/*b*/c';;\n\nb\n\"c\"\n   new Date().getTime();\nvar p = {'if': 1, '2': 2, 'a-b': 3};\n\n// line https://x.y/z\n  var p = {'if': 1, '2': 2, 'a-b': 3};\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-026",
+            "ability": "javascript.replace",
+            "js": "// c\na?.b?.[c]?.(d)\n// between\nconst s = `x ${ y + z } w`\r\nx++\n(y)\n/re[a-z]+/g.test(s)\n\nn[0]['x']\n// c\nconst s = `x ${ y + z } w`\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-027",
+            "ability": "javascript.replace",
+            "js": "const c = \"s\"\narr.map(function (x) { return x * 2 })\n\n/* block */\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-028",
+            "ability": "javascript.replace",
+            "js": "const s = `x ${ y + z } w`;\n// between\nreturn;\nvar F = {a:1};\nvar o = {'a': 1, 'b': 2};;\r\nx = y\n  .z()\n  .w();\n  ",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-029",
+            "ability": "javascript.replace",
+            "js": "switch (a) { case 1: break; default: };\n const q = `tpl ${x} end`;\n// line\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-030",
+            "ability": "javascript.replace",
+            "js": "#!/usr/bin/env node\nexport const I = 2;;\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-031",
+            "ability": "javascript.replace",
+            "js": "var A = 'a/*b*/c'\r\nvar J = `x${y}`\n\n/*! keep */\nvar v = b + +c\n\nfunction g(a,\nb) {\n  return a - -b\n}\r\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-032",
+            "ability": "javascript.replace",
+            "js": "return;\n  ",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-033",
+            "ability": "javascript.replace",
+            "js": "const s = `x ${ y + z } w`\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-034",
+            "ability": "javascript.replace",
+            "js": "export const I = 2;\nfunction h() {\n  return\n  {a: 1}\n};\n\nvar B = /a\\/b/;\r\n// c\n/*! keep */\n  x = y ?? z;;\n\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-035",
+            "ability": "javascript.replace",
+            "js": "function f(x) {\n  return x + 1;\n};\n\n/* a\nb */\n// between\n/* c */var D = \"a;}b\";\nconst r = `a\n  b`;;\n\nvar f = 1 .toString();;\ndo { x++; } while (x < 3)\n\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-036",
+            "ability": "javascript.replace",
+            "js": "\n// line https://x.y/z;\n// line var B = /a\\/b/;\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-037",
+            "ability": "javascript.replace",
+            "js": "/* a\nb */;\n/* c */typeof x === 'string'\n  var v = b + +c;\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-038",
+            "ability": "javascript.replace",
+            "js": "const G = 1\n.toString()\r\nvar v = b + +c\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-039",
+            "ability": "javascript.replace",
+            "js": "try { g(); } catch (e) {}\n// between\nvar a = 1;;\r\nvar A = 'a/*b*/c';;\n/* block */\nlabel: for (;;) { break label; }\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-040",
+            "ability": "javascript.replace",
+            "js": "var w = x++ + y;;\n const d = 't'\n  a\n!b;\n\nnew Date().getTime();;\nfunction g(a,\nb) {\n  return a - -b\n};\n\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-041",
+            "ability": "javascript.replace",
+            "js": "\nconst c = \"s\"\nvar F = {a:1}\nconst {a, b} = o\n  var a = 1\r\nvar z = \"not // a\"\n// between\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-042",
+            "ability": "javascript.replace",
+            "js": "export const I = 2\r\nvar w = x++ + y\n\ndo { x++ } while (x < 3)\r\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-043",
+            "ability": "javascript.replace",
+            "js": "x = y ?? z;\r\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-044",
+            "ability": "javascript.replace",
+            "js": "var f = 1 .toString()\n  ",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-045",
+            "ability": "javascript.replace",
+            "js": "/* a\nb */\nlet b = 2\r\nvar K = \"it's\"\n// between\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-046",
+            "ability": "javascript.replace",
+            "js": "var C = /[/]/;\n  [1, 2, 3].join(\"\") arr.map(function (x) { return x * 2; })\r\n/* c */obj[\"k2\"]\r\nd\n++e;\n\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-047",
+            "ability": "javascript.replace",
+            "js": "var H = a\n=> a\r\nvar w = x++ + y\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-048",
+            "ability": "javascript.replace",
+            "js": "var B = /a\\/b/;\n// between\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-049",
+            "ability": "javascript.replace",
+            "js": "/re[a-z]+/g.test(s)\n// between\nexport const I = 2; var C = /[/]/;\n  ",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-050",
+            "ability": "javascript.replace",
+            "js": "function g(a,\nb) {\n  return a - -b\n}\r\n/* c */c\n`d`\r\nvar J = `x${y}`;;\n\nswitch (a) { case 1: break; default: }\n/re[a-z]+/g.test(s)\n\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-051",
+            "ability": "javascript.replace",
+            "js": " /re[a-z]+/g.test(s)\nobj[\"k2\"]\n\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-052",
+            "ability": "javascript.replace",
+            "js": "switch (a) { case 1: break default: }\n\ndo { x++ } while (x < 3)\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-053",
+            "ability": "javascript.replace",
+            "js": "do { x++; } while (x < 3)\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-054",
+            "ability": "javascript.replace",
+            "js": "if (a) {}\n(function () {})()\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-055",
+            "ability": "javascript.replace",
+            "js": "var J = `x${y}`\nvar B = /a\\/b/\n\nclass A { #x = 1 m() { return this.#x } }\r\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-056",
+            "ability": "javascript.replace",
+            "js": "new Date().getTime();\r\nd\n++e\n\nvar K = \"it's\";\nc\n`d`\n\nvar C = /[/]/;;\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-057",
+            "ability": "javascript.replace",
+            "js": "// line https://x.y/z;\n// c\nvar B = /a\\/b/;;\nconst G = 1\n.toString();\nvar t = a / b / c;;\ntypeof x === 'string' ",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-058",
+            "ability": "javascript.replace",
+            "js": "\nconst G = 1\n.toString()\r\nfunction h() {\n  return\n  {a: 1}\n}\r\nasync () => { await p }\r\nconst c = \"s\" obj['key']\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-059",
+            "ability": "javascript.replace",
+            "js": "typeof x === 'string'\na\n!b\narr.map(function (x) { return x * 2 })\n  ",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-060",
+            "ability": "javascript.replace",
+            "js": "c\n`d`\nc\n`d`;\r\nlabel: for (;;) { break label; }\n   obj['key'];\ntypeof x === 'string'\n\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-061",
+            "ability": "javascript.replace",
+            "js": "/* block */\nb\n\"c\"\n/* c */n[0]['x']\n// between\n/*@cc_on x @*/\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-062",
+            "ability": "javascript.replace",
+            "js": "obj[\"k2\"];\n\n/re[a-z]+/g.test(s)\n// c\nobj[\"k2\"]\n  var z = \"not // a\";\n\nfor (var i = 0; i < 3; i++) {}\n  obj[\"k2\"] ",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-063",
+            "ability": "javascript.replace",
+            "js": "\ndo { x++ } while (x < 3)\n// between\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-064",
+            "ability": "javascript.replace",
+            "js": "do { x++ } while (x < 3)\nvar f = 1 .toString()\nobj['key']\n  ",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-065",
+            "ability": "javascript.replace",
+            "js": "// line\nconst c = \"s\"\n/* block */\r\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-066",
+            "ability": "javascript.replace",
+            "js": "[1, 2, 3].join(\"\")\n// between\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-067",
+            "ability": "javascript.replace",
+            "js": "const {a, b} = o;\n  /* c */function g(a,\nb) {\n  return a - -b\n}\n// between\nvar D = \"a;}b\";;\n\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-068",
+            "ability": "javascript.replace",
+            "js": "x = y ?? z;;\n\nconst r = `a\n  b`;\r\n// c\nif (a) {\n  b();\n} else {\n  c();\n};\ntry { g(); } catch (e) {}\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-069",
+            "ability": "javascript.replace",
+            "js": "switch (a) { case 1: break default: }\n\nfunction g(a,\nb) {\n  return a - -b\n}\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-070",
+            "ability": "javascript.replace",
+            "js": "const {a, b} = o;\n  ",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-071",
+            "ability": "javascript.replace",
+            "js": "var w = x++ + y\r\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-072",
+            "ability": "javascript.replace",
+            "js": "function g(a,\nb) {\n  return a - -b\n}\r\nif (a) {}\n(function () {})()\n\nx = y\n  .z()\n  .w()\n// between\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-073",
+            "ability": "javascript.replace",
+            "js": "if (a) {\n  b();\n} else {\n  c();\n}\r\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-074",
+            "ability": "javascript.replace",
+            "js": "var D = \"a}b\"\n// between\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-075",
+            "ability": "javascript.replace",
+            "js": "switch (a) { case 1: break; default: }\n// between\ndo { x++; } while (x < 3)\nx = y ?? z;\n/* c *//* a\nb */\n// between\n/*@cc_on x @*/ ",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-076",
+            "ability": "javascript.replace",
+            "js": "export const I = 2;;\n\nd\n++e\n// between\n// c\nvar z = \"not // a\";\n  var J = `x${y}`;;\r\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-077",
+            "ability": "javascript.replace",
+            "js": "let b = 2\n\nvar E = '</script>';\n a?.b?.[c]?.(d);;\n/re[a-z]+/g.test(s)\n\nif (a) {\n  b();\n} else {\n  c();\n}\n// between\narr.map(function (x) { return x * 2; })\n\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-078",
+            "ability": "javascript.replace",
+            "js": "\nvar p = {'if': 1, '2': 2, 'a-b': 3};\n  a?.b?.[c]?.(d);\n\n// line https://x.y/z\r\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-079",
+            "ability": "javascript.replace",
+            "js": "const q = `tpl ${x} end`;\n// c\nif (a) {\n  b();\n} else {\n  c();\n}\n// between\nconst q = `tpl ${x} end`;\n\ndo { x++; } while (x < 3)\r\nconst G = 1\n.toString();\n\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-080",
+            "ability": "javascript.replace",
+            "js": "\nconst q = `tpl ${x} end`;\n// between\nvar B = /a\\/b/;\n\nconst c = \"s\";\n  ",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-081",
+            "ability": "javascript.replace",
+            "js": "/* block */\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-082",
+            "ability": "javascript.replace",
+            "js": "a?.b?.[c]?.(d);\r\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-083",
+            "ability": "javascript.replace",
+            "js": "obj['key']\n  var u = a - -1;\nlet b = 2\n  ",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-084",
+            "ability": "javascript.replace",
+            "js": "function h() {\n  return\n  {a: 1}\n}\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-085",
+            "ability": "javascript.replace",
+            "js": "const c = \"s\";\n  ",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-086",
+            "ability": "javascript.replace",
+            "js": "var t = a / b / c\r\nswitch (a) { case 1: break default: }\r\nnew Date().getTime()\nconst q = `tpl ${x} end`\n\n/* a\nb */\r\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-087",
+            "ability": "javascript.replace",
+            "js": "x = y\n  .z()\n  .w()\nvar L = 'a\\\\b'\nx++\n(y)\r\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-088",
+            "ability": "javascript.replace",
+            "js": "const G = 1\n.toString()\n// between\nvar E = '</script>'\r\nconst s = `x ${ y + z } w`\n// between\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-089",
+            "ability": "javascript.replace",
+            "js": "switch (a) { case 1: break; default: }\r\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-090",
+            "ability": "javascript.replace",
+            "js": "function g(a,\nb) {\n  return a - -b\n}\r\nvar t = a / b / c;\nif (a) {}\n(function () {})();\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-091",
+            "ability": "javascript.replace",
+            "js": "var z = \"not // a\"\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-092",
+            "ability": "javascript.replace",
+            "js": "async () => { await p }\r\nobj[\"k2\"]\n/*@cc_on x @*/\r\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-093",
+            "ability": "javascript.replace",
+            "js": "var D = \"a;}b\";\n// between\n/re[a-z]+/g.test(s);\n\nvar a = 1;;\n const s = `x ${ y + z } w`;\n// between\nnew Date().getTime();\n\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-094",
+            "ability": "javascript.replace",
+            "js": "#!/usr/bin/env node\nlet b = 2;\nvar D = \"a;}b\";;\r\nvar t = a / b / c;\n// between\ntypeof x === 'string' var A = 'a/*b*/c';\n  ",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-095",
+            "ability": "javascript.replace",
+            "js": "var f = 1 .toString();\n/* c */if (a) {\n  b();\n} else {\n  c();\n}\n  /re[a-z]+/g.test(s);\r\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-096",
+            "ability": "javascript.replace",
+            "js": "obj[\"k2\"];\n\n/re[a-z]+/g.test(s)\n// c\nn[0]['x'];\nreturn;\n\nclass A { #x = 1; m() { return this.#x; } }\n// line https://x.y/z;\r\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-097",
+            "ability": "javascript.replace",
+            "js": "// c\ntry { g(); } catch (e) {};\nconst c = \"s\";;\r\nconst d = 't'\n// line https://x.y/z;\r\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-098",
+            "ability": "javascript.replace",
+            "js": "\n[1, 2, 3].join(\"\")\r\n// line https://x.y/z for (var i = 0; i < 3; i++) {};\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-099",
+            "ability": "javascript.replace",
+            "js": "var t = a / b / c;\n// between\n// c\ntypeof x === 'string'\n// between\nvar E = '</script>';;\r\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-100",
+            "ability": "javascript.replace",
+            "js": "const G = 1\n.toString(); var B = /a\\/b/;\n  // c\nfunction f(x) {\n  return x + 1;\n}\n// line;\r\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-101",
+            "ability": "javascript.replace",
+            "js": "var e = 0.5 + 1e3;\nexport const I = 2;\n// between\n var E = '</script>';\nobj['key']\n\n/*! keep */\r\nx = y\n  .z()\n  .w();\n\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-102",
+            "ability": "javascript.replace",
+            "js": "// c\nvar C = /[/]/\nobj['key']\n// line https://x.y/z\n  async () => { await p }\nd\n++e\n// between\n const q = `tpl ${x} end`\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-103",
+            "ability": "javascript.replace",
+            "js": "var o = {'a': 1, 'b': 2};\nx = y ?? z;;\r\nvar p = {'if': 1, '2': 2, 'a-b': 3};\n   // line\n  const G = 1\n.toString();;\r\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-104",
+            "ability": "javascript.replace",
+            "js": "#!/usr/bin/env node\nnew Date().getTime();\na\n!b\nvar J = `x${y}`;\n  n[0]['x'] typeof x === 'string'\n// between\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-105",
+            "ability": "javascript.replace",
+            "js": "/*! keep */;\n// c\nx = y ?? z;\n// between\nx = y ?? z; /*@cc_on x @*/\r\nx++\n(y);\n\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-106",
+            "ability": "javascript.replace",
+            "js": "// c\n[1, 2, 3].join(\"\")\nlet b = 2\n\nvar B = /a\\/b/\nvar p = {'if': 1, '2': 2, 'a-b': 3}\na\n!b\n// between\n/* c */x = y ?? z\n  ",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-107",
+            "ability": "javascript.replace",
+            "js": "var A = 'a/*b*/c';\r\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-108",
+            "ability": "javascript.replace",
+            "js": "const s = `x ${ y + z } w`\n  ",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-109",
+            "ability": "javascript.replace",
+            "js": "var A = 'a/*b*/c'\nvar f = 1 .toString()\n\nvar F = {a:1}\n  ",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-110",
+            "ability": "javascript.replace",
+            "js": "obj[\"k2\"]\nfunction g(a,\nb) {\n  return a - -b\n} var a = 1;\r\n// c\nfunction f(x) {\n  return x + 1;\n}\r\n/re[a-z]+/g.test(s)\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-111",
+            "ability": "javascript.replace",
+            "js": "var a = 1;;\n\nvar E = '</script>';\r\n/* c */let b = 2\nn[0]['x'];\r\nnew Date().getTime();\n// between\nvar J = `x${y}`;;\n\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-112",
+            "ability": "javascript.replace",
+            "js": " x = y ?? z;\n  return;\nlet b = 2\r\n// line https://x.y/z\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-113",
+            "ability": "javascript.replace",
+            "js": "/* c */var H = a\n=> a\nlet M = - -1 if (a) {\n  b()\n} else {\n  c()\n}\nconst {a, b} = o\n\na?.b?.[c]?.(d)\n  // c\nswitch (a) { case 1: break default: }\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-114",
+            "ability": "javascript.replace",
+            "js": "var H = a\n=> a\r\nfunction f(x) {\n  return x + 1\n}\r\nconst c = \"s\"\r\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-115",
+            "ability": "javascript.replace",
+            "js": "[1, 2, 3].join(\"\")\n/* block */\n\nif (a) {}\n(function () {})()\r\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-116",
+            "ability": "javascript.replace",
+            "js": "x = y ?? z;\nvar E = '</script>';\nvar A = 'a/*b*/c';\n   var B = /a\\/b/;;\nvar v = b + +c;;\n\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-117",
+            "ability": "javascript.replace",
+            "js": "c\n`d`;\r\nvar C = /[/]/;;\n// c\nclass A { #x = 1; m() { return this.#x; } }\n  do { x++; } while (x < 3);\n\n/* block */\n// between\nobj[\"k2\"]\n\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-118",
+            "ability": "javascript.replace",
+            "js": "/* c */var E = '</script>';\r\nvar J = `x${y}`;;\n\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-119",
+            "ability": "javascript.replace",
+            "js": "const r = `a\n  b`; var t = a / b / c;\n a?.b?.[c]?.(d);;\nnew Date().getTime();;\n\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-120",
+            "ability": "javascript.replace",
+            "js": "var e = 0.5 + 1e3\r\nvar K = \"it's\"\n// between\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-121",
+            "ability": "javascript.replace",
+            "js": "x = y ?? z;\n[1, 2, 3].join(\"\") // line https://x.y/z\nconst G = 1\n.toString();;\n\nvar a = 1;\n// between\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-122",
+            "ability": "javascript.replace",
+            "js": "var e = 0.5 + 1e3;\r\n// c\nif (a) {}\n(function () {})();;\nfunction g(a,\nb) {\n  return a - -b\n};\r\nif (a) {\n  b();\n} else {\n  c();\n}\nexport const I = 2; ",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-123",
+            "ability": "javascript.replace",
+            "js": "/* c */async () => { await p; }\r\nvar L = 'a\\\\b';;\r\nvar D = \"a;}b\";\r\narr.map(function (x) { return x * 2; });\n\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-124",
+            "ability": "javascript.replace",
+            "js": " switch (a) { case 1: break; default: }\n  arr.map(function (x) { return x * 2; });\r\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-125",
+            "ability": "javascript.replace",
+            "js": "if (a) {}\n(function () {})();;\n\nd\n++e\r\n const G = 1\n.toString();;\nvar u = a - -1;\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-126",
+            "ability": "javascript.replace",
+            "js": "#!/usr/bin/env node\ntry { g(); } catch (e) {}\n  /*@cc_on x @*/;\r\nvar e = 0.5 + 1e3;\r\nx = y ?? z;;\r\nasync () => { await p; }\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-127",
+            "ability": "javascript.replace",
+            "js": "switch (a) { case 1: break; default: };\n/* c */var p = {'if': 1, '2': 2, 'a-b': 3};\n  var A = 'a/*b*/c'; obj[\"k2\"]\ntypeof x === 'string' ",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-128",
+            "ability": "javascript.replace",
+            "js": " var C = /[/]/;\n/*@cc_on x @*/\n\nvar A = 'a/*b*/c';;\nx = y ?? z;\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-129",
+            "ability": "javascript.replace",
+            "js": "\nnew Date().getTime()\na\n!b\n\nfunction h() {\n  return\n  {a: 1}\n}\n  if (a) {}\n(function () {})() const d = 't'\n// between\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-130",
+            "ability": "javascript.replace",
+            "js": "var E = '</script>';\n  ",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-131",
+            "ability": "javascript.replace",
+            "js": "let M = - -1\r\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-132",
+            "ability": "javascript.replace",
+            "js": "var D = \"a}b\"\n// between\nexport const I = 2\n\nlet M = - -1\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-133",
+            "ability": "javascript.replace",
+            "js": "c\n`d`\r\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-134",
+            "ability": "javascript.replace",
+            "js": "c\n`d`\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-135",
+            "ability": "javascript.replace",
+            "js": "// line\r\nconst {a, b} = o\n\nconst r = `a\n  b`\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-136",
+            "ability": "javascript.replace",
+            "js": "const c = \"s\";\n// between\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-137",
+            "ability": "javascript.replace",
+            "js": "var u = a - -1\r\nvar F = {a:1}\nconst {a, b} = o\nn[0]['x']\r\nfunction g(a,\nb) {\n  return a - -b\n}\n// between\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-138",
+            "ability": "javascript.replace",
+            "js": "do { x++; } while (x < 3);\ntypeof x === 'string'\n/*! keep */\r\nvar D = \"a;}b\";\nvar t = a / b / c;\n  ",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-139",
+            "ability": "javascript.replace",
+            "js": "var o = {'a': 1, 'b': 2};\n// between\n switch (a) { case 1: break; default: }\r\nvar A = 'a/*b*/c';;\n\nswitch (a) { case 1: break; default: }\nvar e = 0.5 + 1e3;;\r\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-140",
+            "ability": "javascript.replace",
+            "js": "/* c */const s = `x ${ y + z } w`;\n  /*@cc_on x @*/;\r\nvar C = /[/]/;\nobj[\"k2\"];\r\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-141",
+            "ability": "javascript.replace",
+            "js": "\nvar a = 1;;\nd\n++e\nif (a) {\n  b();\n} else {\n  c();\n};\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-142",
+            "ability": "javascript.replace",
+            "js": "obj['key']\n// between\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-143",
+            "ability": "javascript.replace",
+            "js": "var F = {a:1}\r\nx = y\n  .z()\n  .w()\r\nvar p = {'if': 1, '2': 2, 'a-b': 3}\n// between\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-144",
+            "ability": "javascript.replace",
+            "js": "var e = 0.5 + 1e3\nvar o = {'a': 1, 'b': 2}\r\nvar u = a - -1\n  ",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-145",
+            "ability": "javascript.replace",
+            "js": "const s = `x ${ y + z } w`;\n/* block */;\n\nvar e = 0.5 + 1e3;\n// between\n[1, 2, 3].join(\"\");\n\nvar o = {'a': 1, 'b': 2};\r\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-146",
+            "ability": "javascript.replace",
+            "js": "d\n++e\n// between\n/* c */async () => { await p; }\n  if (a) {}\n(function () {})();\n\n",
+            "insert_semicolon": false
+        },
+        {
+            "id": "random-javascript-147",
+            "ability": "javascript.replace",
+            "js": "async () => { await p } x = y\n  .z()\n  .w()\n// between\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-148",
+            "ability": "javascript.replace",
+            "js": "let M = - -1\r\nfor (var i = 0 i < 3 i++) {}\n\nc\n`d`\n",
+            "insert_semicolon": true
+        },
+        {
+            "id": "random-javascript-149",
+            "ability": "javascript.replace",
+            "js": "c\n`d`\nvar f = 1 .toString()\r\nb\n\"c\"\n",
+            "insert_semicolon": true
+        }
+    ]
+}

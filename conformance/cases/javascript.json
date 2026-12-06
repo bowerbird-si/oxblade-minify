@@ -49,12 +49,18 @@
         {
             "id": "minus-minus",
             "ability": "javascript.replace",
-            "js": "var a = 1 - -1;\nvar b = a - -x;\nvar c = a - -1;\n"
+            "js": "var a = 1 - -1;\nvar b = a - -x;\nvar c = a - -1;\n",
+            "guard": "D7",
+            "assert": "rust",
+            "rust": "var a=1- -1;var b=a- -x;var c=a- -1;"
         },
         {
             "id": "plus-plus",
             "ability": "javascript.replace",
-            "js": "var a = b + +c;\nvar d = e + ++f;\nvar g = h ++ +i;\nvar j = - -k;\nvar l = + +m;\n"
+            "js": "var a = b + +c;\nvar d = e + ++f;\nvar g = h ++ +i;\nvar j = - -k;\nvar l = + +m;\n",
+            "guard": "D7",
+            "assert": "rust",
+            "rust": "var a=b+ +c;var d=e+ ++f;var g=h++ +i;var j=- -k;var l=+ +m;"
         },
         {
             "id": "regex-literal",
@@ -74,7 +80,10 @@
         {
             "id": "regex-semi-brace",
             "ability": "javascript.replace",
-            "js": "var re = /;}/;\nvar x = 1;\n"
+            "js": "var re = /;}/;\nvar x = 1;\n",
+            "guard": "D8",
+            "assert": "rust",
+            "rust": "var re=/;}/;var x=1;"
         },
         {
             "id": "regex-unicode",
@@ -84,7 +93,10 @@
         {
             "id": "regex-vs-division-newline",
             "ability": "javascript.replace",
-            "js": "var a = b\n/re/.test(a)\n"
+            "js": "var a = b\n/re/.test(a)\n",
+            "guard": "D7",
+            "assert": "rust",
+            "rust": "var a=b\n/re/.test(a)"
         },
         {
             "id": "template-literal",
@@ -94,22 +106,34 @@
         {
             "id": "template-newline",
             "ability": "javascript.replace",
-            "js": "const t = `hello ${ name }\n  world`;\nconsole.log(t);\n"
+            "js": "const t = `hello ${ name }\n  world`;\nconsole.log(t);\n",
+            "guard": "D8",
+            "assert": "rust",
+            "rust": "const t=`hello ${name}\n  world`;console.log(t);"
         },
         {
             "id": "template-adjacent-ws",
             "ability": "javascript.replace",
-            "js": "const t = `hi ${ x } there`;\nconst u = `a\n  b`;\nconst v = `x`;\n"
+            "js": "const t = `hi ${ x } there`;\nconst u = `a\n  b`;\nconst v = `x`;\n",
+            "guard": "D8",
+            "assert": "rust",
+            "rust": "const t=`hi ${x} there`;const u=`a\n  b`;const v=`x`;"
         },
         {
             "id": "template-nested",
             "ability": "javascript.replace",
-            "js": "const t = `a ${ `b ${c} d` } e`;\n"
+            "js": "const t = `a ${ `b ${c} d` } e`;\n",
+            "guard": "D8",
+            "assert": "rust",
+            "rust": "const t=`a ${`b ${c} d`} e`;"
         },
         {
             "id": "template-adjacent-brace",
             "ability": "javascript.replace",
-            "js": "const t = `${a} ${b}`;\nconst u = `${a}${b}`;\nconst v = `x ${ a + b } y`;\n"
+            "js": "const t = `${a} ${b}`;\nconst u = `${a}${b}`;\nconst v = `x ${ a + b } y`;\n",
+            "guard": "D8",
+            "assert": "rust",
+            "rust": "const t=`${a} ${b}`;const u=`${a}${b}`;const v=`x ${a+b} y`;"
         },
         {
             "id": "template-escape",
@@ -124,7 +148,10 @@
         {
             "id": "tagged-template",
             "ability": "javascript.replace",
-            "js": "const s = tag`a ${b} c`;\nconst t = String.raw`\\n`;\n"
+            "js": "const s = tag`a ${b} c`;\nconst t = String.raw`\\n`;\n",
+            "guard": "D8",
+            "assert": "rust",
+            "rust": "const s=tag`a ${b} c`;const t=String.raw`\\n`;"
         },
         {
             "id": "url-in-string",
@@ -149,12 +176,18 @@
         {
             "id": "comment-between-signs",
             "ability": "javascript.replace",
-            "js": "x +/* note */+y\n"
+            "js": "x +/* note */+y\n",
+            "guard": "D9",
+            "assert": "rust",
+            "rust": "x+ +y"
         },
         {
             "id": "comment-glue-identifiers",
             "ability": "javascript.replace",
-            "js": "var a = b\n/* note */var c = d\n"
+            "js": "var a = b\n/* note */var c = d\n",
+            "guard": "D9",
+            "assert": "rust",
+            "rust": "var a=b\nvar c=d"
         },
         {
             "id": "comment-glue-args",
@@ -182,6 +215,16 @@
             "js": "/* it's */ var x = 1;\n// don't\nvar y = 2;\n"
         },
         {
+            "id": "line-comment-after-string",
+            "ability": "javascript.replace",
+            "js": "var a = 's'\n// note\nvar b = 2;\n"
+        },
+        {
+            "id": "line-comment-after-punct",
+            "ability": "javascript.replace",
+            "js": "var a = 1;\n// note\nvar b = 2;\n"
+        },
+        {
             "id": "comment-unterminated",
             "ability": "javascript.replace",
             "js": "var a = 1; /* never closed\nvar b = 2;\n"
@@ -189,7 +232,10 @@
         {
             "id": "string-semicolon-brace",
             "ability": "javascript.replace",
-            "js": "var s = \"a;}\";\nvar x = 1;\nvar t = '};';\n"
+            "js": "var s = \"a;}\";\nvar x = 1;\nvar t = '};';\n",
+            "guard": "D8",
+            "assert": "rust",
+            "rust": "var s=\"a;}\";var x=1;var t='};';"
         },
         {
             "id": "string-escapes",
@@ -229,7 +275,10 @@
         {
             "id": "member-access",
             "ability": "javascript.replace",
-            "js": "var a = o['bar'];\nvar b = p[\"baz\"];\nvar c = x.y['z'];\nvar d = 0['x'];\nvar e = f()['g'];\nvar h = o['new'];\nvar i = o['a-b'];\nvar j = o[0];\n"
+            "js": "var a = o['bar'];\nvar b = p[\"baz\"];\nvar c = x.y['z'];\nvar d = 0['x'];\nvar e = f()['g'];\nvar h = o['new'];\nvar i = o['a-b'];\nvar j = o[0];\n",
+            "guard": "D7",
+            "assert": "rust",
+            "rust": "var a=o.bar;var b=p.baz;var c=x.y.z;var d=0['x'];var e=f().g;var h=o.new;var i=o['a-b'];var j=o[0];"
         },
         {
             "id": "operators",
@@ -294,7 +343,10 @@
         {
             "id": "number-literals",
             "ability": "javascript.replace",
-            "js": "const a = 0.5 + 1e3 + 0xFF + 10n + .5 + 1_000;\nconst b = 1 .toString();\nconst c = (1).toString();\n"
+            "js": "const a = 0.5 + 1e3 + 0xFF + 10n + .5 + 1_000;\nconst b = 1 .toString();\nconst c = (1).toString();\n",
+            "guard": "D7",
+            "assert": "rust",
+            "rust": "const a=0.5+1e3+0xFF+10n+.5+1_000;const b=1 .toString();const c=(1).toString();"
         },
         {
             "id": "whitespace-between-words",
@@ -309,12 +361,18 @@
         {
             "id": "newline-asi-paren",
             "ability": "javascript.replace",
-            "js": "var a = b\n(function () {\n  console.log('x')\n})()\n"
+            "js": "var a = b\n(function () {\n  console.log('x')\n})()\n",
+            "guard": "D7",
+            "assert": "rust",
+            "rust": "var a=b\n(function(){console.log('x')})()"
         },
         {
             "id": "newline-asi-array",
             "ability": "javascript.replace",
-            "js": "var a = b\n[0].forEach(x)\n"
+            "js": "var a = b\n[0].forEach(x)\n",
+            "guard": "D7",
+            "assert": "rust",
+            "rust": "var a=b\n[0].forEach(x)"
         },
         {
             "id": "newline-asi-template",
@@ -324,47 +382,74 @@
         {
             "id": "newline-asi-string",
             "ability": "javascript.replace",
-            "js": "var a = b\n'strict'\n"
+            "js": "var a = b\n'strict'\n",
+            "guard": "D7",
+            "assert": "rust",
+            "rust": "var a=b\n'strict'"
         },
         {
             "id": "newline-not",
             "ability": "javascript.replace",
-            "js": "var a = b\n!function () {\n  console.log('x')\n}()\n"
+            "js": "var a = b\n!function () {\n  console.log('x')\n}()\n",
+            "guard": "D7",
+            "assert": "rust",
+            "rust": "var a=b\n!function(){console.log('x')}()"
         },
         {
             "id": "newline-plusplus",
             "ability": "javascript.replace",
-            "js": "const a = b\n++c\n"
+            "js": "const a = b\n++c\n",
+            "guard": "D7",
+            "assert": "rust",
+            "rust": "const a=b\n++c"
         },
         {
             "id": "newline-minus",
             "ability": "javascript.replace",
-            "js": "var a = b\n-a\n"
+            "js": "var a = b\n-a\n",
+            "guard": "D7",
+            "assert": "rust",
+            "rust": "var a=b\n-a"
         },
         {
             "id": "newline-plus",
             "ability": "javascript.replace",
-            "js": "var a = b\n+a\n"
+            "js": "var a = b\n+a\n",
+            "guard": "D7",
+            "assert": "rust",
+            "rust": "var a=b\n+a"
         },
         {
             "id": "postfix-newline-paren",
             "ability": "javascript.replace",
-            "js": "x++\n(y)\n"
+            "js": "x++\n(y)\n",
+            "guard": "D7",
+            "assert": "rust",
+            "rust": "x++\n(y)"
         },
         {
             "id": "return-object",
             "ability": "javascript.replace",
-            "js": "function f() {\n  return\n  {\n    a: 1\n  }\n}\n"
+            "js": "function f() {\n  return\n  {\n    a: 1\n  }\n}\n",
+            "guard": "D7",
+            "assert": "rust",
+            "rust": "function f(){return\n{a:1}}"
         },
         {
             "id": "return-paren",
             "ability": "javascript.replace",
-            "js": "function f() {\n  return\n  (a)\n}\n"
+            "js": "function f() {\n  return\n  (a)\n}\n",
+            "guard": "D7",
+            "assert": "rust",
+            "rust": "function f(){return\n(a)}"
         },
         {
             "id": "return-plus",
             "ability": "javascript.replace",
-            "js": "function f() {\n  return\n  +a\n}\n"
+            "js": "function f() {\n  return\n  +a\n}\n",
+            "guard": "D7",
+            "assert": "rust",
+            "rust": "function f(){return\n+a}"
         },
         {
             "id": "throw-newline",
@@ -374,12 +459,18 @@
         {
             "id": "yield-newline",
             "ability": "javascript.replace",
-            "js": "function* g() {\n  yield\n  (a)\n}\n"
+            "js": "function* g() {\n  yield\n  (a)\n}\n",
+            "guard": "D7",
+            "assert": "rust",
+            "rust": "function*g(){yield\n(a)}"
         },
         {
             "id": "number-dot-newline",
             "ability": "javascript.replace",
-            "js": "x = 1\n.toString()\n"
+            "js": "x = 1\n.toString()\n",
+            "guard": "D7",
+            "assert": "rust",
+            "rust": "x=1\n.toString()"
         },
         {
             "id": "arrow-newline",
@@ -420,7 +511,10 @@
             "id": "semicolon-asi-template",
             "ability": "javascript.replace",
             "js": "const t = `a\nb`;\nconst u = `c\nd`;\n",
-            "insert_semicolon": true
+            "insert_semicolon": true,
+            "guard": "D8",
+            "assert": "rust",
+            "rust": "const t=`a\nb`;const u=`c\nd`;"
         },
         {
             "id": "semicolon-asi-comment",
@@ -456,7 +550,10 @@
             "id": "semicolon-asi-string-slashslash",
             "ability": "javascript.replace",
             "js": "var s = 'a//b';\nvar t = 'x';\n",
-            "insert_semicolon": true
+            "insert_semicolon": true,
+            "guard": "D8",
+            "assert": "rust",
+            "rust": "var s='a//b';var t='x';"
         },
         {
             "id": "semicolon-asi-blank-lines",
@@ -482,7 +579,7 @@
             "js": "var a = 1 - -1;\nvar b = a - -x;\nvar c = b + +c;\nvar d = e + ++f;\n",
             "guard": "D7",
             "assert": "rust",
-            "rust": "var a=1 - -1;var b=a - -x;var c=b + +c;var d=e + ++f;"
+            "rust": "var a=1- -1;var b=a- -x;var c=b+ +c;var d=e+ ++f;"
         },
         {
             "id": "guard-asi-not",
@@ -546,7 +643,7 @@
             "js": "const t = `hello ${ name }\n  world`;\n",
             "guard": "D8",
             "assert": "rust",
-            "rust": "const t=`hello ${name}\n  world`"
+            "rust": "const t=`hello ${name}\n  world`;"
         },
         {
             "id": "guard-template-adjacent",
@@ -554,7 +651,7 @@
             "js": "const t = `hi ${ x } there`;\nconst u = `a\n  b`;\n",
             "guard": "D8",
             "assert": "rust",
-            "rust": "const t=`hi ${x} there`;const u=`a\n  b`"
+            "rust": "const t=`hi ${x} there`;const u=`a\n  b`;"
         },
         {
             "id": "guard-regex-semicolon",
@@ -562,7 +659,7 @@
             "js": "var re = /;}/;\nvar s = \"a;}\";\n",
             "guard": "D8",
             "assert": "rust",
-            "rust": "var re=/;}/;var s=\"a;}\""
+            "rust": "var re=/;}/;var s=\"a;}\";"
         },
         {
             "id": "guard-comment-glue",
@@ -570,7 +667,7 @@
             "js": "var a = b\n/* note */var c = d\nx +/* note */+y\n",
             "guard": "D9",
             "assert": "rust",
-            "rust": "var a=b\nvar c=d\nx + +y"
+            "rust": "var a=b\nvar c=d\nx+ +y"
         }
     ]
 }

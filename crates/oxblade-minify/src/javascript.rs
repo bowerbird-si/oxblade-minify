@@ -1,0 +1,865 @@
+//! The JavaScript minifier, a port of `Fahlisaputra\Minify\Helpers\Javascript::replace`.
+//!
+//! PHP runs five regular expressions over the script, after an optional semicolon inserter. This is the
+//! same work over a token list, so the output is byte for byte PHP's wherever PHP's output is right:
+//! whitespace goes around strings, around operators and punctuation, and around removed comments;
+//! comments go, except `/*!` and `/*@cc_on`; semicolons before `}` go; quoted object keys and
+//! `foo['bar']` lose their brackets.
+//!
+//! Where PHP's expressions change what the script does, the port keeps the script intact
+//! (`design/PLAN.md`, differences D7 to D9):
+//!
+//! - a line break stays where automatic semicolon insertion needs it: PHP makes `x\n!y` into `x!y`,
+//!   `return\n{…}` into `return{…}` and `x++\n(y)` into `x++(y)`;
+//! - `+` and `-` signs stay apart (`1 - -1` is not `1--1`), and so do a number and the `.` after it;
+//! - removing a comment never joins two tokens (`b\n/* note */var` is not `bvar`);
+//! - a string, a template literal and a regular expression are single tokens to the port: their
+//!   content is never rewritten, and only the `${…}` parts of a template are minified.
+//!
+//! Everything works on bytes, as PHP does. The semicolon inserter is PHP's own line heuristic and is as
+//! experimental here as it is there.
+
+use std::ops::Range;
+
+/// The deepest nesting of template literals the minifier looks into; deeper ones are left as they are.
+const MAX_DEPTH: u8 = 64;
+
+const PUNCT: &[u8] = b"!%&*()-=+[]{}|;:,.<>?/";
+
+/// Keywords after which a `/` starts a regular expression, and after which a line break is
+/// insignificant.
+const CONTINUATION_KEYWORDS: [&[u8]; 14] = [
+    b"return",
+    b"typeof",
+    b"instanceof",
+    b"in",
+    b"of",
+    b"new",
+    b"delete",
+    b"void",
+    b"case",
+    b"do",
+    b"else",
+    b"throw",
+    b"yield",
+    b"await",
+];
+
+/// Minify a script, as PHP's `Javascript::replace($js, $allowInsertSemicolon)`.
+///
+/// With `insert_semicolon` PHP's experimental semicolon inserter runs first: a line that doesn't end
+/// in a character that continues the statement gets a semicolon.
+///
+/// ```
+/// assert_eq!(oxblade_minify::javascript::replace(b"var a = 1;\nvar b = 2;\n", false), b"var a=1;var b=2;");
+/// ```
+pub fn replace(js: &[u8], insert_semicolon: bool) -> Vec<u8> {
+    let source = if insert_semicolon {
+        insert_semicolons(js)
+    } else {
+        Vec::from(js)
+    };
+
+    trim(&rewrite(&lex(&source, 0), 0))
+}
+
+/// What PHP's HTML stage does to a script that the JavaScript stage already minified: every
+/// whitespace run outside a string, a template and a regular expression becomes one space, and the ends
+/// are trimmed. PHP does the same inside literals, which changes them.
+pub fn collapse_whitespace(js: &[u8]) -> Vec<u8> {
+    trim(&collapse(&lex(js, 0), 0))
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Tokens
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Kind {
+    /// ASCII whitespace.
+    Whitespace,
+    /// A comment: kept when it starts with `/*!` or `/*@cc_on`; a line comment when it starts with `//`.
+    Comment { kept: bool, line: bool },
+    /// A quoted string.
+    Str,
+    /// A template literal, from backtick to backtick.
+    Template,
+    /// A regular expression literal.
+    Regex,
+    /// One character of `PUNCT`.
+    Punct,
+    /// An identifier, a keyword or a number.
+    Word,
+    /// Any other character.
+    Other,
+}
+
+#[derive(Debug, Clone, Copy)]
+struct Tok<'a> {
+    kind: Kind,
+    text: &'a [u8],
+}
+
+fn is_ws(byte: u8) -> bool {
+    matches!(byte, b' ' | b'\t' | b'\n' | b'\r' | b'\x0b' | b'\x0c')
+}
+
+fn is_quote(byte: u8) -> bool {
+    byte == b'"' || byte == b'\''
+}
+
+fn is_word(byte: u8) -> bool {
+    byte.is_ascii_alphanumeric() || byte == b'_' || byte == b'$' || byte >= 0x80
+}
+
+fn is_line_terminator(byte: u8) -> bool {
+    byte == b'\n' || byte == b'\r'
+}
+
+fn same(text: &[u8], literal: &[u8]) -> bool {
+    text == literal
+}
+
+fn is_any(text: &[u8], literals: &[&[u8]]) -> bool {
+    literals.iter().any(|literal| same(text, literal))
+}
+
+fn is_numeric(token: Tok<'_>) -> bool {
+    token.kind == Kind::Word && token.text.first().is_some_and(u8::is_ascii_digit)
+}
+
+/// PHP's `trim()`: the bytes without the whitespace at both ends.
+fn trim(text: &[u8]) -> Vec<u8> {
+    let (start, end) = trim_range(text);
+
+    text[start..end].to_vec()
+}
+
+/// Where `trim()` starts and ends in `text`.
+fn trim_range(text: &[u8]) -> (usize, usize) {
+    fn trimmed(byte: u8) -> bool {
+        matches!(byte, b' ' | b'\t' | b'\n' | b'\r' | 0 | b'\x0b')
+    }
+
+    let start = text.iter().position(|&byte| !trimmed(byte)).unwrap_or(text.len());
+    let end = text
+        .iter()
+        .rposition(|&byte| !trimmed(byte))
+        .map_or(start, |at| at + 1);
+
+    (start, end)
+}
+
+/// The first line break of a whitespace run: `\r\n`, `\r` or `\n`.
+fn first_line_terminator(run: &[u8]) -> Option<&'static [u8]> {
+    let at = run.iter().position(|&byte| is_line_terminator(byte))?;
+
+    Some(match (run[at], run.get(at + 1)) {
+        (b'\r', Some(b'\n')) => b"\r\n",
+        (b'\r', _) => b"\r",
+        _ => b"\n",
+    })
+}
+
+/// Where the string that starts at `at` ends, exclusive. `None` when no closing quote follows.
+fn string_end(text: &[u8], at: usize) -> Option<usize> {
+    let quote = text[at];
+    let mut cursor = at + 1;
+
+    while cursor < text.len() {
+        match text[cursor] {
+            b'\\' => cursor += 2,
+            byte if byte == quote => return Some(cursor + 1),
+            _ => cursor += 1,
+        }
+    }
+
+    None
+}
+
+/// Where the block comment that starts at `at` ends, exclusive. `None` when no `*/` follows.
+fn block_comment_end(text: &[u8], at: usize) -> Option<usize> {
+    text[at + 2..]
+        .windows(2)
+        .position(|window| window == b"*/")
+        .map(|offset| at + 2 + offset + 2)
+}
+
+/// Where the regular expression that starts at `at` ends, exclusive, flags included. `None` when no
+/// closing slash follows on the same line, or when a word character follows the flags, which makes it
+/// a division.
+fn regex_end(text: &[u8], at: usize) -> Option<usize> {
+    let mut cursor = at + 1;
+    let mut class = false;
+
+    while cursor < text.len() {
+        match text[cursor] {
+            b'\\' => cursor += 2,
+            byte if is_line_terminator(byte) => return None,
+            b'[' => {
+                class = true;
+                cursor += 1;
+            }
+            b']' => {
+                class = false;
+                cursor += 1;
+            }
+            b'/' if !class => {
+                let end = cursor + 1;
+                let flags = end
+                    + text[end..]
+                        .iter()
+                        .take_while(|byte| byte.is_ascii_alphabetic())
+                        .count();
+
+                return (!text.get(flags).is_some_and(|&byte| is_word(byte))).then_some(flags);
+            }
+            _ => cursor += 1,
+        }
+    }
+
+    None
+}
+
+/// Where the template literal that starts at `at` ends, exclusive. `None` when it isn't closed.
+fn template_end(text: &[u8], at: usize, depth: u8) -> Option<usize> {
+    if depth >= MAX_DEPTH {
+        return None;
+    }
+
+    let mut cursor = at + 1;
+
+    while cursor < text.len() {
+        match text[cursor] {
+            b'\\' => cursor += 2,
+            b'`' => return Some(cursor + 1),
+            b'$' if text.get(cursor + 1) == Some(&b'{') => cursor = expression_end(text, cursor + 2, depth)?,
+            _ => cursor += 1,
+        }
+    }
+
+    None
+}
+
+/// Where the `${` expression that starts at `at` ends, exclusive: after its closing brace.
+fn expression_end(text: &[u8], at: usize, depth: u8) -> Option<usize> {
+    let mut cursor = at;
+    let mut braces = 1usize;
+    let mut previous: Option<u8> = None;
+
+    while cursor < text.len() {
+        let byte = text[cursor];
+
+        match byte {
+            b'{' => braces += 1,
+            b'}' => {
+                braces -= 1;
+
+                if braces == 0 {
+                    return Some(cursor + 1);
+                }
+            }
+            b'`' => cursor = template_end(text, cursor, depth + 1)? - 1,
+            _ if is_quote(byte) => cursor = string_end(text, cursor)? - 1,
+            b'/' if text.get(cursor + 1) == Some(&b'*') => cursor = block_comment_end(text, cursor)? - 1,
+            b'/' if text.get(cursor + 1) == Some(&b'/') => {
+                cursor += text[cursor..]
+                    .iter()
+                    .position(|&byte| is_line_terminator(byte))
+                    .unwrap_or(text.len() - cursor)
+                    - 1;
+            }
+            b'/' if starts_expression(previous) => cursor = regex_end(text, cursor)? - 1,
+            _ => {}
+        }
+
+        if !is_ws(byte) {
+            previous = Some(byte);
+        }
+        cursor += 1;
+    }
+
+    None
+}
+
+/// Whether a `/` after `previous` starts a regular expression rather than a division.
+fn starts_expression(previous: Option<u8>) -> bool {
+    !previous.is_some_and(|byte| is_word(byte) || matches!(byte, b')' | b']'))
+}
+
+/// Splits a script into tokens.
+fn lex(source: &[u8], depth: u8) -> Vec<Tok<'_>> {
+    let mut tokens = Vec::new();
+    let mut cursor = 0;
+    // for each open parenthesis whether `if`, `while`, `for` or `with` precedes it, and the same for
+    // the parenthesis that closed last: `if (a) /re/.test(a)`
+    let mut parens: Vec<bool> = Vec::new();
+    let mut closed = false;
+
+    while cursor < source.len() {
+        let byte = source[cursor];
+        let comment = |kept, line| Kind::Comment { kept, line };
+        let (kind, end) = match byte {
+            _ if is_ws(byte) => (Kind::Whitespace, cursor + run(source, cursor, is_ws)),
+            b'/' if source.get(cursor + 1) == Some(&b'/') => (
+                comment(false, true),
+                cursor
+                    + source[cursor..]
+                        .iter()
+                        .take_while(|&&next| !is_line_terminator(next))
+                        .count(),
+            ),
+            b'/' if source.get(cursor + 1) == Some(&b'*') => match block_comment_end(source, cursor) {
+                Some(end) => (
+                    comment(
+                        source[cursor + 2] == b'!' || source[cursor + 2..].starts_with(b"@cc_on"),
+                        false,
+                    ),
+                    end,
+                ),
+                // never closed: PHP's expressions read it as code
+                None => (Kind::Punct, cursor + 1),
+            },
+            _ if is_quote(byte) => match string_end(source, cursor) {
+                Some(end) => (Kind::Str, end),
+                // never closed: PHP's expressions read it as code
+                None => (Kind::Other, cursor + 1),
+            },
+            b'`' => match template_end(source, cursor, depth) {
+                Some(end) => (Kind::Template, end),
+                None => (Kind::Other, cursor + 1),
+            },
+            b'/' if regex_allowed(&tokens, closed) => match regex_end(source, cursor) {
+                Some(end) => (Kind::Regex, end),
+                None => (Kind::Punct, cursor + 1),
+            },
+            _ if is_word(byte) => (Kind::Word, cursor + run(source, cursor, is_word)),
+            _ if PUNCT.contains(&byte) => {
+                match byte {
+                    b'(' => parens.push(
+                        previous_word(&tokens)
+                            .is_some_and(|word| is_any(word, &[b"if", b"while", b"for", b"with"])),
+                    ),
+                    b')' => closed = parens.pop().unwrap_or(false),
+                    _ => {}
+                }
+                (Kind::Punct, cursor + 1)
+            }
+            _ => (Kind::Other, cursor + 1),
+        };
+
+        tokens.push(Tok {
+            kind,
+            text: &source[cursor..end],
+        });
+        cursor = end;
+    }
+
+    tokens
+}
+
+fn run(text: &[u8], at: usize, member: fn(u8) -> bool) -> usize {
+    text[at..].iter().take_while(|&&byte| member(byte)).count()
+}
+
+/// The last token that isn't whitespace or a comment.
+fn significant<'a>(tokens: &'a [Tok<'a>]) -> Option<Tok<'a>> {
+    tokens.iter().rev().find(|token| !is_gap(token)).copied()
+}
+
+fn is_gap(token: &Tok<'_>) -> bool {
+    matches!(token.kind, Kind::Whitespace | Kind::Comment { kept: false, .. })
+}
+
+/// The first token from `at` that isn't whitespace or a comment.
+fn next_significant<'a>(tokens: &'a [Tok<'a>], at: usize) -> Option<Tok<'a>> {
+    tokens
+        .get(at..)
+        .and_then(|rest| rest.iter().find(|token| !is_gap(token)).copied())
+}
+
+fn next_significant_at<'a>(tokens: &'a [Tok<'a>], at: usize) -> Option<(usize, Tok<'a>)> {
+    tokens[at..]
+        .iter()
+        .enumerate()
+        .find(|(_, token)| !is_gap(token))
+        .map(|(offset, token)| (at + offset, *token))
+}
+
+fn previous_word<'a>(tokens: &'a [Tok<'a>]) -> Option<&'a [u8]> {
+    match significant(tokens)?.kind {
+        Kind::Word => Some(significant(tokens)?.text),
+        _ => None,
+    }
+}
+
+fn is_punct(token: &Tok<'_>, literals: &[&[u8]]) -> bool {
+    token.kind == Kind::Punct && is_any(token.text, literals)
+}
+
+/// Whether a `/` at this point starts a regular expression: at the start of the script, after an
+/// operator, after a keyword that takes an expression, or after the parenthesis of `if`, `while`,
+/// `for` and `with`.
+fn regex_allowed(tokens: &[Tok<'_>], closed: bool) -> bool {
+    match significant(tokens) {
+        None => true,
+        Some(previous) => match previous.kind {
+            Kind::Str | Kind::Template | Kind::Regex | Kind::Other => false,
+            Kind::Word => is_any(previous.text, &CONTINUATION_KEYWORDS),
+            Kind::Punct if same(previous.text, b")") => closed,
+            Kind::Punct if same(previous.text, b"]") => false,
+            Kind::Punct => true,
+            _ => true,
+        },
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// The rewrite
+
+/// Rewrites a token list as PHP's five expressions do, with the port's guards. `depth` is the template
+/// nesting the list sits in.
+fn rewrite(tokens: &[Tok<'_>], depth: u8) -> Vec<u8> {
+    let mut out = Vec::new();
+    let mut cursor = 0;
+    let mut last: Option<Tok<'_>> = None;
+    let mut before_last: Option<Tok<'_>> = None;
+
+    while cursor < tokens.len() {
+        let gap_start = cursor;
+
+        while tokens.get(cursor).is_some_and(is_gap) {
+            cursor += 1;
+        }
+
+        let Some(token) = tokens.get(cursor).copied() else {
+            break;
+        };
+
+        // `;+\}`: a semicolon before a closing brace goes
+        if is_punct(&token, &[b";"])
+            && next_significant(tokens, cursor + 1).is_some_and(|next| is_punct(&next, &[b"}"]))
+        {
+            cursor += 1;
+            continue;
+        }
+
+        separator(&mut out, last, before_last, token, &tokens[gap_start..cursor]);
+
+        match token.kind {
+            // `([\{,])(')(\d+|[a-z_][a-z0-9_]*)\2(?=\:)`: a quoted key after `{` or `,` loses its quotes
+            Kind::Str
+                if last.is_some_and(|last| is_punct(&last, &[b"{", b","]))
+                    && next_significant(tokens, cursor + 1).is_some_and(|next| is_punct(&next, &[b":"])) =>
+            {
+                match unquoted_key(token.text) {
+                    Some(key) => out.extend_from_slice(key),
+                    None => out.extend_from_slice(token.text),
+                }
+            }
+            // `([a-z0-9_\)\]])\[(['"])([a-z_][a-z0-9_]*)\2\]`: `foo['bar']` becomes `foo.bar`
+            Kind::Punct
+                if same(token.text, b"[")
+                    && last.is_some_and(ends_member_access)
+                    && next_significant_at(tokens, cursor + 1).is_some_and(|(at, string)| {
+                        string.kind == Kind::Str
+                            && unquoted_member(string.text).is_some()
+                            && next_significant_at(tokens, at + 1)
+                                .is_some_and(|(_, after)| is_punct(&after, &[b"]"]))
+                    }) =>
+            {
+                let (string_at, string) = next_significant_at(tokens, cursor + 1).unwrap_or((cursor, token));
+                let (after_at, after) = next_significant_at(tokens, string_at + 1).unwrap_or((cursor, token));
+
+                out.push(b'.');
+                out.extend_from_slice(unquoted_member(string.text).unwrap_or_default());
+                before_last = Some(string);
+                last = Some(after);
+                cursor = after_at + 1;
+                continue;
+            }
+            Kind::Template => rewrite_template(token.text, depth, &mut out),
+            _ => out.extend_from_slice(token.text),
+        }
+
+        before_last = last;
+        last = Some(token);
+        cursor += 1;
+    }
+
+    out
+}
+
+/// Whether a token ends an identifier, a call or an index: what can have `['key']` written after it.
+/// A number can't: `0['x']` isn't `0.x`.
+fn ends_member_access(token: Tok<'_>) -> bool {
+    match token.kind {
+        Kind::Word => !is_numeric(token),
+        Kind::Punct => is_any(token.text, &[b")", b"]"]),
+        _ => false,
+    }
+}
+
+/// The content of a single-quoted string that PHP writes without quotes: digits, or an identifier.
+fn unquoted_key(string: &[u8]) -> Option<&[u8]> {
+    let content = quoted(string, b'\'')?;
+    let identifier = content
+        .first()
+        .is_some_and(|&byte| byte.is_ascii_alphabetic() || byte == b'_')
+        && content[1..]
+            .iter()
+            .all(|&byte| byte.is_ascii_alphanumeric() || byte == b'_');
+    let digits = !content.is_empty() && content.iter().all(|byte| byte.is_ascii_digit());
+
+    (identifier || digits).then_some(content)
+}
+
+/// The content of a quoted identifier, the key of `foo['bar']`.
+fn unquoted_member(string: &[u8]) -> Option<&[u8]> {
+    let content = quoted(string, *string.first()?)?;
+    let identifier = content
+        .first()
+        .is_some_and(|&byte| byte.is_ascii_alphabetic() || byte == b'_')
+        && content[1..]
+            .iter()
+            .all(|&byte| byte.is_ascii_alphanumeric() || byte == b'_');
+
+    identifier.then_some(content)
+}
+
+fn quoted(string: &[u8], quote: u8) -> Option<&[u8]> {
+    (string.len() >= 2 && string[0] == quote && string[string.len() - 1] == quote)
+        .then_some(&string[1..string.len() - 1])
+}
+
+/// Writes a template literal: its text as it is, with every `${…}` minified like code.
+fn rewrite_template(text: &[u8], depth: u8, out: &mut Vec<u8>) {
+    if depth >= MAX_DEPTH {
+        out.extend_from_slice(text);
+        return;
+    }
+
+    out.push(b'`');
+    let mut cursor = 1;
+
+    while cursor < text.len() {
+        match text[cursor] {
+            b'\\' => {
+                out.extend_from_slice(&text[cursor..cursor + 2]);
+                cursor += 2;
+            }
+            b'$' if text.get(cursor + 1) == Some(&b'{') => {
+                // the template was closed, so the expression ends before the closing backtick
+                let end = expression_end(text, cursor + 2, depth).unwrap_or(text.len() - 1);
+                out.extend_from_slice(b"${");
+                out.extend(rewrite(&lex(&text[cursor + 2..end - 1], depth + 1), depth + 1));
+                out.push(b'}');
+                cursor = end;
+            }
+            _ => {
+                out.push(text[cursor]);
+                cursor += 1;
+            }
+        }
+    }
+}
+
+/// What goes between the last significant token and the next one, given the whitespace and the removed
+/// comments between them.
+fn separator(
+    out: &mut Vec<u8>,
+    last: Option<Tok<'_>>,
+    before_last: Option<Tok<'_>>,
+    token: Tok<'_>,
+    gap: &[Tok<'_>],
+) {
+    // `^\s*`: nothing before the first token
+    let Some(last) = last else {
+        return;
+    };
+
+    // PHP's first expression: a removed block comment takes the whitespace on both sides with it, a
+    // removed line comment the whitespace before it.
+    let mut whitespace: Option<&[u8]> = None;
+    let mut drop_next = false;
+    let mut line_break: Option<&'static [u8]> = None;
+    let mut removed = false;
+    // the line break after a removed line comment stays in PHP's text, so what follows it decides
+    let mut after_line_comment = false;
+
+    for in_gap in gap {
+        match in_gap.kind {
+            Kind::Whitespace => {
+                if drop_next {
+                    drop_next = false;
+                } else {
+                    whitespace = Some(in_gap.text);
+                }
+
+                line_break = line_break.or_else(|| first_line_terminator(in_gap.text));
+            }
+            Kind::Comment { kept: false, line } => {
+                whitespace = None;
+                removed = true;
+                drop_next = !line;
+                after_line_comment = line;
+            }
+            _ => {}
+        }
+    }
+
+    // PHP's second expression: whitespace next to a string or to punctuation goes. A regular
+    // expression and a kept comment start with `/`, which is punctuation. After a removed line
+    // comment a string before the run doesn't count: the first expression had already passed the
+    // string when it took the comment.
+    let string_before_comment = after_line_comment && last.kind == Kind::Str;
+    let php_removes = matches!(
+        token.kind,
+        Kind::Str | Kind::Punct | Kind::Regex | Kind::Comment { .. }
+    ) || (matches!(last.kind, Kind::Str | Kind::Punct) && !string_before_comment);
+
+    // a kept comment is transparent to the guards, which look at the tokens around it
+    let before = match last.kind {
+        Kind::Comment { .. } => before_last,
+        _ => Some(last),
+    };
+
+    if !php_removes {
+        out.extend_from_slice(whitespace.unwrap_or_default());
+    } else if let Some(run) = whitespace {
+        let glue = signs_glue(before, token) || number_dot_glue(before, token);
+
+        let line_break = first_line_terminator(run);
+
+        if glue || asi_hazard(before, token, line_break.is_some()) {
+            if let Some(line_break) = line_break {
+                out.extend_from_slice(line_break);
+            } else if glue {
+                out.push(b' ');
+            }
+        }
+    }
+
+    // the port's guard: a removed comment never joins two tokens
+    if whitespace.is_none() && removed && needs_separator(before, token) {
+        out.extend_from_slice(line_break.unwrap_or(b" "));
+    }
+}
+
+/// Whether whitespace between two tokens has to stay because PHP's expressions would change the
+/// script: automatic semicolon insertion needs the line break.
+fn asi_hazard(before: Option<Tok<'_>>, token: Tok<'_>, line_break: bool) -> bool {
+    let Some(before) = before else {
+        return false;
+    };
+
+    // `return`, `throw`, `yield`, `break` and `continue` end their statement at a line break
+    if line_break
+        && before.kind == Kind::Word
+        && is_any(
+            before.text,
+            &[b"return", b"throw", b"yield", b"break", b"continue"],
+        )
+    {
+        return !is_punct(&token, &[b";", b"}"]);
+    }
+
+    let starts_expression = match token.kind {
+        Kind::Str | Kind::Template | Kind::Regex => true,
+        Kind::Punct => is_any(token.text, &[b"(", b"[", b"+", b"-", b"/", b"!", b"~"]),
+        _ => false,
+    };
+
+    starts_expression
+        && match before.kind {
+            Kind::Word => !is_any(before.text, &CONTINUATION_KEYWORDS),
+            Kind::Str | Kind::Template | Kind::Regex => true,
+            Kind::Punct => is_any(before.text, &[b")", b"]", b"}", b"+", b"-"]),
+            _ => false,
+        }
+}
+
+/// Whether two `+` or `-` signs would read as one token without the space.
+fn signs_glue(before: Option<Tok<'_>>, token: Tok<'_>) -> bool {
+    before.is_some_and(|before| is_punct(&before, &[b"+", b"-"])) && is_punct(&token, &[b"+", b"-"])
+}
+
+/// Whether a number and the `.` after it would read as one number without the space.
+fn number_dot_glue(before: Option<Tok<'_>>, token: Tok<'_>) -> bool {
+    before.is_some_and(is_numeric) && is_punct(&token, &[b"."])
+}
+
+/// Whether a removed comment left two tokens that can't be written next to each other.
+fn needs_separator(before: Option<Tok<'_>>, token: Tok<'_>) -> bool {
+    let Some(before) = before else {
+        return false;
+    };
+
+    let words = before.kind == Kind::Word && token.kind == Kind::Word;
+    let number_and_dot = is_numeric(before) && is_punct(&token, &[b"."]);
+    let puncts = before.kind == Kind::Punct
+        && token.kind == Kind::Punct
+        && (signs_glue(Some(before), token)
+            || [(b"/", b"/"), (b"/", b"*"), (b"*", b"/"), (b"?", b".")]
+                .iter()
+                .any(|(left, right)| same(before.text, &left[..]) && same(token.text, &right[..])));
+
+    words || number_and_dot || puncts
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// The HTML stage's effect on a script
+
+fn collapse(tokens: &[Tok<'_>], depth: u8) -> Vec<u8> {
+    let mut out = Vec::new();
+
+    for token in tokens {
+        match token.kind {
+            Kind::Whitespace => out.push(b' '),
+            Kind::Comment { .. } => out.extend(collapse_runs(token.text)),
+            Kind::Template => collapse_template(token.text, depth, &mut out),
+            _ => out.extend_from_slice(token.text),
+        }
+    }
+
+    out
+}
+
+fn collapse_runs(text: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(text.len());
+    let mut in_run = false;
+
+    for &byte in text {
+        if is_ws(byte) {
+            if !in_run {
+                out.push(b' ');
+            }
+            in_run = true;
+        } else {
+            out.push(byte);
+            in_run = false;
+        }
+    }
+
+    out
+}
+
+fn collapse_template(text: &[u8], depth: u8, out: &mut Vec<u8>) {
+    if depth >= MAX_DEPTH {
+        out.extend_from_slice(text);
+        return;
+    }
+
+    out.push(b'`');
+    let mut cursor = 1;
+
+    while cursor < text.len() {
+        match text[cursor] {
+            b'\\' => {
+                out.extend_from_slice(&text[cursor..cursor + 2]);
+                cursor += 2;
+            }
+            b'$' if text.get(cursor + 1) == Some(&b'{') => {
+                let end = expression_end(text, cursor + 2, depth).unwrap_or(text.len() - 1);
+                out.extend_from_slice(b"${");
+                out.extend(collapse(&lex(&text[cursor + 2..end - 1], depth + 1), depth + 1));
+                out.push(b'}');
+                cursor = end;
+            }
+            _ => {
+                out.push(text[cursor]);
+                cursor += 1;
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// The semicolon inserter (Javascript::insertSemicolon)
+
+/// PHP's line heuristic, on the script without its comments: a line that doesn't end in a character
+/// that continues the statement gets a semicolon, unless the next non-blank line starts with one that
+/// continues it. PHP also strips the line breaks inside template literals; the port keeps them.
+fn insert_semicolons(js: &[u8]) -> Vec<u8> {
+    let mut text = Vec::with_capacity(js.len());
+    // the same bytes with the line breaks inside a string, a template and a regular expression
+    // marked, so that only the line breaks of the code split the lines
+    let mut code = Vec::with_capacity(js.len());
+
+    for token in lex(js, 0) {
+        if matches!(token.kind, Kind::Comment { .. }) {
+            continue;
+        }
+
+        text.extend_from_slice(token.text);
+
+        let literal = matches!(token.kind, Kind::Str | Kind::Template | Kind::Regex);
+        code.extend(
+            token
+                .text
+                .iter()
+                .map(|&byte| if literal && byte == b'\n' { b'\x01' } else { byte }),
+        );
+    }
+
+    let (start, end) = trim_range(&code);
+    let mut lines = Vec::new();
+    let mut from = start;
+
+    for (at, &byte) in code.iter().enumerate().take(end).skip(start) {
+        if byte == b'\n' {
+            lines.push(from..at);
+            from = at + 1;
+        }
+    }
+
+    lines.push(from..end);
+
+    // a line without the whitespace at its ends, as PHP's `trim($line)`
+    let statement = |line: &Range<usize>| {
+        let (from, to) = trim_range(&code[line.clone()]);
+        &code[line.start + from..line.start + to]
+    };
+    let continues = |statement: &[u8]| {
+        statement
+            .last()
+            .is_some_and(|&byte| matches!(byte, b'{' | b'[' | b'(' | b',' | b';' | b':' | b'?' | b'.'))
+            || statement.ends_with(b"=>")
+    };
+    let mut out = Vec::with_capacity(text.len() + lines.len());
+
+    for (index, line) in lines.iter().enumerate() {
+        let current = statement(line);
+        let mut insert = !(continues(current) || current.is_empty() || is_any(current, &[b"do", b"else"]));
+
+        if insert {
+            let next = lines[index + 1..]
+                .iter()
+                .map(statement)
+                .find(|line| !line.is_empty());
+
+            if let Some(next) = next {
+                let continues_next = next.first().is_some_and(|&byte| {
+                    matches!(byte, b'?' | b':' | b',' | b'.' | b'{' | b'}' | b')' | b']')
+                });
+                let after_block =
+                    current.ends_with(b"}") && (next.starts_with(b"else") || next.starts_with(b"catch"));
+
+                if continues_next || after_block {
+                    insert = false;
+                }
+            }
+        }
+
+        out.extend_from_slice(&text[line.clone()]);
+
+        if insert {
+            out.push(b';');
+        }
+
+        if index + 1 < lines.len() {
+            out.push(b'\n');
+        }
+    }
+
+    out
+}

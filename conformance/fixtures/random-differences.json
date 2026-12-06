@@ -1,0 +1,1589 @@
+{
+    "note": "Hand-maintained: the random-corpus cases where the port's output differs from PHP, with the port's output and the reason. Written by `cargo test --test random -- --ignored`; never edit the outputs, only `guard` and `why`.",
+    "differences": [
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-000",
+    "input": "@charset \"UTF-8\";\n  @font-face \n {\ta:hover,\n    { z-index: 0; \n margin: 0 0 0 0;\nbackground: url(//x/y.png); background: url( a.png );\t\n    }  } @media print\r\n{\r\ninput[type=\"text\"]\t{ \n color: #aabbcc; width: 0em;background: url( a.png );\topacity: 0.50;  \n    } *  {\r\n \n }\n   }  ",
+    "php": "@charset UTF-8;@font-face{a:hover,{z-index:0;margin:0;background:url(//x/y.png);background:url(a.png)}}@media print{input[type=text]{color:#abc;width:0;background:url(a.png);opacity:.50}}",
+    "rust": "@charset \"UTF-8\";@font-face{a:hover,{z-index:0;margin:0;background:url(//x/y.png);background:url(a.png)}}@media print{input[type=text]{color:#abc;width:0;background:url(a.png);opacity:.50}}",
+    "why": "PHP unquotes the @charset value"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-001",
+    "input": "@charset 'utf-8';\t.b-c {background-position: 0;  transition: margin-right 2s ease-in-out /*/ */\n    color: rgb(0 0 0 / 50%);  /*/ */}  .a, .b \n {/* \"str\" */ \n transition: margin-right 2s ease-in-out;\t/*/ */\r\n}",
+    "php": "@charset utf-8;.b-c{background-position:0 0;transition:margin-right 2s ease-in-out color:rgb(0 0 0 / 50%)}.a,.b{transition:margin-right 2s ease-in-out;}",
+    "rust": "@charset 'utf-8';.b-c{background-position:0 0;transition:margin-right 2s ease-in-out color:rgb(0 0 0 / 50%)}.a,.b{transition:margin-right 2s ease-in-out;}",
+    "why": "PHP unquotes the @charset value"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-002",
+    "input": "@charset 'utf-8';  .a {\nmargin: 0 0 0 0; \n background: url(\"a.png\"); \n background: url(//x/y.png);z-index: 0;  \r\n}\ta:hover { /* a\nb */ color: #ABCDEF;\n/*/*/border: none;  /* a\nb */\r\ncolor: rgb(0 0 0 / 50%)\r\n\n    } .a\t{ \n font-family: \"Open Sans\";  font-family: 'Lato'; \n border: none;\n     }\t/*/ */input[type=\"text\"] {\r\n/*/ */\nbackground: url(//x/y.png);/* \"str\" */ \n }\n",
+    "php": "@charset utf-8;.a{margin:0;;background:url(a.png);;background:url(//x/y.png);z-index:0;}a:hover{color:#ABCDEF;border:0;color:rgb(0 0 0 / 50%)}.a{font-family:\"Open Sans\";font-family:Lato;;border:0}input[type=text]{background:url(//x/y.png);}",
+    "rust": "@charset 'utf-8';.a{margin:0;;background:url(a.png);;background:url(//x/y.png);z-index:0;}a:hover{color:#ABCDEF;border:0;color:rgb(0 0 0 / 50%)}.a{font-family:\"Open Sans\";font-family:Lato;;border:0}input[type=text]{background:url(//x/y.png);}",
+    "why": "PHP unquotes the @charset value"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-003",
+    "input": "@charset 'utf-8'; p + span ~ a , b{\n  transform: translate(0px, 0);\n  \t}  .a{ \n /* a\nb */\r\ntransition: margin-right 2s ease-in-out\nfilter: progid:X.gradient(startColorstr='#80000000');--pos: background-position:0\n  /*! keep */\n    border: none;\r\n/*/ */}[data-x^=y]  { height: 0%;/* c */\r\ntransition: margin-right 2s ease-in-out; \n outline: none;  padding: 0px 0em 0% 0rem 0ch; \n    } /*/ */ p + span ~ a , b\n{\n  color: red !IMPORTANT; width: calc(100% - 10px);\r\nbackground: url( a.png );height: 0%;\t  }input[type=\"text\"]\n{ \n /*/*/\n    }",
+    "php": "@charset utf-8;p + span~a,b{transform:translate(0px,0)}.a{transition:margin-right 2s ease-in-out;filter:progid:X.gradient(startColorstr='#80000000');--pos:background-position:0 0;/*! keep */\nborder:none;}[data-x^=y]{height:0;transition:margin-right 2s ease-in-out;;outline:0;padding:0 0 0 0rem 0ch;}p + span~a,b{color:red!IMPORTANT;width:calc(100% - 10px);;background:url(a.png);height:0}",
+    "rust": "@charset 'utf-8';p + span~a,b{transform:translate(0px,0)}.a{transition:margin-right 2s ease-in-out;filter:progid:X.gradient(startColorstr='#80000000');--pos:background-position:0;/*! keep */\nborder:none;}[data-x^=y]{height:0;transition:margin-right 2s ease-in-out;;outline:0;padding:0 0 0 0rem 0ch;}p + span~a,b{color:red!IMPORTANT;width:calc(100% - 10px);;background:url(a.png);height:0}",
+    "why": "PHP unquotes the @charset value; PHP rewrites the value of a custom property"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-005",
+    "input": "@namespace svg url(http://www.w3.org/2000/svg); \n @layer base\t{ _x \n { --pos: background-position:0;width: 0em; flex: 1 1 0.000;\r\n--custom: 0 0; \n \t} a:hover\t{ margin: 0 0 0 0;padding: 0px 0em 0% 0rem 0ch;  transform: translate(0px, 0);\theight: 0%; \n  }\r\n} @media (min-width: 600px)\n{ a:hover,\n  {\ngap: 1rem  2rem; \n  } \n .x::before{ border: none;background-position: 0 0; color: red !IMPORTANT;\n    aspect-ratio: 16 / 9;\t}\n  \n} @layer base\t{a:hover,{ background: url(\"a.png\"); grid-template-areas: \"a\" \"b\";  width: 10px;\ncolor: rgb(0 0 0 / 50%);  }\n     \n }\n  @media print\r\n{\r\na[href^=\"http\"]\r\n{\n    font-family: 'Figtree', sans-serif; \n padding: 0px 0em 0% 0rem 0ch;height: 0%;color: #aabbccdd; \n \n    } } ",
+    "php": "@namespace svg url(http://www.w3.org/2000/svg);@layer base{_x{--pos:background-position:0 0;width:0;flex:1 1 .000;--custom:0}a:hover{margin:0;padding:0 0 0 0rem 0ch;transform:translate(0px,0);height:0}}@media (min-width:600px){a:hover,{gap:1rem 2rem}.x::before{border:0;background-position:0 0;color:red!IMPORTANT;aspect-ratio:16 / 9}}@layer base{a:hover,{background:url(a.png);grid-template-areas:a b;width:10px;color:rgb(0 0 0 / 50%)}}@media print{a[href^=http]{font-family:Figtree,sans-serif;padding:0 0 0 0rem 0ch;height:0;color:#abcdd}}",
+    "rust": "@namespace svg url(http://www.w3.org/2000/svg);@layer base{_x{--pos:background-position:0;width:0;flex:1 1 .000;--custom:0 0}a:hover{margin:0 0 0 0;padding:0px 0em 0% 0rem 0ch;transform:translate(0px,0);height:0%}}@media (min-width:600px){a:hover,{gap:1rem 2rem}.x::before{border:none;background-position:0 0;color:red!IMPORTANT;aspect-ratio:16 / 9}}@layer base{a:hover,{background:url(a.png);grid-template-areas:\"a\" \"b\";width:10px;color:rgb(0 0 0 / 50%)}}@media print{a[href^=\"http\"]{font-family:'Figtree',sans-serif;padding:0px 0em 0% 0rem 0ch;height:0%;color:#aabbccdd}}",
+    "why": "PHP shortens a hex colour with more than six digits; PHP rewrites the value of a custom property; PHP unquotes a grid-template-areas value"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-008",
+    "input": "@charset 'utf-8';/* c */  [data-x^=y]\n{\tbackground: url( a.png );\n    margin: 0px;opacity: 0.50;\r\nfilter: progid:X.gradient(startColorstr='#80000000');}",
+    "php": "@charset utf-8;[data-x^=y]{background:url(a.png);margin:0;opacity:.50;filter:progid:X.gradient(startColorstr='#80000000')}",
+    "rust": "@charset 'utf-8';[data-x^=y]{background:url(a.png);margin:0;opacity:.50;filter:progid:X.gradient(startColorstr='#80000000')}",
+    "why": "PHP unquotes the @charset value"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-010",
+    "input": "@import url(\"x.css\");@supports (display: grid)  { .x::before {  background: url(\"x(y).png\");  color: #ABCDEF;\tcontent: '';}\n.y::after  {\ndisplay: grid; \n font-family: 'Figtree', sans-serif;\ncolor: red !important;  }\n    \t}\t",
+    "php": "@import url(x.css);@supports (display:grid){.x::before{background:url(x(y).png);color:#ABCDEF;content:''}.y::after{display:grid;font-family:Figtree,sans-serif;color:red!important}}",
+    "rust": "@import url(x.css);@supports (display:grid){.x::before{background:url(\"x(y).png\");color:#ABCDEF;content:''}.y::after{display:grid;font-family:Figtree,sans-serif;color:red!important}}",
+    "why": "PHP unquotes a url() that stops being a URL token without its quotes"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-011",
+    "input": "@import 'y.css'; div > p  {}\r\n.B {  \t}\na:hover,\n    {\taspect-ratio: 16 / 9; /* a\nb */\r\nheight: 0%color: #aabbccdd; \n  }\n  ",
+    "php": "@import 'y.css';div>p{}a:hover,{aspect-ratio:16 / 9;height:0color:#abcdd}",
+    "rust": "@import 'y.css';div>p{}a:hover,{aspect-ratio:16 / 9;height:0color:#aabbccdd}",
+    "why": "PHP shortens a hex colour with more than six digits"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-012",
+    "input": "@charset \"UTF-8\";a[href^=\"http\"]\t{\n    color: #aabbcc;\tfont-family: 'Figtree', sans-serif;\t  }\r\n@supports (display: grid)\n{\t  }\n    ",
+    "php": "@charset UTF-8;a[href^=http]{color:#abc;font-family:Figtree,sans-serif}@supports (display:grid){}",
+    "rust": "@charset \"UTF-8\";a[href^=http]{color:#abc;font-family:Figtree,sans-serif}@supports (display:grid){}",
+    "why": "PHP unquotes the @charset value"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-013",
+    "input": "@charset \"UTF-8\"; .a\n    {border: none;/*! keep */\nopacity: 0.50; \n --custom: 0 0;/*/*/ }input[type=\"text\"]{\r\n\n    }  .a, .b{\r\n\n    }",
+    "php": "@charset UTF-8;.a{border:0;/*! keep */\nopacity:.50;--custom:0}.a,.b{}",
+    "rust": "@charset \"UTF-8\";.a{border:0;/*! keep */\nopacity:.50;--custom:0 0}.a,.b{}",
+    "why": "PHP unquotes the @charset value; PHP rewrites the value of a custom property"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-014",
+    "input": "@charset \"UTF-8\";@supports (display: grid) \n {  input[type=\"text\"]\n{\tmargin: 0 0 0 0 0;\tfont-family: 'Figtree', sans-serif;\n  content: \"\";\r\n}\np + span ~ a , b\t{ margin: 0px;\nmargin: 0px;\n  opacity: 0.50; }   }\t@supports (display: grid)\r\n{}\n@supports (display: grid) {  [data-x^=y] {color: #123456;flex: 1 1 0.000; color: #aabbccdd;   }\n}\t@layer base{\ndiv > p { margin: 0 0 0 0;\n    }\t \n }\n    @media print \n {\n     }",
+    "php": "@charset UTF-8;@supports (display:grid){input[type=text]{margin:0 0 0 0 0;font-family:Figtree,sans-serif;content:\"\"}p + span~a,b{margin:0;margin:0;opacity:.50}}@supports (display:grid){}@supports (display:grid){[data-x^=y]{color:#123456;flex:1 1 .000;color:#abcdd}}@layer base{div>p{margin:0}}@media print{}",
+    "rust": "@charset \"UTF-8\";@supports (display:grid){input[type=text]{margin:0 0 0 0 0;font-family:Figtree,sans-serif;content:\"\"}p + span~a,b{margin:0;margin:0;opacity:.50}}@supports (display:grid){}@supports (display:grid){[data-x^=y]{color:#123456;flex:1 1 .000;color:#aabbccdd}}@layer base{div>p{margin:0}}@media print{}",
+    "why": "PHP unquotes the @charset value; PHP shortens a hex colour with more than six digits"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-015",
+    "input": "@import 'y.css'; -y-\t{\n    /*/*/ font-family: 'Lato';/*! keep */ display: grid  /*/*/\r\ngrid-template-areas: \"a\" \"b\";  /*/ */  }\n    input[type=\"text\"]\n  {\t \n }\r\n/* it's */ \n @layer base\n    { a:hover, {\tcolor: rgb(0 0 0 / 50%);background: url(\"x(y).png\");color: #123456; \n margin: 0px;\r\n}   } \n @keyframes x {\n}\t@layer base \n {a:hover{ color: red !important;\tcolor: #123456;\r\nmargin: 0 0 0 0;\n} \n \n  }  ",
+    "php": "@import 'y.css';-y-{font-family:Lato;/*! keep */ display:grid grid-template-areas:a b}@layer base{a:hover,{color:rgb(0 0 0 / 50%);background:url(x(y).png);color:#123456;margin:0}}@keyframes x{}@layer base{a:hover{color:red!important;color:#123456;margin:0}}",
+    "rust": "@import 'y.css';-y-{font-family:Lato;/*! keep */ display:grid grid-template-areas:\"a\" \"b\"}@layer base{a:hover,{color:rgb(0 0 0 / 50%);background:url(\"x(y).png\");color:#123456;margin:0}}@keyframes x{}@layer base{a:hover{color:red!important;color:#123456;margin:0}}",
+    "why": "PHP unquotes a url() that stops being a URL token without its quotes; PHP unquotes a grid-template-areas value"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-019",
+    "input": "@charset 'utf-8'; \n /* c */\r\n.a{ color: rgb(0 0 0 / 50%);\nbackground: url( a.png );\r\nz-index: 0;\t} p + span ~ a , b{\n  /*! keep */ } \n .a, .b\n    {background: url(\"a.png\");\r\n\n  }\n.a, .b \n { }\t",
+    "php": "@charset utf-8;.a{color:rgb(0 0 0 / 50%);background:url(a.png);z-index:0}p + span~a,b{/*! keep */}.a,.b{background:url(a.png)}",
+    "rust": "@charset 'utf-8';.a{color:rgb(0 0 0 / 50%);background:url(a.png);z-index:0}p + span~a,b{/*! keep */}.a,.b{background:url(a.png)}",
+    "why": "PHP unquotes the @charset value"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-021",
+    "input": "@charset \"UTF-8\";\n@media print \n {\t.x::before\t{ \n \t}\n  \t} \n @keyframes x {.a, .b\n{color: red !IMPORTANT;\n    background: url(//x/y.png);\tcontent: \"x y\";margin: 0 0 0 0 0;\n    }\n    \n  } \n ",
+    "php": "@charset UTF-8;@media print{}@keyframes x{.a,.b{color:red!IMPORTANT;background:url(//x/y.png);content:\"x y\";margin:0 0 0 0 0}}",
+    "rust": "@charset \"UTF-8\";@media print{}@keyframes x{.a,.b{color:red!IMPORTANT;background:url(//x/y.png);content:\"x y\";margin:0 0 0 0 0}}",
+    "why": "PHP unquotes the @charset value"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-022",
+    "input": "@namespace svg url(http://www.w3.org/2000/svg);\ta[href^=\"http\"]{ \n \n    }\r\n*\n    {\n  } .b-c{/* it's */\twidth: calc(100% - 10px) \n} -y-\n{width: calc(100% - 10px);\nborder-top: none;  font-family: 'Figtree', sans-serif;background: url( a.png );\n  \t}\t*{\tbackground: url(\"x(y).png\");  /*/*/} ",
+    "php": "@namespace svg url(http://www.w3.org/2000/svg);a[href^=http]{}.b-c{width:calc(100% - 10px)}-y-{width:calc(100% - 10px);border-top:none;font-family:Figtree,sans-serif;background:url(a.png)}*{background:url(x(y).png)}",
+    "rust": "@namespace svg url(http://www.w3.org/2000/svg);a[href^=http]{}.b-c{width:calc(100% - 10px)}-y-{width:calc(100% - 10px);border-top:none;font-family:Figtree,sans-serif;background:url(a.png)}*{background:url(\"x(y).png\")}",
+    "why": "PHP unquotes a url() that stops being a URL token without its quotes"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-023",
+    "input": "@charset \"UTF-8\";.a, .b{\n    }  #id{\n    /* it's */\t}",
+    "php": "@charset UTF-8;.a,.b{}",
+    "rust": "@charset \"UTF-8\";.a,.b{}",
+    "why": "PHP unquotes the @charset value"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-024",
+    "input": "@charset \"UTF-8\";\n    -y-\t{\nfont-family: \"Open Sans\";\n    outline: none; transition: margin-right 2s ease-in-out;\n    \t} /*/ */\n  _x{\nfont-family: \"Open Sans\"}\r\na:hover\t{\tcontent: \"0.5 0px #aabbcc\";\n\n  } \n ",
+    "php": "@charset UTF-8;-y-{font-family:\"Open Sans\";outline:0;transition:margin-right 2s ease-in-out}_x{font-family:\"Open Sans\"}a:hover{content:\"0.5 0 #abc\"}",
+    "rust": "@charset \"UTF-8\";-y-{font-family:\"Open Sans\";outline:0;transition:margin-right 2s ease-in-out}_x{font-family:\"Open Sans\"}a:hover{content:\"0.5 0px #aabbcc\"}",
+    "why": "PHP unquotes the @charset value; PHP rewrites the units, zeros and colours inside a string"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-025",
+    "input": "@namespace svg url(http://www.w3.org/2000/svg); \n @media (min-width: 600px)\n  {  .x::before {\nmargin: 0 0 0 0; \r\n} \n a:hover,\t{color: rgb(0 0 0 / 50%);\n  flex: 1 1 0.000;content: \"0.5 0px #aabbcc\";border-top: none;\n  }   \n }  @media screen and (max-width: 900px)\n    {\n  }\r\n@layer base\t{  div > p\n    {\n  transition: margin-right 2s ease-in-out;\r\nbackground: url( a.png );color: #123456;  flex: 1 1 0.000; \n  \n }\n \n }\t@font-face\t{\r\n#id \n { \n margin: 0px;filter: progid:X.gradient(startColorstr='#80000000');} \n}\n@keyframes x  {  div > p{\ntop: +0.5px; \n width: 0em;\r\n\n    }\t}\n",
+    "php": "@namespace svg url(http://www.w3.org/2000/svg);@media (min-width:600px){.x::before{margin:0}a:hover,{color:rgb(0 0 0 / 50%);flex:1 1 .000;content:\"0.5 0 #abc\";border-top:none}}@media screen and (max-width:900px){}@layer base{div>p{transition:margin-right 2s ease-in-out;background:url(a.png);color:#123456;flex:1 1 .000}}@font-face{#id{margin:0;filter:progid:X.gradient(startColorstr='#80000000')}}@keyframes x{div>p{top:+0.5px;width:0}}",
+    "rust": "@namespace svg url(http://www.w3.org/2000/svg);@media (min-width:600px){.x::before{margin:0}a:hover,{color:rgb(0 0 0 / 50%);flex:1 1 .000;content:\"0.5 0px #aabbcc\";border-top:none}}@media screen and (max-width:900px){}@layer base{div>p{transition:margin-right 2s ease-in-out;background:url(a.png);color:#123456;flex:1 1 .000}}@font-face{#id{margin:0;filter:progid:X.gradient(startColorstr='#80000000')}}@keyframes x{div>p{top:+0.5px;width:0}}",
+    "why": "PHP rewrites the units, zeros and colours inside a string"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-026",
+    "input": "@import 'y.css';\n    a:hover{\n  width: 10px font-family: 'Figtree', sans-serif;\n    display: grid font-family: 'Figtree', sans-serif;}\r\na[href^=\"http\"]{transform: translate(0px, 0);\n--pos: background-position:0; display: grid;    }\ta:hover,\n    {/* a\nb */\n    height: 0%\t\n  }.b-c\n    {  \n}\n    a:hover {\t/* c */\n  content: \"\"\n    \n  } ",
+    "php": "@import 'y.css';a:hover{width:10px font-family:Figtree,sans-serif;display:grid font-family:Figtree,sans-serif}a[href^=http]{transform:translate(0px,0);--pos:background-position:0 0;display:grid}a:hover,{height:0}a:hover{content:\"\"}",
+    "rust": "@import 'y.css';a:hover{width:10px font-family:Figtree,sans-serif;display:grid font-family:Figtree,sans-serif}a[href^=http]{transform:translate(0px,0);--pos:background-position:0;display:grid}a:hover,{height:0}a:hover{content:\"\"}",
+    "why": "PHP rewrites the value of a custom property"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-027",
+    "input": "a:hover,\r\n{ \n /* \"str\" */ background: url(//x/y.png);border-top: none;\tfont-family: 'Figtree', sans-serif; \n grid-template-areas: \"a\" \"b\"; \n /* c */\r\n}",
+    "php": "a:hover,{background:url(//x/y.png);border-top:none;font-family:Figtree,sans-serif;grid-template-areas:a b;}",
+    "rust": "a:hover,{background:url(//x/y.png);border-top:none;font-family:Figtree,sans-serif;grid-template-areas:\"a\" \"b\";}",
+    "why": "PHP unquotes a grid-template-areas value"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-028",
+    "input": "@import url(\"x.css\");/* a\nb */\t@font-face\r\n{#id{\n  height: 0%; color: #aabbcc;  background-position: 0 0;\n    color: rgb(0 0 0 / 50%);\n\n    }\t\n  }@media print{\na[href^=\"http\"]{ background-position: 0 0;\r\nmargin: 0px;   }\r\n\t}@keyframes x\r\n{\n    a:hover,\r\n{width: 10px;\t--pos: background-position:0;transform: translate(0px, 0);\n} \n \r\n} ",
+    "php": "@import url(x.css);@font-face{#id{height:0;color:#abc;background-position:0 0;color:rgb(0 0 0 / 50%)}}@media print{a[href^=http]{background-position:0 0;margin:0}}@keyframes x{a:hover,{width:10px;--pos:background-position:0 0;transform:translate(0px,0)}}",
+    "rust": "@import url(x.css);@font-face{#id{height:0;color:#abc;background-position:0 0;color:rgb(0 0 0 / 50%)}}@media print{a[href^=http]{background-position:0 0;margin:0}}@keyframes x{a:hover,{width:10px;--pos:background-position:0;transform:translate(0px,0)}}",
+    "why": "PHP rewrites the value of a custom property"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-029",
+    "input": ".a \n {\ncontent: \"0.5 0px #aabbcc\"; z-index: 0;\r\n/* a\nb */\n  content: \"0.5 0px #aabbcc\";\n  color: #123456\n    }\t.y::after \n {  \n }  .y::after {margin: 0 0 0 0;\tbackground-position: 0;display: grid;\r\n/* \"str\" */  }",
+    "php": ".a{content:\"0.5 0 #abc\";z-index:0;;content:\"0.5 0 #abc\";color:#123456}.y::after{margin:0;background-position:0 0;display:grid}",
+    "rust": ".a{content:\"0.5 0px #aabbcc\";z-index:0;;content:\"0.5 0px #aabbcc\";color:#123456}.y::after{margin:0;background-position:0 0;display:grid}",
+    "why": "PHP rewrites the units, zeros and colours inside a string"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-031",
+    "input": "@import 'y.css';\n  @layer base\r\n{ a:hover, {\r\ngrid-template-areas: \"a\" \"b\";\n    \n  } .a, .b{\nbackground: url(\"a.png\");color: #123456; margin: 0 0 0 0;\naspect-ratio: 16 / 9; }\r\n }\n@font-face{div > p {\n  display: grid; margin: 0 0 0 0 0;\n  }\n    .b-c\r\n{\n  outline: none;}  } @supports (display: grid){   \n }\n  @supports (display: grid)\n    {  _x\t{ display: grid;  }\r\n}\r\n",
+    "php": "@import 'y.css';@layer base{a:hover,{grid-template-areas:a b}.a,.b{background:url(a.png);color:#123456;margin:0;aspect-ratio:16 / 9}}@font-face{div>p{display:grid;margin:0 0 0 0 0}.b-c{outline:0}}@supports (display:grid){}@supports (display:grid){_x{display:grid}}",
+    "rust": "@import 'y.css';@layer base{a:hover,{grid-template-areas:\"a\" \"b\"}.a,.b{background:url(a.png);color:#123456;margin:0;aspect-ratio:16 / 9}}@font-face{div>p{display:grid;margin:0 0 0 0 0}.b-c{outline:0}}@supports (display:grid){}@supports (display:grid){_x{display:grid}}",
+    "why": "PHP unquotes a grid-template-areas value"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-032",
+    "input": "@import 'y.css'; *  {\r\n/* \"str\" */ width: 0em;/* \"str\" */ \n padding: 0px 0em 0% 0rem 0ch;\n    \n    } \n .y::after \n { font-family: 'Figtree', sans-serif;height: 0%;\t} \n .x::before\t{ \n /*/*/content: \"0.5 0px #aabbcc\";\r\nfilter: progid:X.gradient(startColorstr='#80000000')  /* \"str\" */\n    --custom: 0 0; \n /* a\nb */  } .x::before {\n  --pos: background-position:0;\n  } ",
+    "php": "@import 'y.css';*{width:0;padding:0 0 0 0rem 0ch}.y::after{font-family:Figtree,sans-serif;height:0}.x::before{content:\"0.5 0 #abc\";filter:progid:X.gradient(startColorstr='#80000000') --custom:0}.x::before{--pos:background-position:0 0}",
+    "rust": "@import 'y.css';*{width:0;padding:0 0 0 0rem 0ch}.y::after{font-family:Figtree,sans-serif;height:0}.x::before{content:\"0.5 0px #aabbcc\";filter:progid:X.gradient(startColorstr='#80000000') --custom:0}.x::before{--pos:background-position:0}",
+    "why": "PHP rewrites the units, zeros and colours inside a string; PHP rewrites the value of a custom property"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-036",
+    "input": "@charset 'utf-8';\r\n.a {\n  display: grid\n    }div > p\r\n{border-top: none; content: \"\";\r\ngap: 1rem  2rem; gap: 1rem  2rem;  }\n/* c */a[href^=\"http\"] \n {\n--pos: background-position:0transition: margin-right 2s ease-in-out;\n    background: url(\"x(y).png\") }  .y::after\n  {\r\nmargin: 0 0 0 0 0;\n    margin: 0 0 0 0;\theight: 0%; color: #123456;  }\n    ",
+    "php": "@charset utf-8;.a{display:grid}div>p{border-top:none;content:\"\";gap:1rem 2rem;gap:1rem 2rem}a[href^=http]{--pos:background-position:0transition:margin-right 2s ease-in-out;background:url(x(y).png)}.y::after{margin:0 0 0 0 0;margin:0;height:0;color:#123456}",
+    "rust": "@charset 'utf-8';.a{display:grid}div>p{border-top:none;content:\"\";gap:1rem 2rem;gap:1rem 2rem}a[href^=http]{--pos:background-position:0transition:margin-right 2s ease-in-out;background:url(\"x(y).png\")}.y::after{margin:0 0 0 0 0;margin:0;height:0;color:#123456}",
+    "why": "PHP unquotes the @charset value; PHP unquotes a url() that stops being a URL token without its quotes"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-037",
+    "input": "@import 'y.css';\t@keyframes x  {  }\n    @media (min-width: 600px)  {p + span ~ a , b{font-family: 'Figtree', sans-serif;\n  color: #123456; content: \"x y\";\n    padding: 0px 0em 0% 0rem 0ch; \n   } a:hover,{  }\n    } @keyframes x\n    {\n  .a, .b{\n    --custom: 0 0;\ntransition: margin-right 2s ease-in-out;\n}  .x::before\n{\n    color: #123456;\n }}@media print{\n    }\t",
+    "php": "@import 'y.css';@keyframes x{}@media (min-width:600px){p + span~a,b{font-family:Figtree,sans-serif;color:#123456;content:\"x y\";padding:0 0 0 0rem 0ch}}@keyframes x{.a,.b{--custom:0;transition:margin-right 2s ease-in-out}.x::before{color:#123456}}@media print{}",
+    "rust": "@import 'y.css';@keyframes x{}@media (min-width:600px){p + span~a,b{font-family:Figtree,sans-serif;color:#123456;content:\"x y\";padding:0 0 0 0rem 0ch}}@keyframes x{.a,.b{--custom:0 0;transition:margin-right 2s ease-in-out}.x::before{color:#123456}}@media print{}",
+    "why": "PHP rewrites the value of a custom property"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-039",
+    "input": ".a\r\n{\n  content: \"0.5 0px #aabbcc\"; \n content: \"0.5 0px #aabbcc\";\tcolor: #aabbccdd; top: +0.5px; \n    }a:hover \n {\r\n/* \"str\" */background-position: 0 0 /*/ */\ncontent: \"x y\";\n/* a\nb */\n}\t/* \"str\" */ .x::before {/*/*/background: url(\"x(y).png\")\t  }\n  a:hover\n  {height: 0%; padding: 0px 0em 0% 0rem 0ch;\naspect-ratio: 16 / 9;\t}\t-y- \n {\ncolor: #123456;  \n    }",
+    "php": ".a{content:\"0.5 0 #abc\";content:\"0.5 0 #abc\";color:#abcdd;top:+0.5px}a:hover{background-position:0 0 content:\"x y\"}.x::before{background:url(x(y).png)}a:hover{height:0;padding:0 0 0 0rem 0ch;aspect-ratio:16 / 9}-y-{color:#123456}",
+    "rust": ".a{content:\"0.5 0px #aabbcc\";content:\"0.5 0px #aabbcc\";color:#aabbccdd;top:+0.5px}a:hover{background-position:0 0 content:\"x y\"}.x::before{background:url(\"x(y).png\")}a:hover{height:0;padding:0 0 0 0rem 0ch;aspect-ratio:16 / 9}-y-{color:#123456}",
+    "why": "PHP shortens a hex colour with more than six digits; PHP rewrites the units, zeros and colours inside a string; PHP unquotes a url() that stops being a URL token without its quotes"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-040",
+    "input": "@charset 'utf-8';  .a{ border: none;\n    /*! keep */\n    height: 0%;\n  /*/ */transform: translate(0px, 0)  } \n .x::before\n{\n  margin: 0px; \n transition: margin-right 2s ease-in-out; }_x{ font-family: \"Open Sans\";\r\nbackground: url(//x/y.png);  margin: 0 0 0 0;display: grid; \n \n    } \n @media screen and (max-width: 900px)\n{  .a, .b\n{\n}\ninput[type=\"text\"] \n {\nfont-family: 'Figtree', sans-serif; border-top: none;\n      }\n\n  } @font-face\n    {\n     }\n  ",
+    "php": "@charset utf-8;.a{border:0;/*! keep */\nheight:0;transform:translate(0px,0)}.x::before{margin:0;transition:margin-right 2s ease-in-out}_x{font-family:\"Open Sans\";background:url(//x/y.png);margin:0;display:grid}@media screen and (max-width:900px){input[type=text]{font-family:Figtree,sans-serif;border-top:none}}",
+    "rust": "@charset 'utf-8';.a{border:0;/*! keep */\nheight:0;transform:translate(0px,0)}.x::before{margin:0;transition:margin-right 2s ease-in-out}_x{font-family:\"Open Sans\";background:url(//x/y.png);margin:0;display:grid}@media screen and (max-width:900px){input[type=text]{font-family:Figtree,sans-serif;border-top:none}}",
+    "why": "PHP unquotes the @charset value"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-041",
+    "input": "@namespace svg url(http://www.w3.org/2000/svg);\r\n/*/ */\ta:hover\n  { content: \"0.5 0px #aabbcc\"; /*/ */\nopacity: 0.50;/*/*/ color: red !IMPORTANT;\n    filter: progid:X.gradient(startColorstr='#80000000');/* \"str\" */\n    } .a{top: +0.5px;\n  height: 0%\tcontent: \"x y\";\n     }  .B {   } p + span ~ a , b \n {/*/ */\r\n}\n",
+    "php": "@namespace svg url(http://www.w3.org/2000/svg);a:hover{content:\"0.5 0 #abc\";opacity:.50;color:red!IMPORTANT;filter:progid:X.gradient(startColorstr='#80000000');}.a{top:+0.5px;height:0\tcontent:\"x y\"}p + span~a,b{}",
+    "rust": "@namespace svg url(http://www.w3.org/2000/svg);a:hover{content:\"0.5 0px #aabbcc\";opacity:.50;color:red!IMPORTANT;filter:progid:X.gradient(startColorstr='#80000000');}.a{top:+0.5px;height:0\tcontent:\"x y\"}p + span~a,b{}",
+    "why": "PHP rewrites the units, zeros and colours inside a string"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-044",
+    "input": "@namespace svg url(http://www.w3.org/2000/svg);.x::before\n{\n    background: url(\"a.png\");\n    gap: 1rem  2rem\n   }_x\n  { margin: 0px;color: #123456;  color: red !important;\twidth: calc(100% - 10px);\n    \n}\t/* \"str\" */  #id\n{\t/* \"str\" */ \n background: url(\"x(y).png\");\r\nfilter: progid:X.gradient(startColorstr='#80000000'); \n /* a\nb */ font-family: 'Lato';\n  } ",
+    "php": "@namespace svg url(http://www.w3.org/2000/svg);.x::before{background:url(a.png);gap:1rem 2rem}_x{margin:0;color:#123456;color:red!important;width:calc(100% - 10px)}#id{background:url(x(y).png);filter:progid:X.gradient(startColorstr='#80000000');font-family:Lato}",
+    "rust": "@namespace svg url(http://www.w3.org/2000/svg);.x::before{background:url(a.png);gap:1rem 2rem}_x{margin:0;color:#123456;color:red!important;width:calc(100% - 10px)}#id{background:url(\"x(y).png\");filter:progid:X.gradient(startColorstr='#80000000');font-family:Lato}",
+    "why": "PHP unquotes a url() that stops being a URL token without its quotes"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-046",
+    "input": "@import url(\"x.css\");\n.b-c{ } *{\ntop: +0.5px; /*! keep */ opacity: 0.50content: \"0.5 0px #aabbcc\";\ntop: +0.5px\n } .a, .b\n    { color: #ABCDEF;border: none;\r\n\n  }",
+    "php": "@import url(x.css);.b-c{}*{top:+0.5px;/*! keep */ opacity:.50content:\"0.5 0 #abc\";top:+0.5px}.a,.b{color:#ABCDEF;border:0}",
+    "rust": "@import url(x.css);.b-c{}*{top:+0.5px;/*! keep */ opacity:.50content:\"0.5 0px #aabbcc\";top:+0.5px}.a,.b{color:#ABCDEF;border:0}",
+    "why": "PHP rewrites the units, zeros and colours inside a string"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-048",
+    "input": "@charset 'utf-8';\r\n#id \n { \t}\n    [data-x^=y] { color: #123456;\t\r\n} \n .a\t{gap: 1rem  2rem; background-position: 0; gap: 1rem  2rem;\n/*/*/background-position: 0\n}\r\n",
+    "php": "@charset utf-8;#id{}[data-x^=y]{color:#123456}.a{gap:1rem 2rem;background-position:0 0;gap:1rem 2rem;background-position:0 0}",
+    "rust": "@charset 'utf-8';#id{}[data-x^=y]{color:#123456}.a{gap:1rem 2rem;background-position:0 0;gap:1rem 2rem;background-position:0 0}",
+    "why": "PHP unquotes the @charset value"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-049",
+    "input": "[data-x^=y] \n {/*/*/\n  margin: 0 0 0 0; \n content: \"\";\n/* it's */ }\n_x\n  {/* a\nb */\ncolor: red !important;\n    /*/ */\twidth: calc(100% - 10px);\ncontent: '' z-index: 0;  \n    }\r\n/*! keep */@keyframes x\n    {}\n    /*/*/\n    _x \n { content: \"x y\"; \n color: #aabbccdd;gap: 1rem  2rem;\r\ndisplay: grid;  \r\n}",
+    "php": "[data-x^=y]{margin:0;content:\"\"}_x{color:red!important;width:calc(100% - 10px);content:'' z-index:0}/*! keep */@keyframes x{}_x{content:\"x y\";color:#abcdd;gap:1rem 2rem;display:grid}",
+    "rust": "[data-x^=y]{margin:0;content:\"\"}_x{color:red!important;width:calc(100% - 10px);content:'' z-index:0}/*! keep */@keyframes x{}_x{content:\"x y\";color:#aabbccdd;gap:1rem 2rem;display:grid}",
+    "why": "PHP shortens a hex colour with more than six digits"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-050",
+    "input": "@charset 'utf-8';  @supports (display: grid)\t{#id\n{ padding: 0px 0em 0% 0rem 0ch;\n  color: #ABCDEF;\n    \n    }\t\n  } \n @supports (display: grid)\n{\n    .b-c\n  {background: url(\"x(y).png\"); border: none;\ttransform: translate(0px, 0);\n    content: '';\t \n }#id\t{ color: red !IMPORTANT; gap: 1rem  2rem;\ncontent: '';\t}\r\n }@media (min-width: 600px)\t{ a:hover,{ \n color: rgb(0 0 0 / 50%);\t  }-y-\t{ \n padding: 0px 0em 0% 0rem 0ch;  \n  }\n  \t} ",
+    "php": "@charset utf-8;@supports (display:grid){#id{padding:0 0 0 0rem 0ch;color:#ABCDEF}}@supports (display:grid){.b-c{background:url(x(y).png);border:0;transform:translate(0px,0);content:''}#id{color:red!IMPORTANT;gap:1rem 2rem;content:''}}@media (min-width:600px){a:hover,{color:rgb(0 0 0 / 50%)}-y-{padding:0 0 0 0rem 0ch}}",
+    "rust": "@charset 'utf-8';@supports (display:grid){#id{padding:0 0 0 0rem 0ch;color:#ABCDEF}}@supports (display:grid){.b-c{background:url(\"x(y).png\");border:0;transform:translate(0px,0);content:''}#id{color:red!IMPORTANT;gap:1rem 2rem;content:''}}@media (min-width:600px){a:hover,{color:rgb(0 0 0 / 50%)}-y-{padding:0 0 0 0rem 0ch}}",
+    "why": "PHP unquotes the @charset value; PHP unquotes a url() that stops being a URL token without its quotes"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-051",
+    "input": "@namespace svg url(http://www.w3.org/2000/svg);_x { background: url(\"x(y).png\");  /*/ */\tgrid-template-areas: \"a\" \"b\";\t} \n ",
+    "php": "@namespace svg url(http://www.w3.org/2000/svg);_x{background:url(x(y).png);grid-template-areas:a b}",
+    "rust": "@namespace svg url(http://www.w3.org/2000/svg);_x{background:url(\"x(y).png\");grid-template-areas:\"a\" \"b\"}",
+    "why": "PHP unquotes a url() that stops being a URL token without its quotes; PHP unquotes a grid-template-areas value"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-052",
+    "input": "@charset 'utf-8';\n  _x\n  {  border: none;  border: none}\n    /* \"str\" */\n@font-face {\n    _x { color: rgb(0 0 0 / 50%);\r\ncolor: rgb(0 0 0 / 50%);  color: rgb(0 0 0 / 50%); \t} \n -y-\n    { \n margin: 0 0 0 0 0;\n  content: \"\";  padding: 0px 0em 0% 0rem 0ch; \n \n  }  \t} @media screen and (max-width: 900px)  {   }  @supports (display: grid)\n  { .x::before { color: #ABCDEF;  width: calc(100% - 10px);\n  transform: translate(0px, 0);\n  }input[type=\"text\"] {\r\ngap: 1rem  2rem;height: 0%;--custom: 0 0;background: url(\"a.png\"); \t}\n   }\t",
+    "php": "@charset utf-8;_x{border:0;border:0}@font-face{_x{color:rgb(0 0 0 / 50%);color:rgb(0 0 0 / 50%);color:rgb(0 0 0 / 50%)}-y-{margin:0 0 0 0 0;content:\"\";padding:0 0 0 0rem 0ch}}@media screen and (max-width:900px){}@supports (display:grid){.x::before{color:#ABCDEF;width:calc(100% - 10px);transform:translate(0px,0)}input[type=text]{gap:1rem 2rem;height:0;--custom:0;background:url(a.png)}}",
+    "rust": "@charset 'utf-8';_x{border:0;border:0}@font-face{_x{color:rgb(0 0 0 / 50%);color:rgb(0 0 0 / 50%);color:rgb(0 0 0 / 50%)}-y-{margin:0 0 0 0 0;content:\"\";padding:0 0 0 0rem 0ch}}@media screen and (max-width:900px){}@supports (display:grid){.x::before{color:#ABCDEF;width:calc(100% - 10px);transform:translate(0px,0)}input[type=text]{gap:1rem 2rem;height:0;--custom:0 0;background:url(a.png)}}",
+    "why": "PHP unquotes the @charset value; PHP rewrites the value of a custom property"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-054",
+    "input": "@charset \"UTF-8\"; \n @font-face\n{\n  p + span ~ a , b{ outline: none;\n    border-top: none; } .x::before\n  { font-family: 'Lato';grid-template-areas: \"a\" \"b\";\tcolor: rgb(0 0 0 / 50%);\n   }\n    }\n    /*/ */  .a, .b{\r\ncontent: '';\n  filter: progid:X.gradient(startColorstr='#80000000');\t  }[data-x^=y]\r\n{\n    background: url(\"a.png\");\n  padding: .5em 00.5px;/*! keep */ }  .B{\n}div > p\n  {\topacity: 0.50; display: grid; \n  } \n ",
+    "php": "@charset UTF-8;@font-face{p + span~a,b{outline:0;border-top:none}.x::before{font-family:Lato;grid-template-areas:a b;color:rgb(0 0 0 / 50%)}}.a,.b{content:'';filter:progid:X.gradient(startColorstr='#80000000')}[data-x^=y]{background:url(a.png);padding:.5em .5px;/*! keep */}div>p{opacity:.50;display:grid}",
+    "rust": "@charset \"UTF-8\";@font-face{p + span~a,b{outline:0;border-top:none}.x::before{font-family:Lato;grid-template-areas:\"a\" \"b\";color:rgb(0 0 0 / 50%)}}.a,.b{content:'';filter:progid:X.gradient(startColorstr='#80000000')}[data-x^=y]{background:url(a.png);padding:.5em .5px;/*! keep */}div>p{opacity:.50;display:grid}",
+    "why": "PHP unquotes the @charset value; PHP unquotes a grid-template-areas value"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-055",
+    "input": "@charset \"UTF-8\";\t@font-face\n    {\n     }\t@media (min-width: 600px) \n {\r\ndiv > p  {\n }\t} @layer base{\t* \n { \n gap: 1rem  2rem;\n    font-family: \"Open Sans\";\r\ncontent: \"x y\";\n\n}\ta:hover,\n  { color: #ABCDEF;\nflex: 1 1 0.000; border-top: none;\n    \n    } }\n  ",
+    "php": "@charset UTF-8;@font-face{}@media (min-width:600px){}@layer base{*{gap:1rem 2rem;font-family:\"Open Sans\";content:\"x y\"}a:hover,{color:#ABCDEF;flex:1 1 .000;border-top:none}}",
+    "rust": "@charset \"UTF-8\";@font-face{}@media (min-width:600px){}@layer base{*{gap:1rem 2rem;font-family:\"Open Sans\";content:\"x y\"}a:hover,{color:#ABCDEF;flex:1 1 .000;border-top:none}}",
+    "why": "PHP unquotes the @charset value"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-056",
+    "input": "@namespace svg url(http://www.w3.org/2000/svg);\n    .y::after\t{  color: #aabbcc \n /* a\nb */opacity: 0.50; \n z-index: 0;\r\n}\r\n@supports (display: grid) \n {.a\n    {padding: 0px 0em 0% 0rem 0ch;\n    width: calc(100% - 10px);   \n } \n }\n/*/*/ .b-c\t{\r\ngrid-template-areas: \"a\" \"b\";  }  /*/ */  div > p\t{\n    outline: none\n    /* it's */\ncontent: \"0.5 0px #aabbcc\";  /* a\nb */\t}",
+    "php": "@namespace svg url(http://www.w3.org/2000/svg);.y::after{color:#abc opacity:.50;z-index:0;}@supports (display:grid){.a{padding:0 0 0 0rem 0ch;width:calc(100% - 10px);}}.b-c{grid-template-areas:a b}div>p{outline:0;content:\"0.5 0 #abc\"}",
+    "rust": "@namespace svg url(http://www.w3.org/2000/svg);.y::after{color:#abc opacity:.50;z-index:0;}@supports (display:grid){.a{padding:0 0 0 0rem 0ch;width:calc(100% - 10px);}}.b-c{grid-template-areas:\"a\" \"b\"}div>p{outline:0;content:\"0.5 0px #aabbcc\"}",
+    "why": "PHP rewrites the units, zeros and colours inside a string; PHP unquotes a grid-template-areas value"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-059",
+    "input": "@charset \"UTF-8\";\n@supports (display: grid)  {\n    }\r\n@media screen and (max-width: 900px) {\n  .b-c  { \n background: url(\"x(y).png\"); font-family: \"Open Sans\"; \n \n    }  \n}\t/* \"str\" */\n    _x {  }",
+    "php": "@charset UTF-8;@supports (display:grid){}@media screen and (max-width:900px){.b-c{background:url(x(y).png);font-family:\"Open Sans\"}}",
+    "rust": "@charset \"UTF-8\";@supports (display:grid){}@media screen and (max-width:900px){.b-c{background:url(\"x(y).png\");font-family:\"Open Sans\"}}",
+    "why": "PHP unquotes the @charset value; PHP unquotes a url() that stops being a URL token without its quotes"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-060",
+    "input": "@charset 'utf-8'; @media screen and (max-width: 900px) \n {\n.a\t{\n  background-position: 0;\r\nwidth: calc(100% - 10px); content: '';  \r\n}\n    } ",
+    "php": "@charset utf-8;@media screen and (max-width:900px){.a{background-position:0 0;width:calc(100% - 10px);content:''}}",
+    "rust": "@charset 'utf-8';@media screen and (max-width:900px){.a{background-position:0 0;width:calc(100% - 10px);content:''}}",
+    "why": "PHP unquotes the @charset value"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-062",
+    "input": "@charset 'utf-8';  #id  {color: #123456;\t\n  }\r\n@layer base{\t \n }\n    @supports (display: grid)\n  {\n    \t} ",
+    "php": "@charset utf-8;#id{color:#123456}@layer base{}@supports (display:grid){}",
+    "rust": "@charset 'utf-8';#id{color:#123456}@layer base{}@supports (display:grid){}",
+    "why": "PHP unquotes the @charset value"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-067",
+    "input": "@charset \"UTF-8\";\n.a, .b{content: \"0.5 0px #aabbcc\" padding: .5em 00.5px;\n    /* \"str\" */\nwidth: calc(100% - 10px);\t\t}\r\n/*/ */a[href^=\"http\"] \n { content: '';\r\nwidth: calc(100% - 10px);\nmargin: 0px;} ",
+    "php": "@charset UTF-8;.a,.b{content:\"0.5 0 #abc\" padding:.5em .5px;width:calc(100% - 10px)}a[href^=http]{content:'';width:calc(100% - 10px);margin:0}",
+    "rust": "@charset \"UTF-8\";.a,.b{content:\"0.5 0px #aabbcc\" padding:.5em .5px;width:calc(100% - 10px)}a[href^=http]{content:'';width:calc(100% - 10px);margin:0}",
+    "why": "PHP unquotes the @charset value; PHP rewrites the units, zeros and colours inside a string"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-068",
+    "input": "@charset 'utf-8';  @media screen and (max-width: 900px)  {.y::after\n{\r\ncolor: #aabbcc;margin: 0 0 0 0; \n transform: translate(0px, 0);  content: \"x y\";\n    \t} \n -y- {\r\ndisplay: grid; z-index: 0;color: #aabbccdd; width: calc(100% - 10px);\n    \n}\n    }@keyframes x  {\t.b-c\n  {color: #aabbcc;\n\n} }\n    ",
+    "php": "@charset utf-8;@media screen and (max-width:900px){.y::after{color:#abc;margin:0;transform:translate(0px,0);content:\"x y\"}-y-{display:grid;z-index:0;color:#abcdd;width:calc(100% - 10px)}}@keyframes x{.b-c{color:#abc}}",
+    "rust": "@charset 'utf-8';@media screen and (max-width:900px){.y::after{color:#abc;margin:0;transform:translate(0px,0);content:\"x y\"}-y-{display:grid;z-index:0;color:#aabbccdd;width:calc(100% - 10px)}}@keyframes x{.b-c{color:#abc}}",
+    "why": "PHP unquotes the @charset value; PHP shortens a hex colour with more than six digits"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-069",
+    "input": "@charset \"UTF-8\";\n  #id\n{\n    font-family: \"Open Sans\"; }\ninput[type=\"text\"] {\nz-index: 0;border-top: none; \n \n  }\na[href^=\"http\"]  {\n  border-top: none;\t/*/*/\n  margin: 0 0 0 0 \n}\t.x::before { } \n ",
+    "php": "@charset UTF-8;#id{font-family:\"Open Sans\"}input[type=text]{z-index:0;border-top:none}a[href^=http]{border-top:none;margin:0}",
+    "rust": "@charset \"UTF-8\";#id{font-family:\"Open Sans\"}input[type=text]{z-index:0;border-top:none}a[href^=http]{border-top:none;margin:0}",
+    "why": "PHP unquotes the @charset value"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-071",
+    "input": ".b-c  { margin: 0 0 0 0;/* a\nb */\t}\n/*! keep */ \n .y::after\n    {\ntransform: translate(0px, 0);color: #aabbccdd;  }\t@media screen and (max-width: 900px) {  \n}\r\n@media (min-width: 600px){ .B\n  {\n    height: 0%; color: #ABCDEF;  \t}\n  .a\n    { content: \"x y\"; transition: margin-right 2s ease-in-out;  z-index: 0;\n  padding: .5em 00.5px; \n    } \n   }\n",
+    "php": ".b-c{margin:0}/*! keep */ .y::after{transform:translate(0px,0);color:#abcdd}@media screen and (max-width:900px){}@media (min-width:600px){.B{height:0;color:#ABCDEF}.a{content:\"x y\";transition:margin-right 2s ease-in-out;z-index:0;padding:.5em .5px}}",
+    "rust": ".b-c{margin:0}/*! keep */ .y::after{transform:translate(0px,0);color:#aabbccdd}@media screen and (max-width:900px){}@media (min-width:600px){.B{height:0;color:#ABCDEF}.a{content:\"x y\";transition:margin-right 2s ease-in-out;z-index:0;padding:.5em .5px}}",
+    "why": "PHP shortens a hex colour with more than six digits"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-072",
+    "input": "@import url(\"x.css\");\r\ndiv > p\n  {background-position: 0 0;margin: 0 0 0 0 0  /* it's */ background: url(\"x(y).png\");\n  /*! keep */ \n }\t.x::before{\n  /* \"str\" */\r\npadding: .5em 00.5px;\r\npadding: 0px 0em 0% 0rem 0ch; \n  }@font-face {\r\ninput[type=\"text\"] \n {margin: 0px;\ncontent: \"0.5 0px #aabbcc\";    }-y-\n    {width: 0em;\n    \n  }\n}",
+    "php": "@import url(x.css);div>p{background-position:0 0;margin:0 0 0 0 0 background:url(x(y).png);/*! keep */}.x::before{padding:.5em .5px;padding:0 0 0 0rem 0ch}@font-face{input[type=text]{margin:0;content:\"0.5 0 #abc\"}-y-{width:0}}",
+    "rust": "@import url(x.css);div>p{background-position:0 0;margin:0 0 0 0 0 background:url(\"x(y).png\");/*! keep */}.x::before{padding:.5em .5px;padding:0 0 0 0rem 0ch}@font-face{input[type=text]{margin:0;content:\"0.5 0px #aabbcc\"}-y-{width:0}}",
+    "why": "PHP rewrites the units, zeros and colours inside a string; PHP unquotes a url() that stops being a URL token without its quotes"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-073",
+    "input": "a:hover, \n {\n/* a\nb */color: #aabbccdd\t  }\n/* c */\t@supports (display: grid)\r\n{\r\n }@media print\n  {  [data-x^=y]\n{ \t}\n    \n    }\t",
+    "php": "a:hover,{color:#abcdd}@supports (display:grid){}@media print{}",
+    "rust": "a:hover,{color:#aabbccdd}@supports (display:grid){}@media print{}",
+    "why": "PHP shortens a hex colour with more than six digits"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-077",
+    "input": "@namespace svg url(http://www.w3.org/2000/svg);\n  .y::after {width: 0em;  content: \"0.5 0px #aabbcc\";\r\ncontent: '';  /*/ */margin: 0px;\n  }a:hover,\t{\n    background: url( a.png );  margin: 0 0 0 0 0;  background: url(\"x(y).png\");\r\nbackground: url(\"x(y).png\"); }\r\na:hover,\n  {/* c */z-index: 0; content: ''display: grid;/*/ */  color: #123456;  }\n",
+    "php": "@namespace svg url(http://www.w3.org/2000/svg);.y::after{width:0;content:\"0.5 0 #abc\";content:'';margin:0}a:hover,{background:url(a.png);margin:0 0 0 0 0;background:url(x(y).png);background:url(x(y).png)}a:hover,{z-index:0;content:''display:grid;color:#123456}",
+    "rust": "@namespace svg url(http://www.w3.org/2000/svg);.y::after{width:0;content:\"0.5 0px #aabbcc\";content:'';margin:0}a:hover,{background:url(a.png);margin:0 0 0 0 0;background:url(\"x(y).png\");background:url(\"x(y).png\")}a:hover,{z-index:0;content:''display:grid;color:#123456}",
+    "why": "PHP rewrites the units, zeros and colours inside a string; PHP unquotes a url() that stops being a URL token without its quotes"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-079",
+    "input": "@namespace svg url(http://www.w3.org/2000/svg);\r\ndiv > p{\nheight: 0%;/* a\nb */margin: 0 0 0 0;\r\n \n }@supports (display: grid)\n  {.b-c\n    {  padding: 0px 0em 0% 0rem 0ch;}.b-c {\tbackground: url( a.png );\n    color: rgb(0 0 0 / 50%);grid-template-areas: \"a\" \"b\";\ngrid-template-areas: \"a\" \"b\";   }  \n    }  ",
+    "php": "@namespace svg url(http://www.w3.org/2000/svg);div>p{height:0;margin:0}@supports (display:grid){.b-c{padding:0 0 0 0rem 0ch}.b-c{background:url(a.png);color:rgb(0 0 0 / 50%);grid-template-areas:a b;grid-template-areas:a b}}",
+    "rust": "@namespace svg url(http://www.w3.org/2000/svg);div>p{height:0;margin:0}@supports (display:grid){.b-c{padding:0 0 0 0rem 0ch}.b-c{background:url(a.png);color:rgb(0 0 0 / 50%);grid-template-areas:\"a\" \"b\";grid-template-areas:\"a\" \"b\"}}",
+    "why": "PHP unquotes a grid-template-areas value"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-081",
+    "input": "input[type=\"text\"] {\nheight: 0%; color: #123456;\n}\r\n[data-x^=y]\r\n{ font-family: \"Open Sans\";\r\nbackground: url(\"x(y).png\");\n      }@media print\n{\n}\n  /* \"str\" */\ta:hover,{\npadding: .5em 00.5px; }\t",
+    "php": "input[type=text]{height:0;color:#123456}[data-x^=y]{font-family:\"Open Sans\";background:url(x(y).png)}@media print{}a:hover,{padding:.5em .5px}",
+    "rust": "input[type=text]{height:0;color:#123456}[data-x^=y]{font-family:\"Open Sans\";background:url(\"x(y).png\")}@media print{}a:hover,{padding:.5em .5px}",
+    "why": "PHP unquotes a url() that stops being a URL token without its quotes"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-083",
+    "input": "@namespace svg url(http://www.w3.org/2000/svg);\n  -y-  {/* a\nb */ width: 0em;\taspect-ratio: 16 / 9;\n--pos: background-position:0;  }  @layer base {_x{ margin: 0 0 0 0 0;\t }   } @media screen and (max-width: 900px)\n  {\r\n}\n@layer base { \n [data-x^=y]\n  {\ncontent: \"0.5 0px #aabbcc\";\tgap: 1rem  2rem;filter: progid:X.gradient(startColorstr='#80000000');  filter: progid:X.gradient(startColorstr='#80000000');   } div > p  {\n  opacity: 0.50; \n opacity: 0.50; height: 0%;\n     }  } \n ",
+    "php": "@namespace svg url(http://www.w3.org/2000/svg);-y-{width:0;aspect-ratio:16 / 9;--pos:background-position:0 0}@layer base{_x{margin:0 0 0 0 0}}@media screen and (max-width:900px){}@layer base{[data-x^=y]{content:\"0.5 0 #abc\";gap:1rem 2rem;filter:progid:X.gradient(startColorstr='#80000000');filter:progid:X.gradient(startColorstr='#80000000')}div>p{opacity:.50;opacity:.50;height:0}}",
+    "rust": "@namespace svg url(http://www.w3.org/2000/svg);-y-{width:0;aspect-ratio:16 / 9;--pos:background-position:0}@layer base{_x{margin:0 0 0 0 0}}@media screen and (max-width:900px){}@layer base{[data-x^=y]{content:\"0.5 0px #aabbcc\";gap:1rem 2rem;filter:progid:X.gradient(startColorstr='#80000000');filter:progid:X.gradient(startColorstr='#80000000')}div>p{opacity:0.50;opacity:0.50;height:0%}}",
+    "why": "PHP rewrites the units, zeros and colours inside a string; PHP rewrites the value of a custom property"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-085",
+    "input": "@namespace svg url(http://www.w3.org/2000/svg);\n    @media print {\t.B\n  {\tcolor: red !IMPORTANT;\theight: 0%; background: url(//x/y.png);\n }\t}\r\n@supports (display: grid) \n {.b-c  { background: url(\"x(y).png\"); \r\n}\r\n  }@media print{  div > p { \n  }  *\n{font-family: \"Open Sans\";\r\ncolor: #aabbcc; --custom: 0 0;\n    }\n} \n @supports (display: grid)\r\n{ [data-x^=y] \n {\t}\r\n}\n    /*! keep */\ninput[type=\"text\"]\n{\n    color: #aabbcc;width: 0em; \n  }\t",
+    "php": "@namespace svg url(http://www.w3.org/2000/svg);@media print{.B{color:red!IMPORTANT;height:0;background:url(//x/y.png)}}@supports (display:grid){.b-c{background:url(x(y).png)}}@media print{*{font-family:\"Open Sans\";color:#abc;--custom:0}}@supports (display:grid){}/*! keep */\ninput[type=text]{color:#abc;width:0}",
+    "rust": "@namespace svg url(http://www.w3.org/2000/svg);@media print{.B{color:red!IMPORTANT;height:0;background:url(//x/y.png)}}@supports (display:grid){.b-c{background:url(\"x(y).png\")}}@media print{*{font-family:\"Open Sans\";color:#abc;--custom:0 0}}@supports (display:grid){}/*! keep */\ninput[type=\"text\"]{color:#aabbcc;width:0em}",
+    "why": "PHP unquotes a url() that stops being a URL token without its quotes; PHP rewrites the value of a custom property"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-087",
+    "input": ".b-c\n  {width: 10px;grid-template-areas: \"a\" \"b\";\ntop: +0.5px; \n /* it's */ }  .a\n    { /*! keep */gap: 1rem  2rem;  /* it's */  --custom: 0 0;\n  margin: 0 0 0 0 0\n  /*! keep */\tcontent: '';  /*! keep */\r\n} *\n{\r\n } ",
+    "php": ".b-c{width:10px;grid-template-areas:a b;top:+0.5px}.a{/*! keep */gap:1rem 2rem;--custom:0;margin:0 0 0 0 0\n/*! keep */\tcontent:'';/*! keep */}",
+    "rust": ".b-c{width:10px;grid-template-areas:\"a\" \"b\";top:+0.5px}.a{/*! keep */gap:1rem 2rem;--custom:0 0;margin:0 0 0 0 0\n/*! keep */\tcontent:'';/*! keep */}",
+    "why": "PHP rewrites the value of a custom property; PHP unquotes a grid-template-areas value"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-088",
+    "input": "@charset \"UTF-8\"; a[href^=\"http\"] {\n    /* c */color: #123456;\n    height: 0%/*/*/ font-family: 'Lato';/* c */\topacity: 0.50;   } \n a:hover{\r\nfont-family: \"Open Sans\";\nfilter: progid:X.gradient(startColorstr='#80000000');\n \n }\t",
+    "php": "@charset UTF-8;a[href^=http]{color:#123456;height:0 font-family:Lato;opacity:.50}a:hover{font-family:\"Open Sans\";filter:progid:X.gradient(startColorstr='#80000000')}",
+    "rust": "@charset \"UTF-8\";a[href^=http]{color:#123456;height:0 font-family:Lato;opacity:.50}a:hover{font-family:\"Open Sans\";filter:progid:X.gradient(startColorstr='#80000000')}",
+    "why": "PHP unquotes the @charset value"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-091",
+    "input": "@charset 'utf-8';\n.B \n {\t} ",
+    "php": "@charset utf-8;.B{}",
+    "rust": "@charset 'utf-8';.B{}",
+    "why": "PHP unquotes the @charset value"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-092",
+    "input": "@charset 'utf-8';a:hover, {\nopacity: 0.50; \n } \n input[type=\"text\"]\t{\toutline: none;\twidth: calc(100% - 10px);\r\nfont-family: \"Open Sans\";\n  \n}  .a, .b{ /*/ */color: #aabbccdd /*/*/ width: calc(100% - 10px); /* c */}  ",
+    "php": "@charset utf-8;a:hover,{opacity:.50;}input[type=text]{outline:0;width:calc(100% - 10px);font-family:\"Open Sans\"}.a,.b{color:#abcdd width:calc(100% - 10px)}",
+    "rust": "@charset 'utf-8';a:hover,{opacity:.50;}input[type=text]{outline:0;width:calc(100% - 10px);font-family:\"Open Sans\"}.a,.b{color:#aabbccdd width:calc(100% - 10px)}",
+    "why": "PHP unquotes the @charset value; PHP shortens a hex colour with more than six digits"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-093",
+    "input": "@import 'y.css'; a:hover\t{\tbackground: url( a.png );\toutline: none;\tborder: none; \t} .a {\t/* c */ \n transform: translate(0px, 0) \n color: #123456; border: none  \n }\r\n.y::after{\n    color: #aabbccdd;\tbackground-position: 0 0;  margin: 0 0 0 0 0; \n    } ",
+    "php": "@import 'y.css';a:hover{background:url(a.png);outline:0;border:0}.a{transform:translate(0px,0) color:#123456;border:0}.y::after{color:#abcdd;background-position:0 0;margin:0 0 0 0 0}",
+    "rust": "@import 'y.css';a:hover{background:url(a.png);outline:0;border:0}.a{transform:translate(0px,0) color:#123456;border:0}.y::after{color:#aabbccdd;background-position:0 0;margin:0 0 0 0 0}",
+    "why": "PHP shortens a hex colour with more than six digits"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-095",
+    "input": "@import 'y.css';\n.a\n{\n/*! keep */\ttop: +0.5px; width: 10px;--pos: background-position:0;color: #aabbccdd;/*/*/\n  }/* \"str\" */input[type=\"text\"] \n {\n  background: url(\"x(y).png\");\r\n--custom: 0 0;\n  padding: 0px 0em 0% 0rem 0ch; /*! keep */\r\n}\n",
+    "php": "@import 'y.css';.a{/*! keep */\ttop:+0.5px;width:10px;--pos:background-position:0 0;color:#abcdd}input[type=text]{background:url(x(y).png);;--custom:0;padding:0 0 0 0rem 0ch;/*! keep */}",
+    "rust": "@import 'y.css';.a{/*! keep */\ttop:+0.5px;width:10px;--pos:background-position:0;color:#aabbccdd}input[type=text]{background:url(\"x(y).png\");;--custom:0 0;padding:0 0 0 0rem 0ch;/*! keep */}",
+    "why": "PHP shortens a hex colour with more than six digits; PHP unquotes a url() that stops being a URL token without its quotes; PHP rewrites the value of a custom property"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-096",
+    "input": "@charset \"UTF-8\"; .B {\t}\n  /* \"str\" */p + span ~ a , b{\n\r\n} input[type=\"text\"]  {background: url(\"a.png\"); } \n ",
+    "php": "@charset UTF-8;.B{}p + span~a,b{}input[type=text]{background:url(a.png)}",
+    "rust": "@charset \"UTF-8\";.B{}p + span~a,b{}input[type=text]{background:url(a.png)}",
+    "why": "PHP unquotes the @charset value"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-097",
+    "input": "@import 'y.css';@media print\n  { \n}@media (min-width: 600px)\n  { *{  background: url(\"x(y).png\");\n    font-family: \"Open Sans\"; \n height: 0%;height: 0%;  \t}  \n  }\n    /*/*/\r\na[href^=\"http\"] \n {\n  color: #123456;\t\t}  .b-c{ \n }\n  ",
+    "php": "@import 'y.css';@media print{}@media (min-width:600px){*{background:url(x(y).png);font-family:\"Open Sans\";height:0;height:0}}a[href^=http]{color:#123456}",
+    "rust": "@import 'y.css';@media print{}@media (min-width:600px){*{background:url(\"x(y).png\");font-family:\"Open Sans\";height:0;height:0}}a[href^=http]{color:#123456}",
+    "why": "PHP unquotes a url() that stops being a URL token without its quotes"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-099",
+    "input": "@charset \"UTF-8\";\n/* \"str\" */-y-{    }/*! keep */a[href^=\"http\"]\t{ \n    }\tinput[type=\"text\"]{\n  color: #ABCDEF; /*/*/\n    padding: .5em 00.5px\ttransition: margin-right 2s ease-in-out;gap: 1rem  2rem\r\n} ",
+    "php": "@charset UTF-8;-y-{}/*! keep */a[href^=http]{}input[type=text]{color:#ABCDEF;padding:.5em .5px\ttransition:margin-right 2s ease-in-out;gap:1rem 2rem}",
+    "rust": "@charset \"UTF-8\";-y-{}/*! keep */a[href^=http]{}input[type=text]{color:#ABCDEF;padding:.5em .5px\ttransition:margin-right 2s ease-in-out;gap:1rem 2rem}",
+    "why": "PHP unquotes the @charset value"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-100",
+    "input": "a:hover,  {top: +0.5px\n   } a[href^=\"http\"] \n {\n    color: #123456;\n  }\r\n*{ font-family: 'Lato';\tcolor: #aabbccdd; /* it's */\t}.a  {\r\ngrid-template-areas: \"a\" \"b\";\r\nwidth: calc(100% - 10px)margin: 0px;\r\n\t}\r\na:hover,\n{  border: none; opacity: 0.50; \n color: #aabbccdd;  }\n    ",
+    "php": "a:hover,{top:+0.5px}a[href^=http]{color:#123456}*{font-family:Lato;color:#abcdd}.a{grid-template-areas:a b;width:calc(100% - 10px)margin:0}a:hover,{border:0;opacity:.50;color:#abcdd}",
+    "rust": "a:hover,{top:+0.5px}a[href^=http]{color:#123456}*{font-family:Lato;color:#aabbccdd}.a{grid-template-areas:\"a\" \"b\";width:calc(100% - 10px)margin:0}a:hover,{border:0;opacity:.50;color:#aabbccdd}",
+    "why": "PHP shortens a hex colour with more than six digits; PHP unquotes a grid-template-areas value"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-101",
+    "input": "@charset \"UTF-8\";\n  @supports (display: grid)\t{\r\n\r\n}\r\n@media print { \n   }\t",
+    "php": "@charset UTF-8;@supports (display:grid){}@media print{}",
+    "rust": "@charset \"UTF-8\";@supports (display:grid){}@media print{}",
+    "why": "PHP unquotes the @charset value"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-102",
+    "input": "-y- \n {\n  /* a\nb */ \n margin: 0px\n     }.a\n{\ncolor: #aabbccdd;height: 0%;\n    \n    }",
+    "php": "-y-{margin:0}.a{color:#abcdd;height:0}",
+    "rust": "-y-{margin:0}.a{color:#aabbccdd;height:0}",
+    "why": "PHP shortens a hex colour with more than six digits"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-103",
+    "input": "@charset 'utf-8';  @layer base\n{ .a, .b{\nbackground: url(//x/y.png);\r\nborder: none; opacity: 0.50;\n} \n .y::after\n    {\n     \n }\n  \n  }\n  @font-face \n {\n.y::after  {  \t}_x {  color: red !important;\t}\n    \n  } \n ",
+    "php": "@charset utf-8;@layer base{.a,.b{background:url(//x/y.png);border:0;opacity:.50}}@font-face{_x{color:red!important}}",
+    "rust": "@charset 'utf-8';@layer base{.a,.b{background:url(//x/y.png);border:0;opacity:.50}}@font-face{_x{color:red!important}}",
+    "why": "PHP unquotes the @charset value"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-104",
+    "input": "@import url(\"x.css\"); \n .a, .b  {background: url(\"x(y).png\")content: \"\";font-family: 'Figtree', sans-serifopacity: 0.50; \t} p + span ~ a , b { \n font-family: 'Figtree', sans-serif;\n    top: +0.5px;  width: 10px;  \r\n} \n a:hover \n { width: 10px; /* a\nb */\tmargin: 0 0 0 0 0;/* \"str\" */\ncolor: #aabbcc;content: '';\n    /* c */} ",
+    "php": "@import url(x.css);.a,.b{background:url(x(y).png)content:\"\";font-family:Figtree,sans-serifopacity:.50}p + span~a,b{font-family:Figtree,sans-serif;top:+0.5px;width:10px;}a:hover{width:10px;margin:0 0 0 0 0;color:#abc;content:''}",
+    "rust": "@import url(x.css);.a,.b{background:url(\"x(y).png\")content:\"\";font-family:Figtree,sans-serifopacity:.50}p + span~a,b{font-family:Figtree,sans-serif;top:+0.5px;width:10px;}a:hover{width:10px;margin:0 0 0 0 0;color:#abc;content:''}",
+    "why": "PHP unquotes a url() that stops being a URL token without its quotes"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-105",
+    "input": "/*/*/ .x::before\n    {\tbackground: url(\"x(y).png\");\n    --pos: background-position:0;\n  background: url(\"x(y).png\");  \r\n}/* it's */ \n .b-c\t{\r\n/*/*/ content: \"0.5 0px #aabbcc\";\n    opacity: 0.50; \n color: #ABCDEF;\n  }\n  @media print {input[type=\"text\"]\n  {height: 0%;\n  \n}\tdiv > p{ \n color: #aabbcc; color: red !important;\r\n}\t  }\t@supports (display: grid)\n{\n  }\n",
+    "php": ".x::before{background:url(x(y).png);--pos:background-position:0 0;background:url(x(y).png)}.b-c{content:\"0.5 0 #abc\";opacity:.50;color:#ABCDEF}@media print{input[type=text]{height:0}div>p{color:#abc;color:red!important}}@supports (display:grid){}",
+    "rust": ".x::before{background:url(\"x(y).png\");--pos:background-position:0;background:url(\"x(y).png\")}.b-c{content:\"0.5 0px #aabbcc\";opacity:.50;color:#ABCDEF}@media print{input[type=text]{height:0}div>p{color:#abc;color:red!important}}@supports (display:grid){}",
+    "why": "PHP rewrites the units, zeros and colours inside a string; PHP unquotes a url() that stops being a URL token without its quotes; PHP rewrites the value of a custom property"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-106",
+    "input": "@charset 'utf-8';  .B \n {/* it's */\n  background-position: 0;\n  \n  }\t@supports (display: grid){ div > p\r\n{\r\n } \n .y::after\n    {\tbackground-position: 0;\ncontent: \"x y\";color: #ABCDEF;content: '';}  } ",
+    "php": "@charset utf-8;.B{background-position:0 0}@supports (display:grid){.y::after{background-position:0 0;content:\"x y\";color:#ABCDEF;content:''}}",
+    "rust": "@charset 'utf-8';.B{background-position:0 0}@supports (display:grid){.y::after{background-position:0 0;content:\"x y\";color:#ABCDEF;content:''}}",
+    "why": "PHP unquotes the @charset value"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-108",
+    "input": "@import url(\"x.css\");p + span ~ a , b\r\n{\n    \r\n} input[type=\"text\"]\n  {\r\nwidth: 10px; border: none;\nwidth: 10px;\r\n\t} input[type=\"text\"]\n  {\n  /* \"str\" */\twidth: 10px;\tpadding: 0px 0em 0% 0rem 0chmargin: 0 0 0 0 0;\n\n    }\tp + span ~ a , b\n    {color: #123456; background-position: 0; color: #aabbccdd;  \r\n} ",
+    "php": "@import url(x.css);p + span~a,b{}input[type=text]{width:10px;border:0;width:10px}input[type=text]{width:10px;padding:0 0 0 0rem 0chmargin:0 0 0 0 0}p + span~a,b{color:#123456;background-position:0 0;color:#abcdd}",
+    "rust": "@import url(x.css);p + span~a,b{}input[type=text]{width:10px;border:0;width:10px}input[type=text]{width:10px;padding:0 0 0 0rem 0chmargin:0 0 0 0 0}p + span~a,b{color:#123456;background-position:0 0;color:#aabbccdd}",
+    "why": "PHP shortens a hex colour with more than six digits"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-109",
+    "input": "@namespace svg url(http://www.w3.org/2000/svg); /* c */\n#id\r\n{\n  height: 0%;\nmargin: 0 0 0 0 0; \n filter: progid:X.gradient(startColorstr='#80000000');  \n } \n input[type=\"text\"]{\nbackground: url( a.png ); }\n@font-face  {\n} /*/*/ \n *{  width: 10px;\r\ncontent: '';\n  background: url(\"x(y).png\"); \n} \n .b-c{\topacity: 0.50;/* a\nb */ }",
+    "php": "@namespace svg url(http://www.w3.org/2000/svg);#id{height:0;margin:0 0 0 0 0;;filter:progid:X.gradient(startColorstr='#80000000');}input[type=text]{background:url(a.png)}*{width:10px;content:'';background:url(x(y).png);}.b-c{opacity:.50}",
+    "rust": "@namespace svg url(http://www.w3.org/2000/svg);#id{height:0;margin:0 0 0 0 0;;filter:progid:X.gradient(startColorstr='#80000000');}input[type=text]{background:url(a.png)}*{width:10px;content:'';background:url(\"x(y).png\");}.b-c{opacity:.50}",
+    "why": "PHP unquotes a url() that stops being a URL token without its quotes"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-110",
+    "input": "@import 'y.css';a:hover, \n {\tborder: none; \n }\n    .b-c  { \n background-position: 0 0;\n    /*! keep */  }\n  *{ \n margin: 0 0 0 0 0;  /* \"str\" */\tfont-family: 'Lato'; \t}  @media screen and (max-width: 900px){ \n  \n } @layer base\n    {.y::after{\r\ncontent: \"x y\"; --pos: background-position:0;\n    background: url(\"a.png\"); \n padding: .5em 00.5px;\n     }\n  .x::before\n    { background: url( a.png );\r\ncolor: #123456; content: \"x y\";content: \"0.5 0px #aabbcc\";\r\n\n  }\t \n }",
+    "php": "@import 'y.css';a:hover,{border:0}.b-c{background-position:0 0;/*! keep */}*{margin:0 0 0 0 0;font-family:Lato}@media screen and (max-width:900px){}@layer base{.y::after{content:\"x y\";--pos:background-position:0 0;background:url(a.png);padding:.5em .5px}.x::before{background:url(a.png);color:#123456;content:\"x y\";content:\"0.5 0 #abc\"}}",
+    "rust": "@import 'y.css';a:hover,{border:0}.b-c{background-position:0 0;/*! keep */}*{margin:0 0 0 0 0;font-family:Lato}@media screen and (max-width:900px){}@layer base{.y::after{content:\"x y\";--pos:background-position:0;background:url(a.png);padding:.5em .5px}.x::before{background:url(a.png);color:#123456;content:\"x y\";content:\"0.5 0px #aabbcc\"}}",
+    "why": "PHP rewrites the units, zeros and colours inside a string; PHP rewrites the value of a custom property"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-111",
+    "input": "@charset 'utf-8';\t/* \"str\" */.y::after {\r\n/*! keep */ outline: none \n  }div > p  { padding: 0px 0em 0% 0rem 0ch;\r\n\n    }\na:hover,{\tfont-family: 'Lato';  width: 10px;\ngap: 1rem  2rem;\n  /* a\nb */ gap: 1rem  2rem\n\n} ",
+    "php": "@charset utf-8;.y::after{/*! keep */ outline:none}div>p{padding:0 0 0 0rem 0ch}a:hover,{font-family:Lato;width:10px;gap:1rem 2rem;gap:1rem 2rem}",
+    "rust": "@charset 'utf-8';.y::after{/*! keep */ outline:none}div>p{padding:0 0 0 0rem 0ch}a:hover,{font-family:Lato;width:10px;gap:1rem 2rem;gap:1rem 2rem}",
+    "why": "PHP unquotes the @charset value"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-112",
+    "input": "@import url(\"x.css\");#id \n {\n/* \"str\" */\tgrid-template-areas: \"a\" \"b\"; filter: progid:X.gradient(startColorstr='#80000000') \n \n    } div > p\n{\r\ncolor: #ABCDEF;\nopacity: 0.50;\n    color: red !IMPORTANT;   \n }  a[href^=\"http\"]\n  {\n/* it's */ }\n",
+    "php": "@import url(x.css);#id{grid-template-areas:a b;filter:progid:X.gradient(startColorstr='#80000000')}div>p{color:#ABCDEF;opacity:.50;color:red!IMPORTANT;}",
+    "rust": "@import url(x.css);#id{grid-template-areas:\"a\" \"b\";filter:progid:X.gradient(startColorstr='#80000000')}div>p{color:#ABCDEF;opacity:.50;color:red!IMPORTANT;}",
+    "why": "PHP unquotes a grid-template-areas value"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-115",
+    "input": "@charset 'utf-8';\r\na:hover,\r\n{\r\ncolor: #aabbccdd;content: '';\r\n\n    } a[href^=\"http\"] {\ntransition: margin-right 2s ease-in-out;  \n  }\n  @keyframes x  {.x::before\n  {opacity: 0.50; margin: 0 0 0 0; transform: translate(0px, 0);\n  filter: progid:X.gradient(startColorstr='#80000000'); \n }\ta:hover,\r\n{\ncolor: red !IMPORTANT; aspect-ratio: 16 / 9;\t}\n\n}\t",
+    "php": "@charset utf-8;a:hover,{color:#abcdd;content:''}a[href^=http]{transition:margin-right 2s ease-in-out}@keyframes x{.x::before{opacity:.50;margin:0;transform:translate(0px,0);filter:progid:X.gradient(startColorstr='#80000000')}a:hover,{color:red!IMPORTANT;aspect-ratio:16 / 9}}",
+    "rust": "@charset 'utf-8';a:hover,{color:#aabbccdd;content:''}a[href^=http]{transition:margin-right 2s ease-in-out}@keyframes x{.x::before{opacity:.50;margin:0;transform:translate(0px,0);filter:progid:X.gradient(startColorstr='#80000000')}a:hover,{color:red!IMPORTANT;aspect-ratio:16 / 9}}",
+    "why": "PHP unquotes the @charset value; PHP shortens a hex colour with more than six digits"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-118",
+    "input": "@charset \"UTF-8\"; [data-x^=y]\n    {\r\n/* \"str\" */gap: 1rem  2rem;/*/*/ \n content: '';\n  \t}.a{\n  color: #aabbcc;\t\n  }\n    .a, .b\r\n{ \n font-family: \"Open Sans\";\r\n/* \"str\" */  }  ",
+    "php": "@charset UTF-8;[data-x^=y]{gap:1rem 2rem;content:''}.a{color:#abc;}.a,.b{font-family:\"Open Sans\";}",
+    "rust": "@charset \"UTF-8\";[data-x^=y]{gap:1rem 2rem;content:''}.a{color:#abc;}.a,.b{font-family:\"Open Sans\";}",
+    "why": "PHP unquotes the @charset value"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-119",
+    "input": "@import 'y.css';\n  #id\r\n{ background-position: 0 0;--custom: 0 0;\r\nborder: none; }\n.b-c{\r\n}\n  @keyframes x\t{  }@layer base{\r\n_x\n  { \n margin: 0px;\n  padding: .5em 00.5px;   }\r\n.a, .b\n  {\ncontent: \"\"; \r\n} } @media screen and (max-width: 900px)\n  {\n  div > p \n {  \n }a[href^=\"http\"]\n    { \n gap: 1rem  2rem; width: 0em;\tpadding: 0px 0em 0% 0rem 0ch;\r\n\n}  \n }",
+    "php": "@import 'y.css';#id{background-position:0 0;--custom:0;border:0}@keyframes x{}@layer base{_x{margin:0;padding:.5em .5px}.a,.b{content:\"\"}}@media screen and (max-width:900px){a[href^=http]{gap:1rem 2rem;width:0;padding:0 0 0 0rem 0ch}}",
+    "rust": "@import 'y.css';#id{background-position:0 0;--custom:0 0;border:0}@keyframes x{}@layer base{_x{margin:0;padding:.5em .5px}.a,.b{content:\"\"}}@media screen and (max-width:900px){a[href^=http]{gap:1rem 2rem;width:0;padding:0 0 0 0rem 0ch}}",
+    "why": "PHP rewrites the value of a custom property"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-120",
+    "input": "p + span ~ a , b \n {content: \"0.5 0px #aabbcc\";height: 0%;  /*! keep */\r\n} \n .B{\n  /*/*/ padding: .5em 00.5px;  padding: 0px 0em 0% 0rem 0ch; outline: none;padding: 0px 0em 0% 0rem 0ch; \n  }\n  /* \"str\" */  div > p\n  {\n  \t}\n    ",
+    "php": "p + span~a,b{content:\"0.5 0 #abc\";height:0;/*! keep */}.B{padding:.5em .5px;padding:0 0 0 0rem 0ch;outline:0;padding:0 0 0 0rem 0ch}",
+    "rust": "p + span~a,b{content:\"0.5 0px #aabbcc\";height:0;/*! keep */}.B{padding:.5em .5px;padding:0 0 0 0rem 0ch;outline:0;padding:0 0 0 0rem 0ch}",
+    "why": "PHP rewrites the units, zeros and colours inside a string"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-122",
+    "input": "@namespace svg url(http://www.w3.org/2000/svg);[data-x^=y]\r\n{\r\nflex: 1 1 0.000;\n    } .y::after\n    {--custom: 0 0;\n    content: \"0.5 0px #aabbcc\";color: rgb(0 0 0 / 50%);\tpadding: 0px 0em 0% 0rem 0ch;\n\t}\ta:hover,\n{ /* \"str\" */margin: 0 0 0 0 0;outline: none\t \n } .b-c\r\n{  background: url(\"a.png\");\n  color: #ABCDEF;\t \n }-y-  { font-family: 'Figtree', sans-serif; \n /* it's */color: #123456;/*/ */  padding: 0px 0em 0% 0rem 0ch; }\t",
+    "php": "@namespace svg url(http://www.w3.org/2000/svg);[data-x^=y]{flex:1 1 .000}.y::after{--custom:0;content:\"0.5 0 #abc\";color:rgb(0 0 0 / 50%);padding:0 0 0 0rem 0ch}a:hover,{margin:0 0 0 0 0;outline:0}.b-c{background:url(a.png);color:#ABCDEF}-y-{font-family:Figtree,sans-serif;color:#123456;padding:0 0 0 0rem 0ch}",
+    "rust": "@namespace svg url(http://www.w3.org/2000/svg);[data-x^=y]{flex:1 1 .000}.y::after{--custom:0 0;content:\"0.5 0px #aabbcc\";color:rgb(0 0 0 / 50%);padding:0 0 0 0rem 0ch}a:hover,{margin:0 0 0 0 0;outline:0}.b-c{background:url(a.png);color:#ABCDEF}-y-{font-family:Figtree,sans-serif;color:#123456;padding:0 0 0 0rem 0ch}",
+    "why": "PHP rewrites the units, zeros and colours inside a string; PHP rewrites the value of a custom property"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-124",
+    "input": ".b-c\n  {\n    opacity: 0.50; \n filter: progid:X.gradient(startColorstr='#80000000');\nmargin: 0 0 0 0; \n \n  }@supports (display: grid){ \n [data-x^=y]{\t }  -y-\t{ \n filter: progid:X.gradient(startColorstr='#80000000');\r\nopacity: 0.50;content: \"\";\r\n\t}  \n  }\r\n@media (min-width: 600px)\n  { \n .y::after  {\n    content: \"0.5 0px #aabbcc\"; background: url( a.png );\n  }\r\n.a, .b  {z-index: 0;\r\nheight: 0%;}\n }\n@media screen and (max-width: 900px){  input[type=\"text\"] {\naspect-ratio: 16 / 9; display: grid;\ncolor: #ABCDEF; \n \t} \n  }\t",
+    "php": ".b-c{opacity:.50;filter:progid:X.gradient(startColorstr='#80000000');margin:0}@supports (display:grid){-y-{filter:progid:X.gradient(startColorstr='#80000000');opacity:.50;content:\"\"}}@media (min-width:600px){.y::after{content:\"0.5 0 #abc\";background:url(a.png)}.a,.b{z-index:0;height:0}}@media screen and (max-width:900px){input[type=text]{aspect-ratio:16 / 9;display:grid;color:#ABCDEF}}",
+    "rust": ".b-c{opacity:.50;filter:progid:X.gradient(startColorstr='#80000000');margin:0}@supports (display:grid){-y-{filter:progid:X.gradient(startColorstr='#80000000');opacity:.50;content:\"\"}}@media (min-width:600px){.y::after{content:\"0.5 0px #aabbcc\";background:url(a.png)}.a,.b{z-index:0;height:0}}@media screen and (max-width:900px){input[type=text]{aspect-ratio:16 / 9;display:grid;color:#ABCDEF}}",
+    "why": "PHP rewrites the units, zeros and colours inside a string"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-125",
+    "input": "@charset 'utf-8';\r\na[href^=\"http\"] \n {  \n } .y::after {\n    width: 0em; \n}\n    /* it's */\r\na:hover\n  { /* it's */ z-index: 0;\n/*/*/\r\n}\n    ",
+    "php": "@charset utf-8;a[href^=http]{}.y::after{width:0;}a:hover{z-index:0}",
+    "rust": "@charset 'utf-8';a[href^=http]{}.y::after{width:0;}a:hover{z-index:0}",
+    "why": "PHP unquotes the @charset value"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-126",
+    "input": "@charset 'utf-8';\n  a:hover,\n    {  display: grid;  background: url( a.png );\n    \n}\r\n.B\r\n{\n    /* it's */\r\n}\t#id\r\n{\n  /*/ */width: 10px;\nbackground: url( a.png );\tborder-top: none;\nbackground: url(\"x(y).png\");\t\t}@font-face { .a, .b\n    {\n  flex: 1 1 0.000;\n  width: calc(100% - 10px);\t} \n .b-c{  background: url(//x/y.png);  \t}\n   \n }\n  @media print \n {div > p\n{background-position: 0; content: \"x y\"; font-family: \"Open Sans\";  \n  } \n  }",
+    "php": "@charset utf-8;a:hover,{display:grid;background:url(a.png)}#id{width:10px;background:url(a.png);border-top:none;background:url(x(y).png)}@font-face{.a,.b{flex:1 1 .000;width:calc(100% - 10px)}.b-c{background:url(//x/y.png)}}@media print{div>p{background-position:0 0;content:\"x y\";font-family:\"Open Sans\"}}",
+    "rust": "@charset 'utf-8';a:hover,{display:grid;background:url(a.png)}#id{width:10px;background:url(a.png);border-top:none;background:url(\"x(y).png\")}@font-face{.a,.b{flex:1 1 .000;width:calc(100% - 10px)}.b-c{background:url(//x/y.png)}}@media print{div>p{background-position:0 0;content:\"x y\";font-family:\"Open Sans\"}}",
+    "why": "PHP unquotes the @charset value; PHP unquotes a url() that stops being a URL token without its quotes"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-127",
+    "input": "@charset 'utf-8';\n/* c */ [data-x^=y]\n  {\nbackground-position: 0;/* it's */ margin: 0 0 0 0;\t/*/ */  gap: 1rem  2rem;content: \"x y\";\r\n/* it's */} -y- {color: red !important;}\n  .B\r\n{margin: 0px;\t--pos: background-position:0; display: grid;\n  background-position: 0;\n  }",
+    "php": "@charset utf-8;[data-x^=y]{background-position:0 0;margin:0;gap:1rem 2rem;content:\"x y\"}-y-{color:red!important}.B{margin:0;--pos:background-position:0 0;display:grid;background-position:0 0}",
+    "rust": "@charset 'utf-8';[data-x^=y]{background-position:0 0;margin:0;gap:1rem 2rem;content:\"x y\"}-y-{color:red!important}.B{margin:0;--pos:background-position:0;display:grid;background-position:0 0}",
+    "why": "PHP unquotes the @charset value; PHP rewrites the value of a custom property"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-129",
+    "input": "@charset \"UTF-8\";\r\n@layer base {\n    \n    }\n",
+    "php": "@charset UTF-8;@layer base{}",
+    "rust": "@charset \"UTF-8\";@layer base{}",
+    "why": "PHP unquotes the @charset value"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-130",
+    "input": "@import 'y.css';a:hover,\t{\n    color: #ABCDEFmargin: 0 0 0 0 0;width: 10px \n \n} \n .B\n{\t  }\n    .b-c { /* a\nb */ background-position: 0 0 \n /*/ */\tcontent: \"0.5 0px #aabbcc\"; /* a\nb */\t}input[type=\"text\"]\n    { gap: 1rem  2rem;\nmargin: 0 0 0 0 \n background: url(\"a.png\"); \n /* \"str\" */  top: +0.5px;\n   }",
+    "php": "@import 'y.css';a:hover,{color:#ABCDEFmargin:0 0 0 0 0;width:10px}.b-c{background-position:0 0 content:\"0.5 0 #abc\"}input[type=text]{gap:1rem 2rem;margin:0 0 0 0 background:url(a.png);top:+0.5px}",
+    "rust": "@import 'y.css';a:hover,{color:#ABCDEFmargin:0 0 0 0 0;width:10px}.b-c{background-position:0 0 content:\"0.5 0px #aabbcc\"}input[type=text]{gap:1rem 2rem;margin:0 0 0 0 background:url(a.png);top:+0.5px}",
+    "why": "PHP rewrites the units, zeros and colours inside a string"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-133",
+    "input": "@namespace svg url(http://www.w3.org/2000/svg); a[href^=\"http\"]{  border: none  background: url(\"a.png\");\t}\n    .B{ \n    }\t/*/ */\r\n_x\n    { /* \"str\" */ \n color: red !IMPORTANT;\t/* it's */\t}\np + span ~ a , b{background-position: 0;  border: none background: url(\"x(y).png\");\n    background: url(//x/y.png)   }\r\n",
+    "php": "@namespace svg url(http://www.w3.org/2000/svg);a[href^=http]{border:none background:url(a.png)}_x{color:red!IMPORTANT}p + span~a,b{background-position:0 0;border:none background:url(x(y).png);background:url(//x/y.png)}",
+    "rust": "@namespace svg url(http://www.w3.org/2000/svg);a[href^=http]{border:none background:url(a.png)}_x{color:red!IMPORTANT}p + span~a,b{background-position:0 0;border:none background:url(\"x(y).png\");background:url(//x/y.png)}",
+    "why": "PHP unquotes a url() that stops being a URL token without its quotes"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-134",
+    "input": "@namespace svg url(http://www.w3.org/2000/svg); .a, .b\n  {\n    opacity: 0.50;border-top: none; width: 0em;\r\n  }\n  @media screen and (max-width: 900px) {\t.b-c\n    {\n }a[href^=\"http\"]\t{width: calc(100% - 10px);  content: \"0.5 0px #aabbcc\";\n  background-position: 0; }  }\t",
+    "php": "@namespace svg url(http://www.w3.org/2000/svg);.a,.b{opacity:.50;border-top:none;width:0}@media screen and (max-width:900px){a[href^=http]{width:calc(100% - 10px);content:\"0.5 0 #abc\";background-position:0 0}}",
+    "rust": "@namespace svg url(http://www.w3.org/2000/svg);.a,.b{opacity:.50;border-top:none;width:0}@media screen and (max-width:900px){a[href^=http]{width:calc(100% - 10px);content:\"0.5 0px #aabbcc\";background-position:0 0}}",
+    "why": "PHP rewrites the units, zeros and colours inside a string"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-135",
+    "input": "@charset \"UTF-8\";.y::after{ transition: margin-right 2s ease-in-out\tbackground-position: 0;\n}\r\n",
+    "php": "@charset UTF-8;.y::after{transition:margin-right 2s ease-in-out\tbackground-position:0 0}",
+    "rust": "@charset \"UTF-8\";.y::after{transition:margin-right 2s ease-in-out\tbackground-position:0 0}",
+    "why": "PHP unquotes the @charset value"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-136",
+    "input": "@import url(\"x.css\"); #id \n {/*/ */\nbackground-position: 0 0\n/*/*/\n  width: 10px;\n/* it's */\r\nfont-family: \"Open Sans\";/*! keep */\r\ncolor: red !important;}\n  @keyframes x\n{ \n p + span ~ a , b\n  {\ncontent: \"\"; content: \"0.5 0px #aabbcc\"; width: 10px;\r\n} \n}",
+    "php": "@import url(x.css);#id{background-position:0 0\nwidth:10px;font-family:\"Open Sans\";/*! keep */\rcolor:red!important}@keyframes x{p + span~a,b{content:\"\";content:\"0.5 0 #abc\";width:10px}}",
+    "rust": "@import url(x.css);#id{background-position:0 0\nwidth:10px;font-family:\"Open Sans\";/*! keep */\rcolor:red!important}@keyframes x{p + span~a,b{content:\"\";content:\"0.5 0px #aabbcc\";width:10px}}",
+    "why": "PHP rewrites the units, zeros and colours inside a string"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-138",
+    "input": "@charset 'utf-8'; .b-c\n  {/*! keep */\tborder-top: none;\n  /* c */\tcolor: #aabbcc;/*! keep */\ttransform: translate(0px, 0); \n  } @font-face{\n  .a \n {\r\n  } [data-x^=y] \n {\nmargin: 0 0 0 0 0;\nflex: 1 1 0.000;  --custom: 0 0;\n    \r\n}\t}@layer base\n{   \n }",
+    "php": "@charset utf-8;.b-c{/*! keep */\tborder-top:none;color:#abc;/*! keep */\ttransform:translate(0px,0)}@font-face{[data-x^=y]{margin:0 0 0 0 0;flex:1 1 .000;--custom:0}}@layer base{}",
+    "rust": "@charset 'utf-8';.b-c{/*! keep */\tborder-top:none;color:#abc;/*! keep */\ttransform:translate(0px,0)}@font-face{[data-x^=y]{margin:0 0 0 0 0;flex:1 1 .000;--custom:0 0}}@layer base{}",
+    "why": "PHP unquotes the @charset value; PHP rewrites the value of a custom property"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-140",
+    "input": "@charset 'utf-8';\n  a[href^=\"http\"]  {opacity: 0.50; \n transform: translate(0px, 0); --pos: background-position:0;\n    }@media (min-width: 600px)\t{ \n a:hover\n  {transform: translate(0px, 0);\n    height: 0%;\r\n} a[href^=\"http\"]\r\n{\n      } \n    } @media screen and (max-width: 900px) \n {\t*\t{\nmargin: 0 0 0 0;\n    color: #aabbcc;\t\r\n}  }  @font-face\n    {.y::after {\r\n\r\n} \n a[href^=\"http\"]\n  {\n  --pos: background-position:0;\tgrid-template-areas: \"a\" \"b\";\n   }  \n    } ",
+    "php": "@charset utf-8;a[href^=http]{opacity:.50;transform:translate(0px,0);--pos:background-position:0 0}@media (min-width:600px){a:hover{transform:translate(0px,0);height:0}}@media screen and (max-width:900px){*{margin:0;color:#abc}}@font-face{a[href^=http]{--pos:background-position:0 0;grid-template-areas:a b}}",
+    "rust": "@charset 'utf-8';a[href^=http]{opacity:.50;transform:translate(0px,0);--pos:background-position:0}@media (min-width:600px){a:hover{transform:translate(0px,0);height:0%}}@media screen and (max-width:900px){*{margin:0 0 0 0;color:#aabbcc}}@font-face{a[href^=\"http\"]{--pos:background-position:0;grid-template-areas:\"a\" \"b\"}}",
+    "why": "PHP unquotes the @charset value; PHP rewrites the value of a custom property; PHP unquotes a grid-template-areas value"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-142",
+    "input": "@charset 'utf-8'; .y::after \n {\r\ncontent: \"\";\n    \n    }\r\n@media (min-width: 600px)\r\n{   }\n@keyframes x {  .a, .b\t{ border: none;   }  \n  }\n    /* a\nb */ p + span ~ a , b \n {\nbackground: url(//x/y.png);\tcontent: \"0.5 0px #aabbcc\";  background: url( a.png );\n  \n    } \n ",
+    "php": "@charset utf-8;.y::after{content:\"\"}@media (min-width:600px){}@keyframes x{.a,.b{border:0}}p + span~a,b{background:url(//x/y.png);content:\"0.5 0 #abc\";background:url(a.png)}",
+    "rust": "@charset 'utf-8';.y::after{content:\"\"}@media (min-width:600px){}@keyframes x{.a,.b{border:0}}p + span~a,b{background:url(//x/y.png);content:\"0.5 0px #aabbcc\";background:url(a.png)}",
+    "why": "PHP unquotes the @charset value; PHP rewrites the units, zeros and colours inside a string"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-143",
+    "input": "@namespace svg url(http://www.w3.org/2000/svg);\r\n@media screen and (max-width: 900px){\n  -y- {\t\n  } .B\n{ \r\n}\t\t}\n@media print \n {\ninput[type=\"text\"]  { \n  } _x{\n  border: none; \n width: 0em;\ntop: +0.5px;\ncolor: red !important;\r\n\n  } \n}@supports (display: grid) {\n    a:hover,{  --pos: background-position:0;\r\npadding: .5em 00.5px; \n \n  }\t\n  }  @supports (display: grid)  {\r\n[data-x^=y]\t{} \n a[href^=\"http\"]\n  { \n  \n }\r\n \n }@media print{\np + span ~ a , b\n  { \t}\n.a{ content: \"0.5 0px #aabbcc\";grid-template-areas: \"a\" \"b\"; \n}\r\n \n }",
+    "php": "@namespace svg url(http://www.w3.org/2000/svg);@media screen and (max-width:900px){.B{}}@media print{_x{border:0;width:0;top:+0.5px;color:red!important}}@supports (display:grid){a:hover,{--pos:background-position:0 0;padding:.5em .5px}}@supports (display:grid){a[href^=http]{}}@media print{p + span~a,b{}.a{content:\"0.5 0 #abc\";grid-template-areas:a b}}",
+    "rust": "@namespace svg url(http://www.w3.org/2000/svg);@media screen and (max-width:900px){.B{}}@media print{_x{border:0;width:0;top:+0.5px;color:red!important}}@supports (display:grid){a:hover,{--pos:background-position:0;padding:.5em .5px}}@supports (display:grid){a[href^=http]{}}@media print{p + span~a,b{}.a{content:\"0.5 0px #aabbcc\";grid-template-areas:\"a\" \"b\"}}",
+    "why": "PHP rewrites the units, zeros and colours inside a string; PHP rewrites the value of a custom property; PHP unquotes a grid-template-areas value"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-145",
+    "input": "@import 'y.css';\n  a:hover {\n  /* it's */ \n }  .x::before\r\n{/* \"str\" */\ncolor: red !important; transition: margin-right 2s ease-in-out;\n    --custom: 0 0;\r\n/* c */\r\n}  a:hover  { height: 0%; \n /*! keep */ content: \"\"; \n} \n ",
+    "php": "@import 'y.css';a:hover{}.x::before{color:red!important;transition:margin-right 2s ease-in-out;--custom:0}a:hover{height:0;/*! keep */ content:\"\"}",
+    "rust": "@import 'y.css';a:hover{}.x::before{color:red!important;transition:margin-right 2s ease-in-out;--custom:0 0}a:hover{height:0%;/*! keep */ content:\"\"}",
+    "why": "PHP rewrites the value of a custom property"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-146",
+    "input": "@import url(\"x.css\"); a[href^=\"http\"]\n{\t}\n    #id  { }\r\n.B \n {\n  /*/ */color: #ABCDEF\r\ngrid-template-areas: \"a\" \"b\"; color: #ABCDEF width: 10px; } \n .y::after  {  margin: 0px;\n    transition: margin-right 2s ease-in-out;\n  --custom: 0 0; \n    }\n  p + span ~ a , b  {\n    /*/*/color: #ABCDEF\r\ncontent: \"x y\";   \n }\n    ",
+    "php": "@import url(x.css);a[href^=http]{}.B{color:#ABCDEF\rgrid-template-areas:a b;color:#ABCDEF width:10px}.y::after{margin:0;transition:margin-right 2s ease-in-out;--custom:0}p + span~a,b{color:#ABCDEF\rcontent:\"x y\"}",
+    "rust": "@import url(x.css);a[href^=http]{}.B{color:#ABCDEF\rgrid-template-areas:\"a\" \"b\";color:#ABCDEF width:10px}.y::after{margin:0;transition:margin-right 2s ease-in-out;--custom:0 0}p + span~a,b{color:#ABCDEF\rcontent:\"x y\"}",
+    "why": "PHP rewrites the value of a custom property; PHP unquotes a grid-template-areas value"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-147",
+    "input": "a[href^=\"http\"]\r\n{padding: .5em 00.5px;\r\n\r\n} -y- \n {\tmargin: 0 0 0 0 0;\tbackground-position: 0;\tcontent: \"0.5 0px #aabbcc\";  \n } a[href^=\"http\"] \n {\tbackground: url( a.png ); /* \"str\" */\n    opacity: 0.50;/* c */ \n margin: 0px; \n } \n ",
+    "php": "a[href^=http]{padding:.5em .5px}-y-{margin:0 0 0 0 0;background-position:0 0;content:\"0.5 0 #abc\"}a[href^=http]{background:url(a.png);opacity:.50;margin:0}",
+    "rust": "a[href^=http]{padding:.5em .5px}-y-{margin:0 0 0 0 0;background-position:0 0;content:\"0.5 0px #aabbcc\"}a[href^=http]{background:url(a.png);opacity:.50;margin:0}",
+    "why": "PHP rewrites the units, zeros and colours inside a string"
+  },
+  {
+    "group": "random-css",
+    "guard": "D10",
+    "id": "random-css-149",
+    "input": "@import 'y.css';a:hover{ \n border-top: none;\t} /* it's */ \n a[href^=\"http\"]\t{\n  font-family: 'Lato'\n  /* \"str\" */\tcolor: red !IMPORTANT;\ncolor: #aabbccdd; \n \r\n}  @layer base\n  {\n}\r\n@keyframes x{\n     \n }\n  ",
+    "php": "@import 'y.css';a:hover{border-top:none}a[href^=http]{font-family:Lato\ncolor:red!IMPORTANT;color:#abcdd}@layer base{}@keyframes x{}",
+    "rust": "@import 'y.css';a:hover{border-top:none}a[href^=http]{font-family:Lato\ncolor:red!IMPORTANT;color:#aabbccdd}@layer base{}@keyframes x{}",
+    "why": "PHP shortens a hex colour with more than six digits"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D8",
+    "id": "random-javascript-000",
+    "input": "export const I = 2 var z = \"not // a\"\n  var e = 0.5 + 1e3\n/* a\nb */\n  x++\n(y) a?.b?.[c]?.(d)\n",
+    "php": "export const I=2 var z=\"not;var e=0.5+1e3;x++;(y)a?.b?.[c]?.(d);",
+    "rust": "export const I=2 var z=\"not // a\";var e=0.5+1e3;x++;(y)a?.b?.[c]?.(d);",
+    "why": "PHP rewrites the inside of a string"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7, D8",
+    "id": "random-javascript-001",
+    "input": "x = y\n  .z()\n  .w();\nvar F = {a:1};\nconst s = `x ${ y + z } w`;\r\nfunction h() {\n  return\n  {a: 1}\n}\nvar H = a\n=> a;;\n",
+    "php": "x=y.z().w();var F={a:1};const s=`x ${y+z}w`;function h(){return{a:1}}var H=a=>a;;",
+    "rust": "x=y.z().w();var F={a:1};const s=`x ${y+z} w`;function h(){return\n{a:1}}var H=a=>a;;",
+    "why": "PHP removes a line break that automatic semicolon insertion needs; PHP rewrites the inside of a template literal"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7, D8",
+    "id": "random-javascript-002",
+    "input": "var D = \"a;}b\";\n// between\n// c\nvar w = x++ + y;\r\nconst c = \"s\";;\r\n",
+    "php": "var D=\"a}b\";var w=x+++y;const c=\"s\";;",
+    "rust": "var D=\"a;}b\";var w=x++ +y;const c=\"s\";;",
+    "why": "PHP joins two + or - signs; PHP rewrites the inside of a string"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D8",
+    "id": "random-javascript-008",
+    "input": "// line https://x.y/z\nvar a = 1\n\nvar L = 'a\\\\b'\n  const {a, b} = o const q = `tpl ${x} end`\n",
+    "php": "var a=1;var L='a\\\\b';const{a,b}=o const q=`tpl ${x}end`;",
+    "rust": "var a=1;var L='a\\\\b';const{a,b}=o const q=`tpl ${x} end`;",
+    "why": "PHP rewrites the inside of a template literal"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-010",
+    "input": "var f = 1 .toString();\n  ",
+    "php": "var f=1.toString();",
+    "rust": "var f=1 .toString();",
+    "why": "PHP joins a number and the dot after it"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-013",
+    "input": "let M = - -1\n  ",
+    "php": "let M=--1;",
+    "rust": "let M=- -1;",
+    "why": "PHP joins two + or - signs"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-014",
+    "input": "let M = - -1\r\nvar B = /a\\/b/\n\nfunction h() {\n  return\n  {a: 1}\n}\n",
+    "php": "let M=--1;var B=/a\\/b/;function h(){return{a:1}};",
+    "rust": "let M=- -1;var B=/a\\/b/;function h(){return\n{a:1}};",
+    "why": "PHP joins two + or - signs; PHP removes a line break that automatic semicolon insertion needs"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-015",
+    "input": "function g(a,\nb) {\n  return a - -b\n}\n/re[a-z]+/g.test(s)\n\nexport const I = 2\n",
+    "php": "function g(a,b){return a--b};/re[a-z]+/g.test(s);export const I=2;",
+    "rust": "function g(a,b){return a- -b};/re[a-z]+/g.test(s);export const I=2;",
+    "why": "PHP joins two + or - signs"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D8",
+    "id": "random-javascript-016",
+    "input": "class A { #x = 1; m() { return this.#x; } }\nvar H = a\n=> a;\n\nvar D = \"a;}b\";\r\n obj[\"k2\"];\nvar z = \"not // a\";\n",
+    "php": "class A{#x=1;m(){return this.#x}}var H=a=>a;var D=\"a}b\";obj.k2;var z=\"not // a\";",
+    "rust": "class A{#x=1;m(){return this.#x}}var H=a=>a;var D=\"a;}b\";obj.k2;var z=\"not // a\";",
+    "why": "PHP rewrites the inside of a string"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D8",
+    "id": "random-javascript-017",
+    "input": "class A { #x = 1 m() { return this.#x } }\n\nconst s = `x ${ y + z } w`\n  ",
+    "php": "class A{#x=1 m(){return this.#x}};const s=`x ${y+z}w`;",
+    "rust": "class A{#x=1 m(){return this.#x}};const s=`x ${y+z} w`;",
+    "why": "PHP rewrites the inside of a template literal"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D8",
+    "id": "random-javascript-019",
+    "input": "const r = `a\n  b`\n",
+    "php": "const r=`a  b`;",
+    "rust": "const r=`a\n  b`;",
+    "why": "PHP rewrites the inside of a template literal"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D8",
+    "id": "random-javascript-021",
+    "input": "#!/usr/bin/env node\nobj['key']\r\nx = y ?? z\r\nconst q = `tpl ${x} end`\n",
+    "php": "#!/usr/bin/env node;obj.key;x=y??z;const q=`tpl ${x}end`;",
+    "rust": "#!/usr/bin/env node;obj.key;x=y??z;const q=`tpl ${x} end`;",
+    "why": "PHP rewrites the inside of a template literal"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-023",
+    "input": "obj[\"k2\"];\n\nvar w = x++ + y;\n var H = a\n=> a;\r\n/*@cc_on x @*/;\n\nconst {a, b} = o;\n  x = y\n  .z()\n  .w();;\n\n",
+    "php": "obj.k2;var w=x+++y;var H=a=>a;/*@cc_on x @*/;const{a,b}=o;x=y.z().w();;",
+    "rust": "obj.k2;var w=x++ +y;var H=a=>a;/*@cc_on x @*/;const{a,b}=o;x=y.z().w();;",
+    "why": "PHP joins two + or - signs"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-024",
+    "input": " typeof x === 'string'\n// between\nvar f = 1 .toString();;\r\n",
+    "php": "typeof x==='string'\nvar f=1.toString();;",
+    "rust": "typeof x==='string'\nvar f=1 .toString();;",
+    "why": "PHP joins a number and the dot after it"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-025",
+    "input": "var A = 'a/*b*/c';;\n\nb\n\"c\"\n   new Date().getTime();\nvar p = {'if': 1, '2': 2, 'a-b': 3};\n\n// line https://x.y/z\n  var p = {'if': 1, '2': 2, 'a-b': 3};\n",
+    "php": "var A='a/*b*/c';;b\"c\"new Date().getTime();var p={if:1,2:2,'a-b':3};var p={if:1,2:2,'a-b':3};",
+    "rust": "var A='a/*b*/c';;b\n\"c\"new Date().getTime();var p={if:1,2:2,'a-b':3};var p={if:1,2:2,'a-b':3};",
+    "why": "PHP removes a line break that automatic semicolon insertion needs"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D8",
+    "id": "random-javascript-026",
+    "input": "// c\na?.b?.[c]?.(d)\n// between\nconst s = `x ${ y + z } w`\r\nx++\n(y)\n/re[a-z]+/g.test(s)\n\nn[0]['x']\n// c\nconst s = `x ${ y + z } w`\n",
+    "php": "a?.b?.[c]?.(d);const s=`x ${y+z}w`;x++;(y);/re[a-z]+/g.test(s);n[0].x;const s=`x ${y+z}w`;",
+    "rust": "a?.b?.[c]?.(d);const s=`x ${y+z} w`;x++;(y);/re[a-z]+/g.test(s);n[0].x;const s=`x ${y+z} w`;",
+    "why": "PHP rewrites the inside of a template literal"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D8",
+    "id": "random-javascript-028",
+    "input": "const s = `x ${ y + z } w`;\n// between\nreturn;\nvar F = {a:1};\nvar o = {'a': 1, 'b': 2};;\r\nx = y\n  .z()\n  .w();\n  ",
+    "php": "const s=`x ${y+z}w`;return;var F={a:1};var o={a:1,b:2};;x=y.z().w();",
+    "rust": "const s=`x ${y+z} w`;return;var F={a:1};var o={a:1,b:2};;x=y.z().w();",
+    "why": "PHP rewrites the inside of a template literal"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D8",
+    "id": "random-javascript-029",
+    "input": "switch (a) { case 1: break; default: };\n const q = `tpl ${x} end`;\n// line\n",
+    "php": "switch(a){case 1:break;default:};const q=`tpl ${x}end`;",
+    "rust": "switch(a){case 1:break;default:};const q=`tpl ${x} end`;",
+    "why": "PHP rewrites the inside of a template literal"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7, D8",
+    "id": "random-javascript-031",
+    "input": "var A = 'a/*b*/c'\r\nvar J = `x${y}`\n\n/*! keep */\nvar v = b + +c\n\nfunction g(a,\nb) {\n  return a - -b\n}\r\n",
+    "php": "var A='ac';var J=`x${y}`;var v=b++c;function g(a,b){return a--b};",
+    "rust": "var A='a/*b*/c';var J=`x${y}`;var v=b+ +c;function g(a,b){return a- -b};",
+    "why": "PHP joins two + or - signs; PHP rewrites the inside of a string"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D8",
+    "id": "random-javascript-033",
+    "input": "const s = `x ${ y + z } w`\n",
+    "php": "const s=`x ${y+z}w`;",
+    "rust": "const s=`x ${y+z} w`;",
+    "why": "PHP rewrites the inside of a template literal"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-034",
+    "input": "export const I = 2;\nfunction h() {\n  return\n  {a: 1}\n};\n\nvar B = /a\\/b/;\r\n// c\n/*! keep */\n  x = y ?? z;;\n\n",
+    "php": "export const I=2;function h(){return{a:1}};var B=/a\\/b/;/*! keep */\n  x=y??z;;",
+    "rust": "export const I=2;function h(){return\n{a:1}};var B=/a\\/b/;/*! keep */\n  x=y??z;;",
+    "why": "PHP removes a line break that automatic semicolon insertion needs"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7, D8",
+    "id": "random-javascript-035",
+    "input": "function f(x) {\n  return x + 1;\n};\n\n/* a\nb */\n// between\n/* c */var D = \"a;}b\";\nconst r = `a\n  b`;;\n\nvar f = 1 .toString();;\ndo { x++; } while (x < 3)\n\n",
+    "php": "function f(x){return x+1};var D=\"a}b\";const r=`a\n  b`;;var f=1.toString();;do{x++}while(x<3)",
+    "rust": "function f(x){return x+1};var D=\"a;}b\";const r=`a\n  b`;;var f=1 .toString();;do{x++}while(x<3)",
+    "why": "PHP joins a number and the dot after it; PHP rewrites the inside of a string"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-037",
+    "input": "/* a\nb */;\n/* c */typeof x === 'string'\n  var v = b + +c;\n",
+    "php": ";typeof x==='string'var v=b++c;",
+    "rust": ";typeof x==='string'var v=b+ +c;",
+    "why": "PHP joins two + or - signs"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-038",
+    "input": "const G = 1\n.toString()\r\nvar v = b + +c\n",
+    "php": "const G=1.toString();var v=b++c;",
+    "rust": "const G=1\n.toString();var v=b+ +c;",
+    "why": "PHP joins two + or - signs; PHP joins a number and the dot after it"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-040",
+    "input": "var w = x++ + y;;\n const d = 't'\n  a\n!b;\n\nnew Date().getTime();;\nfunction g(a,\nb) {\n  return a - -b\n};\n\n",
+    "php": "var w=x+++y;;const d='t'a!b;new Date().getTime();;function g(a,b){return a--b};",
+    "rust": "var w=x++ +y;;const d='t'a\n!b;new Date().getTime();;function g(a,b){return a- -b};",
+    "why": "PHP joins two + or - signs; PHP removes a line break that automatic semicolon insertion needs"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D8",
+    "id": "random-javascript-041",
+    "input": "\nconst c = \"s\"\nvar F = {a:1}\nconst {a, b} = o\n  var a = 1\r\nvar z = \"not // a\"\n// between\n",
+    "php": "const c=\"s\";var F={a:1};const{a,b}=o;var a=1;var z=\"not;",
+    "rust": "const c=\"s\";var F={a:1};const{a,b}=o;var a=1;var z=\"not // a\";",
+    "why": "PHP rewrites the inside of a string"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-042",
+    "input": "export const I = 2\r\nvar w = x++ + y\n\ndo { x++ } while (x < 3)\r\n",
+    "php": "export const I=2;var w=x+++y;do{x++}while(x<3);",
+    "rust": "export const I=2;var w=x++ +y;do{x++}while(x<3);",
+    "why": "PHP joins two + or - signs"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-044",
+    "input": "var f = 1 .toString()\n  ",
+    "php": "var f=1.toString();",
+    "rust": "var f=1 .toString();",
+    "why": "PHP joins a number and the dot after it"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-046",
+    "input": "var C = /[/]/;\n  [1, 2, 3].join(\"\") arr.map(function (x) { return x * 2; })\r\n/* c */obj[\"k2\"]\r\nd\n++e;\n\n",
+    "php": "var C=/[/]/;[1,2,3].join(\"\")arr.map(function(x){return x*2})obj.k2d++e;",
+    "rust": "var C=/[/]/;[1,2,3].join(\"\")arr.map(function(x){return x*2})obj.k2d\n++e;",
+    "why": "PHP removes a line break that automatic semicolon insertion needs"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-047",
+    "input": "var H = a\n=> a\r\nvar w = x++ + y\n",
+    "php": "var H=a;=>a;var w=x+++y;",
+    "rust": "var H=a;=>a;var w=x++ +y;",
+    "why": "PHP joins two + or - signs"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-050",
+    "input": "function g(a,\nb) {\n  return a - -b\n}\r\n/* c */c\n`d`\r\nvar J = `x${y}`;;\n\nswitch (a) { case 1: break; default: }\n/re[a-z]+/g.test(s)\n\n",
+    "php": "function g(a,b){return a--b}c\n`d`\r\nvar J=`x${y}`;;switch(a){case 1:break;default:}/re[a-z]+/g.test(s)",
+    "rust": "function g(a,b){return a- -b}c\n`d`\r\nvar J=`x${y}`;;switch(a){case 1:break;default:}\n/re[a-z]+/g.test(s)",
+    "why": "PHP joins two + or - signs; PHP removes a line break that automatic semicolon insertion needs"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-056",
+    "input": "new Date().getTime();\r\nd\n++e\n\nvar K = \"it's\";\nc\n`d`\n\nvar C = /[/]/;;\n",
+    "php": "new Date().getTime();d++e\n\nvar K=\"it's\";c\n`d`\n\nvar C=/[/]/;;",
+    "rust": "new Date().getTime();d\n++e\n\nvar K=\"it's\";c\n`d`\n\nvar C=/[/]/;;",
+    "why": "PHP removes a line break that automatic semicolon insertion needs"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-057",
+    "input": "// line https://x.y/z;\n// c\nvar B = /a\\/b/;;\nconst G = 1\n.toString();\nvar t = a / b / c;;\ntypeof x === 'string' ",
+    "php": "var B=/a\\/b/;;const G=1.toString();var t=a/b/c;;typeof x==='string'",
+    "rust": "var B=/a\\/b/;;const G=1\n.toString();var t=a/b/c;;typeof x==='string'",
+    "why": "PHP joins a number and the dot after it"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-058",
+    "input": "\nconst G = 1\n.toString()\r\nfunction h() {\n  return\n  {a: 1}\n}\r\nasync () => { await p }\r\nconst c = \"s\" obj['key']\n",
+    "php": "const G=1.toString();function h(){return{a:1}};async()=>{await p};const c=\"s\"obj.key;",
+    "rust": "const G=1\n.toString();function h(){return\n{a:1}};async()=>{await p};const c=\"s\"obj.key;",
+    "why": "PHP joins a number and the dot after it; PHP removes a line break that automatic semicolon insertion needs"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-061",
+    "input": "/* block */\nb\n\"c\"\n/* c */n[0]['x']\n// between\n/*@cc_on x @*/\n",
+    "php": "b\"c\"n[0].x/*@cc_on x @*/",
+    "rust": "b\n\"c\"n[0].x/*@cc_on x @*/",
+    "why": "PHP removes a line break that automatic semicolon insertion needs"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-064",
+    "input": "do { x++ } while (x < 3)\nvar f = 1 .toString()\nobj['key']\n  ",
+    "php": "do{x++}while(x<3);var f=1.toString();obj.key;",
+    "rust": "do{x++}while(x<3);var f=1 .toString();obj.key;",
+    "why": "PHP joins a number and the dot after it"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7, D8",
+    "id": "random-javascript-067",
+    "input": "const {a, b} = o;\n  /* c */function g(a,\nb) {\n  return a - -b\n}\n// between\nvar D = \"a;}b\";;\n\n",
+    "php": "const{a,b}=o;function g(a,b){return a--b}var D=\"a}b\";;",
+    "rust": "const{a,b}=o;function g(a,b){return a- -b}var D=\"a;}b\";;",
+    "why": "PHP joins two + or - signs; PHP rewrites the inside of a string"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-069",
+    "input": "switch (a) { case 1: break default: }\n\nfunction g(a,\nb) {\n  return a - -b\n}\n",
+    "php": "switch(a){case 1:break default:};function g(a,b){return a--b};",
+    "rust": "switch(a){case 1:break default:};function g(a,b){return a- -b};",
+    "why": "PHP joins two + or - signs"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-071",
+    "input": "var w = x++ + y\r\n",
+    "php": "var w=x+++y;",
+    "rust": "var w=x++ +y;",
+    "why": "PHP joins two + or - signs"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-072",
+    "input": "function g(a,\nb) {\n  return a - -b\n}\r\nif (a) {}\n(function () {})()\n\nx = y\n  .z()\n  .w()\n// between\n",
+    "php": "function g(a,b){return a--b};if(a){};(function(){})();x=y.z().w();",
+    "rust": "function g(a,b){return a- -b};if(a){};(function(){})();x=y.z().w();",
+    "why": "PHP joins two + or - signs"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-076",
+    "input": "export const I = 2;;\n\nd\n++e\n// between\n// c\nvar z = \"not // a\";\n  var J = `x${y}`;;\r\n",
+    "php": "export const I=2;;d++e\nvar z=\"not // a\";var J=`x${y}`;;",
+    "rust": "export const I=2;;d\n++e\nvar z=\"not // a\";var J=`x${y}`;;",
+    "why": "PHP removes a line break that automatic semicolon insertion needs"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7, D8",
+    "id": "random-javascript-079",
+    "input": "const q = `tpl ${x} end`;\n// c\nif (a) {\n  b();\n} else {\n  c();\n}\n// between\nconst q = `tpl ${x} end`;\n\ndo { x++; } while (x < 3)\r\nconst G = 1\n.toString();\n\n",
+    "php": "const q=`tpl ${x}end`;if(a){b()}else{c()}const q=`tpl ${x}end`;do{x++}while(x<3)const G=1.toString();",
+    "rust": "const q=`tpl ${x} end`;if(a){b()}else{c()}const q=`tpl ${x} end`;do{x++}while(x<3)const G=1\n.toString();",
+    "why": "PHP joins a number and the dot after it; PHP rewrites the inside of a template literal"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D8",
+    "id": "random-javascript-080",
+    "input": "\nconst q = `tpl ${x} end`;\n// between\nvar B = /a\\/b/;\n\nconst c = \"s\";\n  ",
+    "php": "const q=`tpl ${x}end`;var B=/a\\/b/;const c=\"s\";",
+    "rust": "const q=`tpl ${x} end`;var B=/a\\/b/;const c=\"s\";",
+    "why": "PHP rewrites the inside of a template literal"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-083",
+    "input": "obj['key']\n  var u = a - -1;\nlet b = 2\n  ",
+    "php": "obj.keyvar u=a--1;let b=2",
+    "rust": "obj.keyvar u=a- -1;let b=2",
+    "why": "PHP joins two + or - signs"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-084",
+    "input": "function h() {\n  return\n  {a: 1}\n}\n",
+    "php": "function h(){return{a:1}};",
+    "rust": "function h(){return\n{a:1}};",
+    "why": "PHP removes a line break that automatic semicolon insertion needs"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D8",
+    "id": "random-javascript-086",
+    "input": "var t = a / b / c\r\nswitch (a) { case 1: break default: }\r\nnew Date().getTime()\nconst q = `tpl ${x} end`\n\n/* a\nb */\r\n",
+    "php": "var t=a/b/c;switch(a){case 1:break default:};new Date().getTime();const q=`tpl ${x}end`;",
+    "rust": "var t=a/b/c;switch(a){case 1:break default:};new Date().getTime();const q=`tpl ${x} end`;",
+    "why": "PHP rewrites the inside of a template literal"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7, D8",
+    "id": "random-javascript-088",
+    "input": "const G = 1\n.toString()\n// between\nvar E = '</script>'\r\nconst s = `x ${ y + z } w`\n// between\n",
+    "php": "const G=1.toString();var E='</script>';const s=`x ${y+z}w`;",
+    "rust": "const G=1\n.toString();var E='</script>';const s=`x ${y+z} w`;",
+    "why": "PHP joins a number and the dot after it; PHP rewrites the inside of a template literal"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-090",
+    "input": "function g(a,\nb) {\n  return a - -b\n}\r\nvar t = a / b / c;\nif (a) {}\n(function () {})();\n",
+    "php": "function g(a,b){return a--b}var t=a/b/c;if(a){}(function(){})();",
+    "rust": "function g(a,b){return a- -b}var t=a/b/c;if(a){}\n(function(){})();",
+    "why": "PHP joins two + or - signs; PHP removes a line break that automatic semicolon insertion needs"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D8",
+    "id": "random-javascript-091",
+    "input": "var z = \"not // a\"\n",
+    "php": "var z=\"not;",
+    "rust": "var z=\"not // a\";",
+    "why": "PHP rewrites the inside of a string"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D8",
+    "id": "random-javascript-093",
+    "input": "var D = \"a;}b\";\n// between\n/re[a-z]+/g.test(s);\n\nvar a = 1;;\n const s = `x ${ y + z } w`;\n// between\nnew Date().getTime();\n\n",
+    "php": "var D=\"a}b\";/re[a-z]+/g.test(s);var a=1;;const s=`x ${y+z}w`;new Date().getTime();",
+    "rust": "var D=\"a;}b\";/re[a-z]+/g.test(s);var a=1;;const s=`x ${y+z} w`;new Date().getTime();",
+    "why": "PHP rewrites the inside of a template literal; PHP rewrites the inside of a string"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D8",
+    "id": "random-javascript-094",
+    "input": "#!/usr/bin/env node\nlet b = 2;\nvar D = \"a;}b\";;\r\nvar t = a / b / c;\n// between\ntypeof x === 'string' var A = 'a/*b*/c';\n  ",
+    "php": "#!/usr/bin/env node\nlet b=2;var D=\"a}b\";;var t=a/b/c;typeof x==='string'var A='a/*b*/c';",
+    "rust": "#!/usr/bin/env node\nlet b=2;var D=\"a;}b\";;var t=a/b/c;typeof x==='string'var A='a/*b*/c';",
+    "why": "PHP rewrites the inside of a string"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-095",
+    "input": "var f = 1 .toString();\n/* c */if (a) {\n  b();\n} else {\n  c();\n}\n  /re[a-z]+/g.test(s);\r\n",
+    "php": "var f=1.toString();if(a){b()}else{c()}/re[a-z]+/g.test(s);",
+    "rust": "var f=1 .toString();if(a){b()}else{c()}\n/re[a-z]+/g.test(s);",
+    "why": "PHP joins a number and the dot after it; PHP removes a line break that automatic semicolon insertion needs"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-100",
+    "input": "const G = 1\n.toString(); var B = /a\\/b/;\n  // c\nfunction f(x) {\n  return x + 1;\n}\n// line;\r\n",
+    "php": "const G=1.toString();var B=/a\\/b/;function f(x){return x+1}",
+    "rust": "const G=1\n.toString();var B=/a\\/b/;function f(x){return x+1}",
+    "why": "PHP joins a number and the dot after it"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D8",
+    "id": "random-javascript-102",
+    "input": "// c\nvar C = /[/]/\nobj['key']\n// line https://x.y/z\n  async () => { await p }\nd\n++e\n// between\n const q = `tpl ${x} end`\n",
+    "php": "var C=/[/]/;obj.key;async()=>{await p};d;++e;const q=`tpl ${x}end`;",
+    "rust": "var C=/[/]/;obj.key;async()=>{await p};d;++e;const q=`tpl ${x} end`;",
+    "why": "PHP rewrites the inside of a template literal"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-103",
+    "input": "var o = {'a': 1, 'b': 2};\nx = y ?? z;;\r\nvar p = {'if': 1, '2': 2, 'a-b': 3};\n   // line\n  const G = 1\n.toString();;\r\n",
+    "php": "var o={a:1,b:2};x=y??z;;var p={if:1,2:2,'a-b':3};const G=1.toString();;",
+    "rust": "var o={a:1,b:2};x=y??z;;var p={if:1,2:2,'a-b':3};const G=1\n.toString();;",
+    "why": "PHP joins a number and the dot after it"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-104",
+    "input": "#!/usr/bin/env node\nnew Date().getTime();\na\n!b\nvar J = `x${y}`;\n  n[0]['x'] typeof x === 'string'\n// between\n",
+    "php": "#!/usr/bin/env node\nnew Date().getTime();a!b\nvar J=`x${y}`;n[0].xtypeof x==='string'",
+    "rust": "#!/usr/bin/env node\nnew Date().getTime();a\n!b\nvar J=`x${y}`;n[0].xtypeof x==='string'",
+    "why": "PHP removes a line break that automatic semicolon insertion needs"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-105",
+    "input": "/*! keep */;\n// c\nx = y ?? z;\n// between\nx = y ?? z; /*@cc_on x @*/\r\nx++\n(y);\n\n",
+    "php": "/*! keep */;x=y??z;x=y??z;/*@cc_on x @*/\r\nx++(y);",
+    "rust": "/*! keep */;x=y??z;x=y??z;/*@cc_on x @*/\r\nx++\n(y);",
+    "why": "PHP removes a line break that automatic semicolon insertion needs"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D8",
+    "id": "random-javascript-108",
+    "input": "const s = `x ${ y + z } w`\n  ",
+    "php": "const s=`x ${y+z}w`;",
+    "rust": "const s=`x ${y+z} w`;",
+    "why": "PHP rewrites the inside of a template literal"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7, D8",
+    "id": "random-javascript-109",
+    "input": "var A = 'a/*b*/c'\nvar f = 1 .toString()\n\nvar F = {a:1}\n  ",
+    "php": "var A='ac';var f=1.toString();var F={a:1};",
+    "rust": "var A='a/*b*/c';var f=1 .toString();var F={a:1};",
+    "why": "PHP joins a number and the dot after it; PHP rewrites the inside of a string"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-110",
+    "input": "obj[\"k2\"]\nfunction g(a,\nb) {\n  return a - -b\n} var a = 1;\r\n// c\nfunction f(x) {\n  return x + 1;\n}\r\n/re[a-z]+/g.test(s)\n",
+    "php": "obj.k2function g(a,b){return a--b}var a=1;function f(x){return x+1}/re[a-z]+/g.test(s)",
+    "rust": "obj.k2function g(a,b){return a- -b}var a=1;function f(x){return x+1}\r\n/re[a-z]+/g.test(s)",
+    "why": "PHP joins two + or - signs; PHP removes a line break that automatic semicolon insertion needs"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-113",
+    "input": "/* c */var H = a\n=> a\nlet M = - -1 if (a) {\n  b()\n} else {\n  c()\n}\nconst {a, b} = o\n\na?.b?.[c]?.(d)\n  // c\nswitch (a) { case 1: break default: }\n",
+    "php": "var H=a;=>a;let M=--1 if(a){b()}else{c()};const{a,b}=o;a?.b?.[c]?.(d);switch(a){case 1:break default:};",
+    "rust": "var H=a;=>a;let M=- -1 if(a){b()}else{c()};const{a,b}=o;a?.b?.[c]?.(d);switch(a){case 1:break default:};",
+    "why": "PHP joins two + or - signs"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-116",
+    "input": "x = y ?? z;\nvar E = '</script>';\nvar A = 'a/*b*/c';\n   var B = /a\\/b/;;\nvar v = b + +c;;\n\n",
+    "php": "x=y??z;var E='</script>';var A='a/*b*/c';var B=/a\\/b/;;var v=b++c;;",
+    "rust": "x=y??z;var E='</script>';var A='a/*b*/c';var B=/a\\/b/;;var v=b+ +c;;",
+    "why": "PHP joins two + or - signs"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-121",
+    "input": "x = y ?? z;\n[1, 2, 3].join(\"\") // line https://x.y/z\nconst G = 1\n.toString();;\n\nvar a = 1;\n// between\n",
+    "php": "x=y??z;[1,2,3].join(\"\")const G=1.toString();;var a=1;",
+    "rust": "x=y??z;[1,2,3].join(\"\")const G=1\n.toString();;var a=1;",
+    "why": "PHP joins a number and the dot after it"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-122",
+    "input": "var e = 0.5 + 1e3;\r\n// c\nif (a) {}\n(function () {})();;\nfunction g(a,\nb) {\n  return a - -b\n};\r\nif (a) {\n  b();\n} else {\n  c();\n}\nexport const I = 2; ",
+    "php": "var e=0.5+1e3;if(a){}(function(){})();;function g(a,b){return a--b};if(a){b()}else{c()}export const I=2;",
+    "rust": "var e=0.5+1e3;if(a){}\n(function(){})();;function g(a,b){return a- -b};if(a){b()}else{c()}export const I=2;",
+    "why": "PHP joins two + or - signs; PHP removes a line break that automatic semicolon insertion needs"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D8",
+    "id": "random-javascript-123",
+    "input": "/* c */async () => { await p; }\r\nvar L = 'a\\\\b';;\r\nvar D = \"a;}b\";\r\narr.map(function (x) { return x * 2; });\n\n",
+    "php": "async()=>{await p}var L='a\\\\b';;var D=\"a}b\";arr.map(function(x){return x*2});",
+    "rust": "async()=>{await p}var L='a\\\\b';;var D=\"a;}b\";arr.map(function(x){return x*2});",
+    "why": "PHP rewrites the inside of a string"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-125",
+    "input": "if (a) {}\n(function () {})();;\n\nd\n++e\r\n const G = 1\n.toString();;\nvar u = a - -1;\n",
+    "php": "if(a){}(function(){})();;d++e\r\n const G=1.toString();;var u=a--1;",
+    "rust": "if(a){}\n(function(){})();;d\n++e\r\n const G=1\n.toString();;var u=a- -1;",
+    "why": "PHP joins two + or - signs; PHP joins a number and the dot after it; PHP removes a line break that automatic semicolon insertion needs"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-129",
+    "input": "\nnew Date().getTime()\na\n!b\n\nfunction h() {\n  return\n  {a: 1}\n}\n  if (a) {}\n(function () {})() const d = 't'\n// between\n",
+    "php": "new Date().getTime();a;!b;function h(){return{a:1}};if(a){};(function(){})()const d='t';",
+    "rust": "new Date().getTime();a;!b;function h(){return\n{a:1}};if(a){};(function(){})()const d='t';",
+    "why": "PHP removes a line break that automatic semicolon insertion needs"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-131",
+    "input": "let M = - -1\r\n",
+    "php": "let M=--1;",
+    "rust": "let M=- -1;",
+    "why": "PHP joins two + or - signs"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-132",
+    "input": "var D = \"a}b\"\n// between\nexport const I = 2\n\nlet M = - -1\n",
+    "php": "var D=\"a}b\";export const I=2;let M=--1;",
+    "rust": "var D=\"a}b\";export const I=2;let M=- -1;",
+    "why": "PHP joins two + or - signs"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D8",
+    "id": "random-javascript-135",
+    "input": "// line\r\nconst {a, b} = o\n\nconst r = `a\n  b`\n",
+    "php": "const{a,b}=o;const r=`a  b`;",
+    "rust": "const{a,b}=o;const r=`a\n  b`;",
+    "why": "PHP rewrites the inside of a template literal"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-137",
+    "input": "var u = a - -1\r\nvar F = {a:1}\nconst {a, b} = o\nn[0]['x']\r\nfunction g(a,\nb) {\n  return a - -b\n}\n// between\n",
+    "php": "var u=a--1;var F={a:1};const{a,b}=o;n[0].x;function g(a,b){return a--b};",
+    "rust": "var u=a- -1;var F={a:1};const{a,b}=o;n[0].x;function g(a,b){return a- -b};",
+    "why": "PHP joins two + or - signs"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D8",
+    "id": "random-javascript-138",
+    "input": "do { x++; } while (x < 3);\ntypeof x === 'string'\n/*! keep */\r\nvar D = \"a;}b\";\nvar t = a / b / c;\n  ",
+    "php": "do{x++}while(x<3);typeof x==='string'/*! keep */\r\nvar D=\"a}b\";var t=a/b/c;",
+    "rust": "do{x++}while(x<3);typeof x==='string'/*! keep */\r\nvar D=\"a;}b\";var t=a/b/c;",
+    "why": "PHP rewrites the inside of a string"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D8",
+    "id": "random-javascript-140",
+    "input": "/* c */const s = `x ${ y + z } w`;\n  /*@cc_on x @*/;\r\nvar C = /[/]/;\nobj[\"k2\"];\r\n",
+    "php": "const s=`x ${y+z}w`;/*@cc_on x @*/;var C=/[/]/;obj.k2;",
+    "rust": "const s=`x ${y+z} w`;/*@cc_on x @*/;var C=/[/]/;obj.k2;",
+    "why": "PHP rewrites the inside of a template literal"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-141",
+    "input": "\nvar a = 1;;\nd\n++e\nif (a) {\n  b();\n} else {\n  c();\n};\n",
+    "php": "var a=1;;d++e\nif(a){b()}else{c()};",
+    "rust": "var a=1;;d\n++e\nif(a){b()}else{c()};",
+    "why": "PHP removes a line break that automatic semicolon insertion needs"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-144",
+    "input": "var e = 0.5 + 1e3\nvar o = {'a': 1, 'b': 2}\r\nvar u = a - -1\n  ",
+    "php": "var e=0.5+1e3;var o={a:1,b:2};var u=a--1;",
+    "rust": "var e=0.5+1e3;var o={a:1,b:2};var u=a- -1;",
+    "why": "PHP joins two + or - signs"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D8",
+    "id": "random-javascript-145",
+    "input": "const s = `x ${ y + z } w`;\n/* block */;\n\nvar e = 0.5 + 1e3;\n// between\n[1, 2, 3].join(\"\");\n\nvar o = {'a': 1, 'b': 2};\r\n",
+    "php": "const s=`x ${y+z}w`;;var e=0.5+1e3;[1,2,3].join(\"\");var o={a:1,b:2};",
+    "rust": "const s=`x ${y+z} w`;;var e=0.5+1e3;[1,2,3].join(\"\");var o={a:1,b:2};",
+    "why": "PHP rewrites the inside of a template literal"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-146",
+    "input": "d\n++e\n// between\n/* c */async () => { await p; }\n  if (a) {}\n(function () {})();\n\n",
+    "php": "d++easync()=>{await p}if(a){}(function(){})();",
+    "rust": "d\n++e\nasync()=>{await p}if(a){}\n(function(){})();",
+    "why": "PHP removes a line break that automatic semicolon insertion needs"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-148",
+    "input": "let M = - -1\r\nfor (var i = 0 i < 3 i++) {}\n\nc\n`d`\n",
+    "php": "let M=--1;for(var i=0 i<3 i++){};c;`d`;",
+    "rust": "let M=- -1;for(var i=0 i<3 i++){};c;`d`;",
+    "why": "PHP joins two + or - signs"
+  },
+  {
+    "group": "random-javascript",
+    "guard": "D7",
+    "id": "random-javascript-149",
+    "input": "c\n`d`\nvar f = 1 .toString()\r\nb\n\"c\"\n",
+    "php": "c;`d`;var f=1.toString();b;\"c\";",
+    "rust": "c;`d`;var f=1 .toString();b;\"c\";",
+    "why": "PHP joins a number and the dot after it"
+  }
+]
+}

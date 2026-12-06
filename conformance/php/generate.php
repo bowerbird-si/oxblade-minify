@@ -62,6 +62,8 @@ foreach (array_merge(glob($casesDirectory . '/*.json') ?: []) as $file) {
             'http' => Run::http($case),
             'assets' => Run::assets($case, $trees[$case['tree'] ?? 'default'] ?? []),
             'helper' => Run::helper($case, $trees[$case['tree'] ?? 'default'] ?? []),
+            'random-css' => Run::css($case),
+            'random-javascript' => Run::javascript($case),
             default => throw new InvalidArgumentException("unknown case group {$group}"),
         };
         $out[] = ['id' => $case['id']] + array_diff_key($case, ['id' => true]) + $result;
@@ -74,7 +76,8 @@ foreach (array_merge(glob($casesDirectory . '/*.json') ?: []) as $file) {
     file_put_contents("{$fixtures}/{$group}.json", Json::dump($document));
 }
 
-foreach (array_diff(array_map('basename', glob($fixtures . '/*.json') ?: []), array_keys($files), ['manifest.json']) as $stale) {
+// a fixture file of a group that no longer exists goes; random-differences.json is hand maintained
+foreach (array_diff(array_map('basename', glob($fixtures . '/*.json') ?: []), array_keys($files), ['manifest.json', 'random-differences.json']) as $stale) {
     unlink("{$fixtures}/{$stale}");
 }
 
