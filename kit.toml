@@ -24,8 +24,12 @@ scorecard_badge = false         # true once an OpenSSF Scorecard report is publi
 
 [ci]
 services = []                   # postgres, redis, mysql: started by `kit ci` in CI
-run_examples = []               # examples to run, not just build
+run_examples = ["quickstart"]     # examples to run, not just build
 
 [ci.env]
 # TEST_DATABASE_URL = "{postgres_url}"
+
+[[readme.related]]
+package = "oxblade"
+why = "the Blade engine for Laravel for Rust, where the blade feature adds minify()"
 

@@ -1,0 +1,86 @@
+tagline = "HTML, inline CSS and inline JS minification for every response, and minified CSS and JS assets, for Laravel for Rust"
+lead = "A Rust port of `fahlisaputra/laravel-minify`, tested against fixtures that the PHP package itself generates. Three middleware shrink each HTML response, and one route serves the stylesheets and scripts of a directory minified. Where PHP's minifier damages a page, the port keeps the page intact."
+install = "oxblade-minify = { git = \"https://github.com/bowerbird-si/oxblade-minify\" }"
+
+[[feature]]
+title = "The same bytes as PHP"
+text = "Where PHP's minifier is right, the output is byte for byte PHP's. Seeded random documents, stylesheets and scripts are compared with what the PHP package produces, and every difference is listed in `parity.toml`."
+
+[[feature]]
+title = "A page stays intact"
+text = "`pre` and `textarea` content, attribute values, strings and templates are never rewritten. A script keeps the line breaks automatic semicolon insertion needs, and an element marked `ignore--minify` keeps its whole content."
+
+[[feature]]
+title = "Bounded work"
+text = "A response is minified up to 1 MiB and an asset up to 2 MiB, and both are settings. The scanners make one pass and use no regular expressions, so nothing can backtrack catastrophically."
+
+[[feature]]
+title = "A confined asset route"
+text = "Serves `.css` and `.js` files from one directory through a handle that can't leave it. Traversal, a symlink to the outside and any other file answer 404, without the path."
+
+[[feature]]
+title = "Validators stay true"
+text = "A response with an `ETag`, a digest, a byte range or a `Content-Security-Policy` that hashes its scripts is sent as it is, because minified bytes would no longer match."
+
+[[feature]]
+title = "PHP's settings, typed"
+text = "Every key of `config/minify.php` has its environment variable and its default. A value a setting can't hold stops the application with a message that names the variable."
+
+[[example]]
+title = "Minify every response"
+text = "Register the provider and append the three middleware to the `web` group, in the order of the PHP package's README for Laravel 11."
+lang = "rust"
+code = '''
+use laravel::Application;
+use oxblade_minify::laravel::{MinifyCss, MinifyHtml, MinifyJavascript, MinifyServiceProvider};
+
+let _builder = Application::configure()
+    .with_providers(|providers| {
+        providers.add(MinifyServiceProvider::new());
+    })
+    .with_middleware(|middleware, _| {
+        middleware.web(|web| {
+            web.append(MinifyHtml).append(MinifyCss).append(MinifyJavascript);
+        });
+    });
+'''
+
+[[example]]
+title = "Link a minified stylesheet"
+text = "`minify()` returns the URL of the asset route for a file under `resources`: `http://localhost/_minify/css/app.css`."
+lang = "rust"
+code = '''
+use oxblade_minify::laravel::minify;
+
+/// PHP: `minify('css/app.css')`
+fn stylesheet() -> String {
+    minify("css/app.css").unwrap_or_default()
+}
+'''
+
+[[example]]
+title = "Use it in an oxblade template"
+text = "With the `blade` feature and `oxblade_laravel::BladeServiceProvider`, `minify()` is a function of the template, as it is in PHP."
+lang = "blade"
+code = '''
+<link rel="stylesheet" href="{{ minify('css/app.css') }}">
+'''
+
+[[example]]
+title = "Keep one response as it is"
+text = "PHP reads `ignore_minify` from the view data. Here the handler marks the response."
+lang = "rust"
+code = '''
+use laravel::http::Response;
+use laravel::view::Html;
+use oxblade_minify::laravel::SkipMinify;
+
+fn report() -> Response {
+    let mut response = Response::new(Html::raw("<!DOCTYPE html><html lang=\"en\"><head></head><body>\n    <h1>Report</h1>\n</body></html>\n".to_owned()));
+
+    // PHP: view('report', ['ignore_minify' => true])
+    response.extensions_mut().insert(SkipMinify);
+
+    response
+}
+'''
