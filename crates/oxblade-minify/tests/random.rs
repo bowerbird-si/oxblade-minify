@@ -1,13 +1,41 @@
-//! The random corpora: seeded stylesheets and scripts that PHP answered, for the differential test of
-//! the minifiers. A case may differ from PHP only when `conformance/fixtures/random-differences.json`
+//! The random corpora: seeded stylesheets, scripts and markup that PHP answered, for the differential
+//! test of the minifiers. A case may differ from PHP only when `conformance/fixtures/random-differences.json`
 //! lists it, with the port's expected output and the reason.
 
 mod common;
 
-use oxblade_minify::{css, javascript};
+use common::Case;
+use oxblade_minify::html::{Options, Policy};
+use oxblade_minify::{css, html, javascript};
 use serde_json::{Value, json};
 
 const DIFFERENCES: &str = "../../conformance/fixtures/random-differences.json";
+
+/// How the port minifies a case of a corpus.
+type Minify = fn(&Case, &[u8]) -> Vec<u8>;
+
+/// A corpus: its fixture group, the field of a case that holds the input, and the port's minifier.
+type Corpus = (&'static str, &'static str, Minify);
+
+const CSS: Minify = |case, input| css::replace(input, case.flag("insert_semicolon"));
+const JAVASCRIPT: Minify = |case, input| javascript::replace(input, case.flag("insert_semicolon"));
+/// PHP's own whitespace policy, which has to give PHP's bytes: the markup corpus has nothing the port
+/// protects.
+const HTML: Minify = |case, input| {
+    html::replace(
+        input,
+        &Options {
+            policy: Policy::Php,
+            remove_comments: case.flag("remove_comments"),
+        },
+    )
+};
+
+const CORPORA: [Corpus; 3] = [
+    ("random-css", "css", CSS),
+    ("random-javascript", "js", JAVASCRIPT),
+    ("random-html", "html", HTML),
+];
 
 fn differences() -> serde_json::Map<String, Value> {
     let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(DIFFERENCES);
@@ -37,14 +65,15 @@ fn bytes(value: &Value, field: &str) -> Option<Vec<u8>> {
     value[field].as_str().map(str::as_bytes).map(<[u8]>::to_vec)
 }
 
-fn check(group: &str, minify: impl Fn(&[u8], bool) -> Vec<u8>) {
+fn check(corpus: Corpus) {
+    let (group, field, minify) = corpus;
     let listed = differences();
     let (mut same, mut differs) = (0, 0);
 
     for case in common::cases(group) {
-        let input = case.bytes(if group == "random-css" { "css" } else { "js" });
+        let input = case.bytes(field);
         let php = case.bytes("php");
-        let actual = minify(&input, case.flag("insert_semicolon"));
+        let actual = minify(&case, &input);
         let key = format!("{group}#{}", case.id);
 
         if actual == php {
@@ -100,13 +129,20 @@ fn check(group: &str, minify: impl Fn(&[u8], bool) -> Vec<u8>) {
 /// The seeded stylesheets: PHP's bytes, or a listed difference.
 #[test]
 fn random_stylesheets_match_php() {
-    check("random-css", css::replace);
+    check(CORPORA[0]);
 }
 
 /// The seeded scripts: PHP's bytes, or a listed difference.
 #[test]
 fn random_scripts_match_php() {
-    check("random-javascript", javascript::replace);
+    check(CORPORA[1]);
+}
+
+/// The seeded markup under PHP's policy: PHP's bytes. The corpus has nothing the port protects, so
+/// nothing may be listed.
+#[test]
+fn random_markup_matches_php() {
+    check(CORPORA[2]);
 }
 
 /// Rewrites `random-differences.json` from the minifiers' current output, keeping each listed
@@ -118,14 +154,11 @@ fn record_differences() {
     let kept = differences();
     let mut entries = Vec::new();
 
-    for (group, minify) in [
-        ("random-css", css::replace as fn(&[u8], bool) -> Vec<u8>),
-        ("random-javascript", javascript::replace),
-    ] {
+    for (group, field, minify) in CORPORA {
         for case in common::cases(group) {
-            let input = case.bytes(if group == "random-css" { "css" } else { "js" });
+            let input = case.bytes(field);
             let php = case.bytes("php");
-            let actual = minify(&input, case.flag("insert_semicolon"));
+            let actual = minify(&case, &input);
 
             if actual != php {
                 let key = format!("{group}#{}", case.id);
@@ -147,7 +180,7 @@ fn record_differences() {
     let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(DIFFERENCES);
     let mut text = String::from(
         "{\n    \"note\": \"Hand-maintained: the random-corpus cases where the port's output differs from PHP, \
-with the port's output and the reason. Written by `cargo test --test random -- --ignored`; never edit the \
+with the port's output and the reason. Written by `cargo test -- --ignored`; never edit the \
 outputs, only `guard` and `why`.\",\n    \"differences\": ",
     );
     text.push_str(&serde_json::to_string_pretty(&entries).unwrap_or_default());

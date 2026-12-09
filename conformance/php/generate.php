@@ -64,6 +64,7 @@ foreach (array_merge(glob($casesDirectory . '/*.json') ?: []) as $file) {
             'helper' => Run::helper($case, $trees[$case['tree'] ?? 'default'] ?? []),
             'random-css' => Run::css($case),
             'random-javascript' => Run::javascript($case),
+            'random-html' => Run::html($case),
             default => throw new InvalidArgumentException("unknown case group {$group}"),
         };
         $out[] = ['id' => $case['id']] + array_diff_key($case, ['id' => true]) + $result;

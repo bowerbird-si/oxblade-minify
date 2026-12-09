@@ -3,17 +3,20 @@
 //!
 //! Upstream: <https://github.com/fahlisaputra/laravel-minify>
 //!
-//! The minifiers work on bytes and have no dependencies; the Laravel adapter is behind the `laravel`
-//! feature.
+//! The minifiers, the HTML stage and the document pipeline work on bytes and have no dependencies;
+//! the Laravel adapter is behind the `laravel` feature.
 //!
 //! ```
 //! assert_eq!(oxblade_minify::css::replace(b".a { color: #aabbcc; margin: 0 0 0 0; }", false), b".a{color:#abc;margin:0}");
 //! assert_eq!(oxblade_minify::javascript::replace(b"var a = 1;\nvar b = 2;\n", false), b"var a=1;var b=2;");
+//! assert_eq!(oxblade_minify::html::replace(b"<p>Hello\n  <b>world</b>  !</p>\n", &oxblade_minify::html::Options::default()), b"<p>Hello <b>world</b> !</p>");
 //! ```
 #![forbid(unsafe_code)]
 #![deny(missing_docs)]
 
 pub mod css;
+pub mod document;
+pub mod html;
 pub mod javascript;
 
 /// The version of this crate.

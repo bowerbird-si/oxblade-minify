@@ -359,12 +359,18 @@
         {
             "id": "comment-inline",
             "ability": "middleware.html",
-            "html": "<span>a</span> <!-- c --> <span>b</span>"
+            "html": "<span>a</span> <!-- c --> <span>b</span>",
+            "guard": "D3",
+            "assert": "rust",
+            "rust": "<span>a</span> <span>b</span>"
         },
         {
             "id": "comment-text",
             "ability": "middleware.html",
-            "html": "Hello <!-- name --> world"
+            "html": "Hello <!-- name --> world",
+            "guard": "D3",
+            "assert": "rust",
+            "rust": "Hello world"
         },
         {
             "id": "comment-in-element",
@@ -379,7 +385,10 @@
         {
             "id": "comment-text-open",
             "ability": "middleware.html",
-            "html": "<p>Hello <!-- c --> <b>world</b></p>"
+            "html": "<p>Hello <!-- c --> <b>world</b></p>",
+            "guard": "D3",
+            "assert": "rust",
+            "rust": "<p>Hello <b>world</b></p>"
         },
         {
             "id": "comment-adjacent",
@@ -389,12 +398,18 @@
         {
             "id": "comment-two",
             "ability": "middleware.html",
-            "html": "a <!-- c1 --> <!-- c2 --> b"
+            "html": "a <!-- c1 --> <!-- c2 --> b",
+            "guard": "D3",
+            "assert": "rust",
+            "rust": "a b"
         },
         {
             "id": "comment-nl-text-nl",
             "ability": "middleware.html",
-            "html": "<p>Hi\n<!-- c -->\nthere</p>"
+            "html": "<p>Hi\n<!-- c -->\nthere</p>",
+            "guard": "D3",
+            "assert": "rust",
+            "rust": "<p>Hi there</p>"
         },
         {
             "id": "comment-ws-inside",
@@ -479,7 +494,10 @@
         {
             "id": "comment-slash-inside",
             "ability": "middleware.html",
-            "html": "<a href=\"x\"> <!-- a/b --> c</a>"
+            "html": "<a href=\"x\"> <!-- a/b --> c</a>",
+            "guard": "D3",
+            "assert": "rust",
+            "rust": "<a href=\"x\"> c</a>"
         },
         {
             "id": "comment-keep-between-blocks",
@@ -646,12 +664,18 @@
         {
             "id": "attr-value-ws",
             "ability": "middleware.html",
-            "html": "<div title=\"a  b\" data-x=\"1\n2\">\n  <p>x</p>\n</div>"
+            "html": "<div title=\"a  b\" data-x=\"1\n2\">\n  <p>x</p>\n</div>",
+            "guard": "D11",
+            "assert": "rust",
+            "rust": "<div title=\"a  b\" data-x=\"1\n2\"><p>x</p></div>"
         },
         {
             "id": "attr-gt-in-value",
             "ability": "middleware.html",
-            "html": "<div title=\"a > b\">\n  x\n</div>"
+            "html": "<div title=\"a > b\">\n  x\n</div>",
+            "guard": "D11",
+            "assert": "rust",
+            "rust": "<div title=\"a > b\">x</div>"
         },
         {
             "id": "attr-lt-in-value",
@@ -661,7 +685,10 @@
         {
             "id": "attr-quote-space",
             "ability": "middleware.html",
-            "html": "<div title='say \"hi\"  there'>\n  x\n</div>"
+            "html": "<div title='say \"hi\"  there'>\n  x\n</div>",
+            "guard": "D11",
+            "assert": "rust",
+            "rust": "<div title='say \"hi\"  there'>x</div>"
         },
         {
             "id": "tag-space-before-gt",
@@ -716,17 +743,26 @@
         {
             "id": "textarea",
             "ability": "middleware.html",
-            "html": "<textarea>\n  keep\n   me\n</textarea>"
+            "html": "<textarea>\n  keep\n   me\n</textarea>",
+            "guard": "D2",
+            "assert": "rust",
+            "rust": "<textarea>\n  keep\n   me\n</textarea>"
         },
         {
             "id": "pre",
             "ability": "middleware.html",
-            "html": "<pre>\n  keep   me\n    here\n</pre>"
+            "html": "<pre>\n  keep   me\n    here\n</pre>",
+            "guard": "D2",
+            "assert": "rust",
+            "rust": "<pre>\n  keep   me\n    here\n</pre>"
         },
         {
             "id": "pre-with-markup",
             "ability": "middleware.html",
-            "html": "<pre><code>x = 1;\n  y = 2;</code></pre>"
+            "html": "<pre><code>x = 1;\n  y = 2;</code></pre>",
+            "guard": "D2",
+            "assert": "rust",
+            "rust": "<pre><code>x = 1;\n  y = 2;</code></pre>"
         },
         {
             "id": "title",
@@ -741,12 +777,18 @@
         {
             "id": "script-content",
             "ability": "middleware.html",
-            "html": "<html><body><script>var a = \"<div>  <span>x</span></div>\";\nvar b = 'a  b';</script></body></html>"
+            "html": "<html><body><script>var a = \"<div>  <span>x</span></div>\";\nvar b = 'a  b';</script></body></html>",
+            "guard": "D5",
+            "assert": "rust",
+            "rust": "<html><body><script>var a = \"<div>  <span>x</span></div>\";\nvar b = 'a  b';</script></body></html>"
         },
         {
             "id": "style-content",
             "ability": "middleware.html",
-            "html": "<html><head><style>\n.a { color: red; }\n.b > i { color: blue }\n</style></head></html>"
+            "html": "<html><head><style>\n.a { color: red; }\n.b > i { color: blue }\n</style></head></html>",
+            "guard": "D5",
+            "assert": "rust",
+            "rust": "<html><head><style>\n.a { color: red; }\n.b > i { color: blue }\n</style></head></html>"
         },
         {
             "id": "script-empty",
@@ -876,7 +918,7 @@
         {
             "id": "guard-comment-kept-safe",
             "ability": "middleware.html",
-            "html": "<div>a</div>\n<!-- c -->\n<p>b</p>\n<span>x</span> <!-- c --> <span>y</span>",
+            "html": "<div>a</div>\n<!-- c -->\n<p>b</p>\n<span>x</span>\n<!-- c -->\n<span>y</span>",
             "guard": "D22",
             "assert": "rust",
             "rust": "<div>a</div><!-- c --><p>b</p><span>x</span> <!-- c --> <span>y</span>",

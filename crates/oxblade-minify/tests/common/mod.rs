@@ -72,44 +72,59 @@ impl Case {
     }
 }
 
+/// A byte string with `\n`, `\r`, `\t` and `\\` escaped, for one line of output.
+pub fn escaped(text: &[u8]) -> String {
+    let mut escaped = String::new();
+
+    for &byte in text {
+        match byte {
+            b'\\' => escaped.push_str("\\\\"),
+            b'\n' => escaped.push_str("\\n"),
+            b'\t' => escaped.push_str("\\t"),
+            b'\r' => escaped.push_str("\\r"),
+            _ => escaped.push(byte as char),
+        }
+    }
+
+    escaped
+}
+
 /// Prints, for the cases of a group that assert PHP's output, those where the port's output differs:
 /// one `MISMATCH` line each with the id, `insert_semicolon`, the input, PHP's output and the port's,
-/// `\n`, `\r`, `\t` and `\\` escaped. A guard case is made of each.
-pub fn print_mismatches(group: &str, field: &str, minify: impl Fn(&[u8], bool) -> Vec<u8>) {
-    let escape = |text: &[u8]| {
-        let mut escaped = String::new();
-
-        for &byte in text {
-            match byte {
-                b'\\' => escaped.push_str("\\\\"),
-                b'\n' => escaped.push_str("\\n"),
-                b'\t' => escaped.push_str("\\t"),
-                b'\r' => escaped.push_str("\\r"),
-                _ => escaped.push(byte as char),
-            }
-        }
-
-        escaped
-    };
-
-    for case in cases(group) {
-        if case.text("assert").unwrap_or("php") != "php" {
-            continue;
-        }
-
+/// escaped. A guard case is made of each.
+pub fn print_mismatches(group: &str, field: &str, minify: impl Fn(&Case, &[u8]) -> Vec<u8>) {
+    for case in cases(group)
+        .iter()
+        .filter(|case| case.text("assert").unwrap_or("php") == "php")
+    {
         let input = case.bytes(field);
         let php = case.bytes("php");
-        let actual = minify(&input, case.flag("insert_semicolon"));
+        let actual = minify(case, &input);
 
         if actual != php {
             println!(
                 "MISMATCH\t{}\t{}\t{}\t{}\t{}",
                 case.id,
                 u8::from(case.flag("insert_semicolon")),
-                escape(&input),
-                escape(&php),
-                escape(&actual)
+                escaped(&input),
+                escaped(&php),
+                escaped(&actual)
             );
+        }
+    }
+}
+
+/// Prints the guard cases of a group whose port's output differs from the output the case gives:
+/// one `GUARD` line each with the id and the port's output, escaped.
+pub fn print_guards(group: &str, field: &str, minify: impl Fn(&Case, &[u8]) -> Vec<u8>) {
+    for case in cases(group)
+        .iter()
+        .filter(|case| case.text("assert") == Some("rust"))
+    {
+        let actual = minify(case, &case.bytes(field));
+
+        if actual != case.bytes("rust") {
+            println!("GUARD\t{}\t{}", case.id, escaped(&actual));
         }
     }
 }

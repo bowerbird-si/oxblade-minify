@@ -29,6 +29,7 @@ conformance/
 | `helper` | `minify($file)` | `tree`, `file`, `config` |
 | `random-css` | 150 seeded stylesheets through `CSS::replace($css, $insert_semicolon)` | `css`, `insert_semicolon` |
 | `random-javascript` | 150 seeded scripts through `Javascript::replace($js, $insert_semicolon)` | `js`, `insert_semicolon` |
+| `random-html` | 150 seeded documents through `MinifyHtml::replace` | `html`, `remove_comments` |
 
 ## Assertions
 
@@ -38,8 +39,8 @@ A case's `assert` says what the port must produce:
 - `rust`: the bytes in `rust`, which the case gives. These are the guard cases: `guard` names the
   deliberate difference of `design/PLAN.md` section 4, and PHP's output sits next to the port's as
   the evidence.
-- `untouched`: the middleware left the body alone. The fixture records `changed`, whether the
-  middleware changed PHP's body, next to the body.
+- `untouched`: the body is left alone, so the port returns the input. (`http` cases record `changed`,
+  whether the middleware changed PHP's body, next to the body.)
 - `status`: status and headers only (error pages differ between frameworks).
 - `changed`: the middleware changed the body (redirects, whose body is the framework's).
 - `unsupported`: the port refuses the case (`obfuscate = true`).
@@ -53,17 +54,21 @@ such documents can match PHP byte for byte.
 
 ## Fixture count
 
-`[fixtures] count` in `parity.toml` is the number of cases across the nine fixture files, equal to
+`[fixtures] count` in `parity.toml` is the number of cases across the ten fixture files, equal to
 `case_count` in `fixtures/manifest.json`.
 
 ## The random corpora
 
-The two `random-*` groups are a differential test: `php/cases/_random.php` gives a seeded sequence
+The three `random-*` groups are a differential test: `php/cases/_random.php` gives a seeded sequence
 that every PHP version reproduces, and each corpus is built from the pieces the PHP expressions act
 on, so cases combine them in ways the hand-written cases don't. A port may differ from PHP on a
 random case only when `fixtures/random-differences.json` lists it, with the port's output, the
 guard it comes under and the reason. That file is the one hand-maintained file in `fixtures/`:
 the generator never writes it, and only its `guard` and `why` fields are written by hand.
+
+`random-html` has none of what the port protects (no `pre`, no whitespace in an attribute value, no
+removable comment between inline parts), so under PHP's whitespace policy nothing in it may be listed:
+every case has to give PHP's bytes.
 
 ## Regenerate and check
 

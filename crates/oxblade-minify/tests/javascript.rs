@@ -93,5 +93,7 @@ fn guards_never_join_tokens() {
 #[test]
 #[ignore = "prints, doesn't check"]
 fn show_mismatches() {
-    common::print_mismatches("javascript", "js", javascript::replace);
+    common::print_mismatches("javascript", "js", |case, input| {
+        javascript::replace(input, case.flag("insert_semicolon"))
+    });
 }

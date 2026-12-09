@@ -43,6 +43,29 @@ pub fn replace(css: &[u8], insert_semicolon: bool) -> Vec<u8> {
     trim(&out)
 }
 
+/// What PHP's HTML stage does to a stylesheet that the CSS stage already minified: every whitespace
+/// run outside a string and a comment becomes one space. PHP does the same inside them, which changes
+/// them (D5).
+pub fn collapse_whitespace(css: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(css.len());
+    let mut cursor = 0;
+
+    while cursor < css.len() {
+        if let Some(end) = unit_end(css, cursor) {
+            out.extend_from_slice(&css[cursor..end]);
+            cursor = end;
+        } else if is_ws(css[cursor]) {
+            out.push(b' ');
+            cursor = skip_ws(css, cursor);
+        } else {
+            out.push(css[cursor]);
+            cursor += 1;
+        }
+    }
+
+    trim(&out)
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // Characters and units
 

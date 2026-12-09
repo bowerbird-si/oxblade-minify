@@ -79,5 +79,7 @@ fn guards_keep_the_stylesheet_intact() {
 #[test]
 #[ignore = "prints, doesn't check"]
 fn show_mismatches() {
-    common::print_mismatches("css", "css", css::replace);
+    common::print_mismatches("css", "css", |case, input| {
+        css::replace(input, case.flag("insert_semicolon"))
+    });
 }

@@ -213,14 +213,15 @@ dummy end tags. `HtmlOptions::php_whitespace()` selects it. It is what the diffe
 and the `html.json` fixtures test, and it is available to anyone who wants PHP's exact bytes.
 
 **Comments.** With `remove_comments` (the default) a comment is transparent: the runs on its two
-sides are decided as one run between its neighbours. Under the safe policy that never glues two
-inline parts (D3); under PHP's policy the result is PHP's. Conditional comments (`<!--[if …`)
-and, when `remove_comments` is false, all comments are kept as invisible tokens. PHP mode
-collapses whitespace runs inside them as PHP does; the safe policy leaves them as they are (D22).
+sides are decided as one run between its neighbours, and that never glues two inline parts (D3) in
+either policy. Conditional comments (`<!--[if …`) and, when `remove_comments` is false, all comments
+are kept. The safe policy treats them as invisible tokens decided by their neighbours and leaves
+them as they are; PHP's policy gives PHP's result (D22).
 
 **Other rules, both policies.** Whitespace runs inside a start tag collapse to one space outside
 quoted values (D11); `&nbsp;&nbsp;` followed by neither whitespace nor `<` becomes `&nbsp; ` in
-text; the document is trimmed; the port never applies a rule to a `<` or `>` that is text.
+text; the document is trimmed. The safe policy never applies a rule to a `<` or `>` that is text;
+PHP's policy follows the expressions there too.
 
 ### 3.5 Document pipeline (`document.rs`)
 
@@ -238,6 +239,14 @@ that state through the request (3.6), so the order rule of PHP's shared DOM hold
 only rewrites the contents of elements an earlier JS or CSS stage on the response path processed.
 With the HTML middleware alone, or registered before the others, element contents stay as they
 are; with `MinifyJavascript` alone only `javascript::replace` runs.
+
+**One pass, and PHP's own bytes.** [`document::minify`] runs the stages in one pass over the
+tokens, in response-path order, which gives what PHP's shared DOM gives. Two bytes of PHP's
+output come from that DOM, and the port writes them too, for byte parity: PHP loads its DOM again
+from the minified page whenever it can't return the expressions' result directly (that is, unless
+both other stages handled the response before the HTML stage and no `style` has `ignore--minify`),
+and libxml2 then writes a line break after the doctype; a stage that handles the response after
+the HTML stage returns that serialization untrimmed, with a line break after the root element.
 
 ### 3.6 Middleware (`laravel/`)
 
@@ -397,7 +406,7 @@ settings don't leak into each other.
 | --- | --- | --- | --- |
 | `css.json` | `id`, `css`, `insert_semicolon` | `CSS::replace` | byte equality, except guard cases (D10) |
 | `javascript.json` | `id`, `js`, `insert_semicolon` | `Javascript::replace` | byte equality, except guard cases (D7 to D9) |
-| `html.json` | `id`, `html`, `remove_comments` | `MinifyHtml::replace`, through a subclass | byte equality in PHP mode, except guard cases (D2, D3, D11) |
+| `html.json` | `id`, `html`, `remove_comments` | `MinifyHtml::replace`, through a subclass | byte equality in PHP mode, except guard cases (D2, D3, D5, D11) |
 | `document.json` | `id`, `html`, `config`, `stages`, `dom_stable` | the middleware, in the given order and subset | byte equality in PHP mode when `dom_stable` is true and no guard applies; otherwise the port's output from section 4; and the safe policy's output for cases that exercise D17 |
 | `http.json` | `id`, `method`, `uri`, `config`, files | a Laravel app with views, routes, the middleware and the asset route | status, `content-type`, `x-content-type-options`, body |
 | `helper.json` | `id`, `file`, `config`, files | `minify($file)` | the URL, or the exception message |

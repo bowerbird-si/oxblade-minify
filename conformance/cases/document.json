@@ -186,7 +186,10 @@
             "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<script type=\"application/ld+json\">\n        {\"@context\": \"https://schema.org\", \"@type\": \"Organization\", \"name\": \"Org  Ltd\"}\n    </script></head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
             "config": {
                 "skip_ld_json": false
-            }
+            },
+            "guard": "D5",
+            "assert": "rust",
+            "rust": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title><script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"Organization\",\"name\":\"Org  Ltd\"}</script></head><body><p>Text</p></body></html>"
         },
         {
             "id": "directives-off",
@@ -337,7 +340,7 @@
             "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n</head>\n<body>\n<div>\n    <script ignore--minify>\n        var keep = \"a  b\";\n    </script>\n    <p>Text</p>\n</div>\n</body>\n</html>\n",
             "guard": "D6",
             "assert": "rust",
-            "rust": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n</head>\n<body>\n<div><script ignore--minify>\n        var keep = \"a  b\";\n    </script><p>Text</p></div></body>\n</html>\n"
+            "rust": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title></head><body><div><script ignore--minify>\n        var keep = \"a  b\";\n    </script><p>Text</p></div></body></html>"
         },
         {
             "id": "guard-ld-json-collapsed",
@@ -351,7 +354,7 @@
             "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<script type=\"application/ld+json\">\n        {\"name\": \"Org  Ltd\", \"url\": \"https://example.com/a  b\"}\n    </script></head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
             "guard": "D4",
             "assert": "rust",
-            "rust": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<script type=\"application/ld+json\">\n        {\"name\": \"Org  Ltd\", \"url\": \"https://example.com/a  b\"}\n    </script></head>\n<body>\n<p>Text</p></body>\n</html>\n"
+            "rust": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title><script type=\"application/ld+json\">\n        {\"name\": \"Org  Ltd\", \"url\": \"https://example.com/a  b\"}\n    </script></head><body><p>Text</p></body></html>"
         },
         {
             "id": "guard-script-not-javascript",
@@ -365,7 +368,7 @@
             "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<script type=\"application/json\" id=\"data\">\n        {\"a\": \"b  c\"}\n    </script><script type=\"importmap\">\n        { \"imports\": { \"a\": \"./a.js\" } }\n    </script><script type=\"text/x-template\" id=\"tpl\">\n        <div>  {{x}}  </div>\n    </script></head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
             "guard": "D19",
             "assert": "rust",
-            "rust": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<script type=\"application/json\" id=\"data\">\n        {\"a\": \"b  c\"}\n    </script><script type=\"importmap\">\n        { \"imports\": { \"a\": \"./a.js\" } }\n    </script><script type=\"text/x-template\" id=\"tpl\">\n        <div>  {{x}}  </div>\n    </script></head>\n<body>\n<p>Text</p></body>\n</html>\n"
+            "rust": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title><script type=\"application/json\" id=\"data\">\n        {\"a\": \"b  c\"}\n    </script><script type=\"importmap\">\n        { \"imports\": { \"a\": \"./a.js\" } }\n    </script><script type=\"text/x-template\" id=\"tpl\">\n        <div>  {{x}}  </div>\n    </script></head><body><p>Text</p></body></html>"
         },
         {
             "id": "guard-literal-collapsed",
@@ -379,7 +382,7 @@
             "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<script>\n        var a = 1;\n        var s = 'a  b';\n        document.write(\"<div>  <span>x</span></div>\");\n    </script><style>\n        .a::before { content: \"a  b\"; }\n        .b { grid-template-columns: repeat( 2 , 1fr ); }\n    </style></head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
             "guard": "D5",
             "assert": "rust",
-            "rust": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<script>var a=1;var s='a  b';document.write(\"<div>  <span>x</span></div>\");</script><style>.a::before{content:\"a  b\"}.b{grid-template-columns:repeat(2,1fr)}</style></head>\n<body>\n<p>Text</p></body>\n</html>\n"
+            "rust": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title><script>var a=1;var s='a  b';document.write(\"<div>  <span>x</span></div>\");</script><style>.a::before{content:\"a  b\"}.b{grid-template-columns:repeat(2,1fr)}</style></head><body><p>Text</p></body></html>"
         },
         {
             "id": "guard-inline-css-selector-broken",
@@ -393,7 +396,7 @@
             "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<style>\n        a:hover,\n        a:focus {\n            color: red;\n        }\n        .b {\n            color: red; /* primary */\n            margin: 0;\n        }\n    </style></head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
             "guard": "D18",
             "assert": "rust",
-            "rust": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<style>a:hover,a:focus{color:red}.b{color:red;margin:0}</style></head>\n<body>\n<p>Text</p></body>\n</html>\n"
+            "rust": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title><style>a:hover,a:focus{color:red}.b{color:red;margin:0}</style></head><body><p>Text</p></body></html>"
         },
         {
             "id": "guard-pre-in-page",
@@ -407,7 +410,7 @@
             "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n</head>\n<body>\n<div>\n    <pre>\n  keep   me\n    here\n</pre>\n    <textarea>\n  a\n   b\n</textarea>\n</div>\n</body>\n</html>\n",
             "guard": "D2",
             "assert": "rust",
-            "rust": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n</head>\n<body>\n<div><pre>\n  keep   me\n    here\n</pre><textarea>\n  a\n   b\n</textarea></div></body>\n</html>\n"
+            "rust": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title></head><body><div><pre>\n  keep   me\n    here\n</pre><textarea>\n  a\n   b\n</textarea></div></body></html>"
         },
         {
             "id": "guard-comment-glue",
@@ -421,7 +424,7 @@
             "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n</head>\n<body>\n<div>\n    <p>Hello <!-- name --> world</p>\n    <span>a</span> <!-- c --> <span>b</span>\n</div>\n</body>\n</html>\n",
             "guard": "D3",
             "assert": "rust",
-            "rust": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n</head>\n<body>\n<div><p>Hello world</p><span>a</span> <span>b</span></div></body>\n</html>\n"
+            "rust": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title></head><body><div><p>Hello world</p><span>a</span> <span>b</span></div></body></html>"
         },
         {
             "id": "guard-kept-comments",
@@ -431,14 +434,14 @@
                 "MinifyCss",
                 "MinifyJavascript"
             ],
-            "policy": "php",
+            "policy": "safe",
             "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n</head>\n<body>\n<div>\n    <!-- between blocks -->\n    <p>a</p>\n    <p>b <!-- inline --> c</p>\n</div>\n</body>\n</html>\n",
             "config": {
                 "remove_comments": false
             },
             "guard": "D22",
             "assert": "rust",
-            "rust": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n</head>\n<body>\n<div><!-- between blocks --><p>a</p><p>b <!-- inline --> c</p></div></body>\n</html>\n"
+            "rust": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title></head><body><div><!-- between blocks --><p>a</p><p>b <!-- inline --> c</p></div></body></html>"
         },
         {
             "id": "guard-inline-whitespace",
@@ -452,7 +455,7 @@
             "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n</head>\n<body>\n<nav>\n    <a href=\"/a\">A</a>\n    <a href=\"/b\">B</a>\n    <span> x </span>\n</nav>\n<img src=\"a.png\">\n<img src=\"b.png\">\n</body>\n</html>\n",
             "guard": "D17",
             "assert": "rust",
-            "rust": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n</head>\n<body>\n<nav><a href=\"/a\">A</a> <a href=\"/b\">B</a> <span> x </span></nav><img src=\"a.png\"> <img src=\"b.png\"></body>\n</html>\n"
+            "rust": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title></head><body><nav><a href=\"/a\">A</a> <a href=\"/b\">B</a> <span> x </span></nav><img src=\"a.png\"> <img src=\"b.png\"></body></html>"
         },
         {
             "id": "inline-whitespace-php-policy",
@@ -477,7 +480,7 @@
             "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n</head>\n<body>\n<div title=\"a  b\">\n    <p>Text</p>\n</div>\n</body>\n</html>\n",
             "guard": "D11",
             "assert": "rust",
-            "rust": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n</head>\n<body>\n<div title=\"a  b\"><p>Text</p></div></body>\n</html>\n"
+            "rust": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title></head><body><div title=\"a  b\"><p>Text</p></div></body></html>"
         },
         {
             "id": "guard-ignored-attribute-case",
@@ -491,7 +494,7 @@
             "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<style IGNORE--MINIFY>\n        .x {   color : red;  }\n    </style></head>\n<body>\n<p>Text</p>\n</body>\n</html>\n",
             "guard": "D1",
             "assert": "rust",
-            "rust": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<style IGNORE--MINIFY>\n        .x {   color : red;  }\n    </style></head>\n<body>\n<p>Text</p></body>\n</html>\n"
+            "rust": "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title><style IGNORE--MINIFY>\n        .x {   color : red;  }\n    </style></head><body><p>Text</p></body></html>"
         },
         {
             "id": "guard-not-dom-stable",
@@ -565,7 +568,10 @@
                 "MinifyJavascript"
             ],
             "policy": "php",
-            "html": "<HTML>\n<HEAD>\n    <TITLE>x</TITLE>\n</HEAD>\n<BODY>\n    <P>y</P>\n</BODY>\n</HTML>\n"
+            "html": "<HTML>\n<HEAD>\n    <TITLE>x</TITLE>\n</HEAD>\n<BODY>\n    <P>y</P>\n</BODY>\n</HTML>\n",
+            "guard": "D1",
+            "assert": "rust",
+            "rust": "<HTML><HEAD><TITLE>x</TITLE></HEAD><BODY><P>y</P></BODY></HTML>"
         },
         {
             "id": "attributes-on-html-tags",
@@ -587,7 +593,8 @@
                 "MinifyJavascript"
             ],
             "policy": "php",
-            "html": ""
+            "html": "",
+            "assert": "untouched"
         },
         {
             "id": "whitespace-response",
@@ -598,7 +605,8 @@
                 "MinifyJavascript"
             ],
             "policy": "php",
-            "html": "\n  \n"
+            "html": "\n  \n",
+            "assert": "untouched"
         }
     ]
 }

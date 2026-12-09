@@ -1,7 +1,7 @@
 {
     "generated_by": {
         "generator": "conformance/php/generate.php",
-        "php": "8.4.27",
+        "php": "8.5.12",
         "packages": {
             "brick/math": "1.0.0",
             "carbonphp/carbon-doctrine-types": "3.2.1",
@@ -84,7 +84,7 @@
             "voku/portable-ascii": "2.1.1"
         },
         "libxml2": "2.9.14",
-        "pcre2": "10.44 2024-06-07"
+        "pcre2": "10.45 2025-02-05"
     },
     "group": "html",
     "description": "MinifyHtml::replace on markup: whitespace between tags, around text and comments, the img and input dummy end tags, and the start-tag slash rule.",
@@ -519,12 +519,18 @@
             "id": "comment-inline",
             "ability": "middleware.html",
             "html": "<span>a</span> <!-- c --> <span>b</span>",
+            "guard": "D3",
+            "assert": "rust",
+            "rust": "<span>a</span> <span>b</span>",
             "php": "<span>a</span><span>b</span>"
         },
         {
             "id": "comment-text",
             "ability": "middleware.html",
             "html": "Hello <!-- name --> world",
+            "guard": "D3",
+            "assert": "rust",
+            "rust": "Hello world",
             "php": "Helloworld"
         },
         {
@@ -543,6 +549,9 @@
             "id": "comment-text-open",
             "ability": "middleware.html",
             "html": "<p>Hello <!-- c --> <b>world</b></p>",
+            "guard": "D3",
+            "assert": "rust",
+            "rust": "<p>Hello <b>world</b></p>",
             "php": "<p>Hello<b>world</b></p>"
         },
         {
@@ -555,12 +564,18 @@
             "id": "comment-two",
             "ability": "middleware.html",
             "html": "a <!-- c1 --> <!-- c2 --> b",
+            "guard": "D3",
+            "assert": "rust",
+            "rust": "a b",
             "php": "ab"
         },
         {
             "id": "comment-nl-text-nl",
             "ability": "middleware.html",
             "html": "<p>Hi\n<!-- c -->\nthere</p>",
+            "guard": "D3",
+            "assert": "rust",
+            "rust": "<p>Hi there</p>",
             "php": "<p>Hithere</p>"
         },
         {
@@ -663,6 +678,9 @@
             "id": "comment-slash-inside",
             "ability": "middleware.html",
             "html": "<a href=\"x\"> <!-- a/b --> c</a>",
+            "guard": "D3",
+            "assert": "rust",
+            "rust": "<a href=\"x\"> c</a>",
             "php": "<a href=\"x\">c</a>"
         },
         {
@@ -861,12 +879,18 @@
             "id": "attr-value-ws",
             "ability": "middleware.html",
             "html": "<div title=\"a  b\" data-x=\"1\n2\">\n  <p>x</p>\n</div>",
+            "guard": "D11",
+            "assert": "rust",
+            "rust": "<div title=\"a  b\" data-x=\"1\n2\"><p>x</p></div>",
             "php": "<div title=\"a b\" data-x=\"1 2\"><p>x</p></div>"
         },
         {
             "id": "attr-gt-in-value",
             "ability": "middleware.html",
             "html": "<div title=\"a > b\">\n  x\n</div>",
+            "guard": "D11",
+            "assert": "rust",
+            "rust": "<div title=\"a > b\">x</div>",
             "php": "<div title=\"a >b\"> x</div>"
         },
         {
@@ -879,6 +903,9 @@
             "id": "attr-quote-space",
             "ability": "middleware.html",
             "html": "<div title='say \"hi\"  there'>\n  x\n</div>",
+            "guard": "D11",
+            "assert": "rust",
+            "rust": "<div title='say \"hi\"  there'>x</div>",
             "php": "<div title='say \"hi\" there'>x</div>"
         },
         {
@@ -945,18 +972,27 @@
             "id": "textarea",
             "ability": "middleware.html",
             "html": "<textarea>\n  keep\n   me\n</textarea>",
+            "guard": "D2",
+            "assert": "rust",
+            "rust": "<textarea>\n  keep\n   me\n</textarea>",
             "php": "<textarea>keep me</textarea>"
         },
         {
             "id": "pre",
             "ability": "middleware.html",
             "html": "<pre>\n  keep   me\n    here\n</pre>",
+            "guard": "D2",
+            "assert": "rust",
+            "rust": "<pre>\n  keep   me\n    here\n</pre>",
             "php": "<pre>keep me here</pre>"
         },
         {
             "id": "pre-with-markup",
             "ability": "middleware.html",
             "html": "<pre><code>x = 1;\n  y = 2;</code></pre>",
+            "guard": "D2",
+            "assert": "rust",
+            "rust": "<pre><code>x = 1;\n  y = 2;</code></pre>",
             "php": "<pre><code>x = 1; y = 2;</code></pre>"
         },
         {
@@ -975,12 +1011,18 @@
             "id": "script-content",
             "ability": "middleware.html",
             "html": "<html><body><script>var a = \"<div>  <span>x</span></div>\";\nvar b = 'a  b';</script></body></html>",
+            "guard": "D5",
+            "assert": "rust",
+            "rust": "<html><body><script>var a = \"<div>  <span>x</span></div>\";\nvar b = 'a  b';</script></body></html>",
             "php": "<html><body><script>var a = \"<div><span>x</span></div>\"; var b = 'a b';</script></body></html>"
         },
         {
             "id": "style-content",
             "ability": "middleware.html",
             "html": "<html><head><style>\n.a { color: red; }\n.b > i { color: blue }\n</style></head></html>",
+            "guard": "D5",
+            "assert": "rust",
+            "rust": "<html><head><style>\n.a { color: red; }\n.b > i { color: blue }\n</style></head></html>",
             "php": "<html><head><style>.a { color: red; } .b > i { color: blue }</style></head></html>"
         },
         {
@@ -1128,13 +1170,13 @@
         {
             "id": "guard-comment-kept-safe",
             "ability": "middleware.html",
-            "html": "<div>a</div>\n<!-- c -->\n<p>b</p>\n<span>x</span> <!-- c --> <span>y</span>",
+            "html": "<div>a</div>\n<!-- c -->\n<p>b</p>\n<span>x</span>\n<!-- c -->\n<span>y</span>",
             "guard": "D22",
             "assert": "rust",
             "rust": "<div>a</div><!-- c --><p>b</p><span>x</span> <!-- c --> <span>y</span>",
             "policy": "safe",
             "remove_comments": false,
-            "php": "<div>a</div><!-- c --><p>b</p><span>x</span> <!-- c --> <span>y</span>"
+            "php": "<div>a</div><!-- c --><p>b</p><span>x</span><!-- c --><span>y</span>"
         }
     ]
 }

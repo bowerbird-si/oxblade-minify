@@ -26,12 +26,12 @@ hand_maintained = ["conformance/fixtures/random-differences.json"]
 
 [fixtures]
 # The number of cases across conformance/fixtures/*.json.
-count = 856
+count = 1006
 source = "self"
 
 [parity]
 level = "partial"
-verified = 2026-12-06
+verified = 2026-12-09
 
 # One row per upstream ability. The plan is design/PLAN.md; the guards of its section 4 are the
 # rows whose id starts with `guard.`, and they become `diverged` with their reason and tests.
@@ -42,7 +42,14 @@ verified = 2026-12-06
 [[ability]]
 id = "middleware.html"
 upstream = "Fahlisaputra\\Minify\\Middleware\\MinifyHtml"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-minify/tests/html.rs::matches_php",
+  "crates/oxblade-minify/tests/random.rs::random_markup_matches_php",
+  "crates/oxblade-minify/tests/document.rs::matches_php",
+  "conformance/fixtures/html.json#close-open-nl",
+  "conformance/fixtures/document.json#order-laravel11",
+]
 core = true
 
 [[ability]]
@@ -60,7 +67,11 @@ core = true
 [[ability]]
 id = "middleware.skip.enabled"
 upstream = "Minifier::shouldProcessMinify: config('minify.enabled')"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-minify/tests/document.rs::matches_php",
+  "conformance/fixtures/document.json#enabled-false",
+]
 core = true
 
 [[ability]]
@@ -96,24 +107,41 @@ core = true
 [[ability]]
 id = "middleware.skip.empty"
 upstream = "Minifier::shouldProcessMinify: empty or whitespace-only content"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-minify/tests/document.rs::untouched_bodies",
+  "conformance/fixtures/document.json#whitespace-response",
+]
 
 [[ability]]
 id = "middleware.skip.valid-html"
 upstream = "Minifier::shouldProcessMinify: Minifier::REGEX_VALID_HTML"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-minify/tests/document.rs::matches_php",
+  "conformance/fixtures/document.json#fragment-not-minified",
+]
 core = true
 
 [[ability]]
 id = "middleware.ignore-attribute"
 upstream = "Minifier::getByTag: the ignore--minify attribute on style and script"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-minify/tests/document.rs::matches_php",
+  "crates/oxblade-minify/tests/document.rs::guards_hold",
+  "conformance/fixtures/document.json#ignored-style-and-script",
+]
 core = true
 
 [[ability]]
 id = "middleware.skip.ld-json"
 upstream = "MinifyJavascript::isLdJsonScript with config('minify.skip_ld_json')"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-minify/tests/document.rs::matches_php",
+  "conformance/fixtures/document.json#ld-json-type-case",
+]
 core = true
 
 [[ability]]
@@ -125,13 +153,21 @@ core = true
 [[ability]]
 id = "middleware.remove-comments"
 upstream = "MinifyHtml: config('minify.remove_comments')"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-minify/tests/html.rs::matches_php",
+  "conformance/fixtures/html.json#comment-keep-inline",
+]
 core = true
 
 [[ability]]
 id = "middleware.pipeline-order"
 upstream = "the shared state of the three middleware (Minifier::state)"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-minify/tests/document.rs::matches_php",
+  "conformance/fixtures/document.json#order-laravel10",
+]
 core = true
 
 [[ability]]
@@ -144,7 +180,11 @@ status = "planned"
 [[ability]]
 id = "directives.replace"
 upstream = "Minifier::replaceDirectives: config('minify.enable_directive_replacement'), directives and keep_directives"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-minify/tests/document.rs::matches_php",
+  "conformance/fixtures/document.json#directives-default-map",
+]
 
 # ---- Helpers ------------------------------------------------------------------------------------
 
@@ -301,19 +341,22 @@ core = true
 [[ability]]
 id = "config.insert-semicolon-css"
 upstream = "config('minify.insert_semicolon.css'), default false (ignored by MinifyCss)"
-status = "planned"
+status = "covered"
+tests = ["crates/oxblade-minify/tests/document.rs::matches_php", "conformance/fixtures/document.json#insert-semicolon-css-true"]
 core = true
 
 [[ability]]
 id = "config.insert-semicolon-js"
 upstream = "config('minify.insert_semicolon.js'), default false"
-status = "planned"
+status = "covered"
+tests = ["crates/oxblade-minify/tests/document.rs::matches_php", "conformance/fixtures/document.json#insert-semicolon-javascript"]
 core = true
 
 [[ability]]
 id = "config.remove-comments"
 upstream = "config('minify.remove_comments'), default true"
-status = "planned"
+status = "covered"
+tests = ["crates/oxblade-minify/tests/html.rs::matches_php", "conformance/fixtures/html.json#comment-keep-inline"]
 core = true
 
 [[ability]]
@@ -325,7 +368,8 @@ core = true
 [[ability]]
 id = "config.skip-ld-json"
 upstream = "config('minify.skip_ld_json'), default true"
-status = "planned"
+status = "covered"
+tests = ["crates/oxblade-minify/tests/document.rs::matches_php", "conformance/fixtures/document.json#ld-json-type-case"]
 
 [[ability]]
 id = "config.ignore"
@@ -335,17 +379,20 @@ status = "planned"
 [[ability]]
 id = "config.enable-directive-replacement"
 upstream = "config('minify.enable_directive_replacement'), default false"
-status = "planned"
+status = "covered"
+tests = ["crates/oxblade-minify/tests/document.rs::matches_php", "conformance/fixtures/document.json#directives-off"]
 
 [[ability]]
 id = "config.directives"
 upstream = "config('minify.directives'), default ['@' => 'x-on:']"
-status = "planned"
+status = "covered"
+tests = ["crates/oxblade-minify/tests/document.rs::matches_php", "conformance/fixtures/document.json#directives-custom-map"]
 
 [[ability]]
 id = "config.keep-directives"
 upstream = "config('minify.keep_directives'), default ['@vite']"
-status = "planned"
+status = "covered"
+tests = ["crates/oxblade-minify/tests/document.rs::matches_php", "conformance/fixtures/document.json#directives-keep"]
 
 # ---- Service provider ---------------------------------------------------------------------------
 

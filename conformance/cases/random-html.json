@@ -1,0 +1,905 @@
+{
+    "description": "A seeded corpus of markup without anything the port protects, for the differential test of the HTML stage under PHP's policy.",
+    "cases": [
+        {
+            "id": "random-html-000",
+            "ability": "middleware.html",
+            "html": "<li>\t</p>\n<!--[if IE]><!--[if gte IE 9]>x<![endif]-->\n\n<i> \n <br/> \n <!--[if IE]> \n <!--[if gte IE 9]>x<![endif]--><a href=\"/foo\">\n    </b>\n  <![if !IE]>\r\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-001",
+            "ability": "middleware.html",
+            "html": "<button><IMG SRC=\"x\">\n    <span>\r\nx&nbsp;&nbsp;y <a href=\"/foo\">",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-002",
+            "ability": "middleware.html",
+            "html": "<a href=\"/foo\">\r\n</li>\t5 > 3 </b>\nHello\n\n<!--[if gte IE 9]>x<![endif]-->\n<br></div>\n\n<![if !IE]> &amp;\n    <![if !IE]> \n ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-003",
+            "ability": "middleware.html",
+            "html": "Hello\r\n<input>  <li>  ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-004",
+            "ability": "middleware.html",
+            "html": "<!--[if IE]>  world \n <img alt=\"a\">\n<a href=foo> \n <!--[if IE]>x&nbsp;&nbsp;y\n    <a href=\"foo\">\nx > y\n<!--[if IE]>\nHello\n\n<img alt=\"a\">\n\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-005",
+            "ability": "middleware.html",
+            "html": "<!--[if IE]>\t</p><img alt=\"a\"> </li>  <!--[if IE]>\n  &amp;\n<hr />\n    <input>  &nbsp;&nbsp;x<!--[if gte IE 9]>x<![endif]-->  <![if !IE]>\r\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-006",
+            "ability": "middleware.html",
+            "html": "world\n&amp;\t<a href='x'>\n    ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-007",
+            "ability": "middleware.html",
+            "html": "&nbsp;&nbsp;x\nHello<i>\n\n<!x>\n    <img><!--[if gte IE 9]>x<![endif]--> <INPUT>  </span>\n    <!--[if IE]>  ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-008",
+            "ability": "middleware.html",
+            "html": "<em class=\"x\">\n    <!x> \n <!--[if IE]>\n  ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-009",
+            "ability": "middleware.html",
+            "html": "<?pi?>\n<IMG SRC=\"x\">\n    End\r\n</button>\n5 > 3<br/>\n  <strong> \n <!--[if gte IE 9]>x<![endif]--> <li>  ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-010",
+            "ability": "middleware.html",
+            "html": "ax&nbsp;&nbsp;y&nbsp;&nbsp;z <INPUT>\t<ul><!--[if IE]>\n  ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-011",
+            "ability": "middleware.html",
+            "html": "<button>\r\n</b> \n <a href=\"/foo\">\n  </li>\n<a href=\"foo\">\t",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-012",
+            "ability": "middleware.html",
+            "html": "<!--[if IE]>\n</p> \n <?pi?>\n<!x>  <!--[if IE]>\n\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-013",
+            "ability": "middleware.html",
+            "html": "<INPUT>\n</span>\t<strong>\n<!--[if gte IE 9]>x<![endif]-->\n  <img>  </em>\n    Word1\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-014",
+            "ability": "middleware.html",
+            "html": "<img>\r\n<IMG SRC=\"x\">\n\n<img alt=\"a\">\n\nworld\n    <strong>\n</div> <!--[if IE]>",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-015",
+            "ability": "middleware.html",
+            "html": "<a href=\"foo\">\n\n<input value=\"y\" />\n\n<!--[if IE]>b  <b> </a>\ta&nbsp;&nbsp;&nbsp;b\n\n<!--[if gte IE 9]>x<![endif]--> <INPUT>\n  ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-016",
+            "ability": "middleware.html",
+            "html": "&amp;\t<!--[if gte IE 9]>x<![endif]-->\n5 > 3\r\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-017",
+            "ability": "middleware.html",
+            "html": "<!--[if IE]>\n&amp;5 > 3  </li> <a href=\"foo\">\n    <!--[if gte IE 9]>x<![endif]--> \n <img alt=\"a\">x > y\n<!--[if IE]>  world\n    <i>\r\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-018",
+            "ability": "middleware.html",
+            "html": "End\r\n</button>\n\n<br>\n\n<!x>\tx&nbsp;&nbsp;y&nbsp;&nbsp;z\n    ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-019",
+            "ability": "middleware.html",
+            "html": "<INPUT> </span>\n    <img src=\"x.png\"> <!--[if gte IE 9]>x<![endif]-->\n    <a href=\"foo\">\n    ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-020",
+            "ability": "middleware.html",
+            "html": "&amp;\n  <input type=\"text\"><hr /> \n <a href=foo>\nworld  ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-021",
+            "ability": "middleware.html",
+            "html": "<strong>\t<input value=\"y\" />\r\n<!--[if IE]>\t",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-022",
+            "ability": "middleware.html",
+            "html": "<br> </div>world  </button>\n<a href='x'><IMG SRC=\"x\"> <br>\n    ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-023",
+            "ability": "middleware.html",
+            "html": "<li>\n\n</button>\n  <!--[if IE]> \n ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-024",
+            "ability": "middleware.html",
+            "html": "<img>  </span>\nworld\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-025",
+            "ability": "middleware.html",
+            "html": "<span>\n  </a>\nword2. \n <!--[if gte IE 9]>x<![endif]--> \n <img>\n  ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-026",
+            "ability": "middleware.html",
+            "html": "<!--[if IE]>\n\na&nbsp;&nbsp;&nbsp;b \n <a href=\"/foo\">\n<A HREF=\"/x\">\n  <!--[if IE]>\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-027",
+            "ability": "middleware.html",
+            "html": "<p><br/><div>",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-028",
+            "ability": "middleware.html",
+            "html": "<span>\n\n</li><!--[if IE]>\r\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-029",
+            "ability": "middleware.html",
+            "html": "<div>\n  </div>\n  <li>\n  <br/>\n\n5 > 3\t",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-030",
+            "ability": "middleware.html",
+            "html": "<!--[if IE]>\n    &nbsp;&nbsp;x </div >\t<input value=\"y\" />\t<a href=\"foo\">\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-031",
+            "ability": "middleware.html",
+            "html": "<button>  <A HREF=\"/x\"><!--[if IE]> word2.\r\n<b>\n  ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-032",
+            "ability": "middleware.html",
+            "html": "<!--[if IE]>\n    <!--[if gte IE 9]>x<![endif]-->\t<b></i><i>\n</p>\r\n<INPUT>  x > y\nb\t</em><a href=\"/foo\"> ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-033",
+            "ability": "middleware.html",
+            "html": "Word1 \n <!--[if gte IE 9]>x<![endif]-->\t<br>\n</i>\n    <!--[if IE]> <!--[if gte IE 9]>x<![endif]-->\r\n<INPUT>\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-034",
+            "ability": "middleware.html",
+            "html": "<!--[if IE]><!--[if gte IE 9]>x<![endif]-->\n    <a href=\"/foo\">  <input type=\"text\">\r\n<li>\n  <!--[if gte IE 9]>x<![endif]-->\n\n<b>\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-035",
+            "ability": "middleware.html",
+            "html": "5\n\n</i><button>\t",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-036",
+            "ability": "middleware.html",
+            "html": "5\t&amp; \n <a href=\"/foo\">\r\n</li>\tword2.\n    &nbsp;&nbsp;x\n\n<strong>\r\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-037",
+            "ability": "middleware.html",
+            "html": "<!--[if IE]> a \n <li>\n</a>\nx&nbsp;&nbsp;y&nbsp;&nbsp;z\n<!--[if gte IE 9]>x<![endif]-->\r\n<img src=\"x.png\">\n\n<!x>\n<p>\nx&nbsp;&nbsp;y \n <b> ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-038",
+            "ability": "middleware.html",
+            "html": "<em class=\"x\">\r\n</li>\r\n<p>\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-039",
+            "ability": "middleware.html",
+            "html": "<img src=\"x.png\">\n    <input value=\"y\" /> \n <a href=\"foo\">\n</span>\n\n<!--[if IE]> \n word2.\n\n<![if !IE]></b>\n    End \n <!--[if gte IE 9]>x<![endif]-->\t<strong> \n ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-040",
+            "ability": "middleware.html",
+            "html": "<!--[if IE]>\n  <!--[if gte IE 9]>x<![endif]-->\n\n<hr />\r\n<input value=\"y\" />\r\na&nbsp;&nbsp;&nbsp;b\t<!--[if gte IE 9]>x<![endif]-->\n<li>\n\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-041",
+            "ability": "middleware.html",
+            "html": "<!--[if IE]>\r\n<input><img src=\"x.png\">\n  </i>\n\n<!--[if IE]>\nword2.\r\n</div >\n</span><b>&nbsp;&nbsp;x\n<p> \n ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-042",
+            "ability": "middleware.html",
+            "html": "<p><!--[if gte IE 9]>x<![endif]-->\n<div>\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-043",
+            "ability": "middleware.html",
+            "html": "a\n\n<!--[if gte IE 9]>x<![endif]-->\n\n5 > 3 \n <ul>\nx&nbsp;&nbsp;y&nbsp;&nbsp;z\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-044",
+            "ability": "middleware.html",
+            "html": "<?pi?>\r\n<![endif]>\r\n5\n<!--[if gte IE 9]>x<![endif]-->\t<em class=\"x\">\n\n</button> <i>\n<!--[if gte IE 9]>x<![endif]--> <![if !IE]> \n ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-045",
+            "ability": "middleware.html",
+            "html": "&nbsp;\r\n</b>\n<?pi?>\n  <A HREF=\"/x\">&nbsp;&nbsp;x\t<!--[if gte IE 9]>x<![endif]-->\n<img alt=\"a\">\n  ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-046",
+            "ability": "middleware.html",
+            "html": "<!--[if IE]><!--[if gte IE 9]>x<![endif]--> \n <b> \n <a href=foo>\r\n<!--[if IE]> <!--[if gte IE 9]>x<![endif]-->\n<p>\r\n<a href=foo>\r\n<a href=\"/foo\">\t&nbsp;\r\n<?pi?>\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-047",
+            "ability": "middleware.html",
+            "html": "&nbsp; <ul>\n<a href='x'>\n</strong>\n<!--[if IE]>\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-048",
+            "ability": "middleware.html",
+            "html": "</div >\n</strong>\n<em class=\"x\">\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-049",
+            "ability": "middleware.html",
+            "html": "<img alt=\"a\">\r\n<br/>\n5\t<br/>\t<em class=\"x\">  <!x>\n<!--[if IE]>\n<!--[if gte IE 9]>x<![endif]-->  <li>\r\n</a>\n<!--[if IE]>\n\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-050",
+            "ability": "middleware.html",
+            "html": "<INPUT>\n</b>\n  <em class=\"x\">\nworld\n\n<strong>  <input type=\"text\"> b\n    <!DOCTYPE html>\n  <div> \n </div>\t<img alt=\"a\">\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-051",
+            "ability": "middleware.html",
+            "html": "<b>\n<input value=\"y\" /> \n <li>\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-052",
+            "ability": "middleware.html",
+            "html": "<img alt=\"a\">\n</span> <!--[if IE]>\n    Word1\n  </div >\n\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-053",
+            "ability": "middleware.html",
+            "html": "world  </button>\n  <button> <input type=\"text\">\r\n<li>",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-054",
+            "ability": "middleware.html",
+            "html": "<hr />\n<br/>\n\n<li>\r\n<!--[if gte IE 9]>x<![endif]--> \n <em class=\"x\">\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-055",
+            "ability": "middleware.html",
+            "html": "<button>\tEnd <img src=\"x.png\">\t<input>\n\nb\n  </p>\n  <![if !IE]>\n<!x>\n<hr />  </span> <strong>  ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-056",
+            "ability": "middleware.html",
+            "html": "a&nbsp;&nbsp;&nbsp;b5\n\n<a href='x'>\t",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-057",
+            "ability": "middleware.html",
+            "html": "<![if !IE]>\n    End \n <button>\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-058",
+            "ability": "middleware.html",
+            "html": "<!--[if IE]>\n  x&nbsp;&nbsp;y&nbsp;&nbsp;z  <hr /> x > y  <strong>\n\n<!--[if gte IE 9]>x<![endif]-->\r\n<p> </b> <!--[if IE]>\n    </button>  <hr />\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-059",
+            "ability": "middleware.html",
+            "html": "<!--[if IE]>\r\n<!--[if gte IE 9]>x<![endif]-->\r\n<span>\n<a href=foo>\n<li></a>\n    <a href=\"foo\">  <A HREF=\"/x\">\t<!--[if IE]>text <a href=\"foo\">\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-060",
+            "ability": "middleware.html",
+            "html": "<a href=\"foo\">\tx&nbsp;&nbsp;y <i> \n ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-061",
+            "ability": "middleware.html",
+            "html": "x&nbsp;&nbsp;y&nbsp;&nbsp;z\n  </li>\n<div>  <A HREF=\"/x\">  5 \n </i>  5 > 3\n    x > y\n  <!--[if IE]>\n    ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-062",
+            "ability": "middleware.html",
+            "html": "<li>\n<![endif]>\n    <!--[if IE]>\n  x&nbsp;&nbsp;y\r\n<?pi?>\r\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-063",
+            "ability": "middleware.html",
+            "html": "&amp;\r\nx&nbsp;&nbsp;y\n<a href='x'> </b>End\n\n<!DOCTYPE html>\t<INPUT>\t",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-064",
+            "ability": "middleware.html",
+            "html": "<!--[if IE]>\n<!--[if gte IE 9]>x<![endif]-->\n  <button><!x>\n<img src=\"x.png\">\ta\n  <p>\n  ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-065",
+            "ability": "middleware.html",
+            "html": "<div>word2.\n<?pi?>\r\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-066",
+            "ability": "middleware.html",
+            "html": "<!--[if IE]>\n\na\n<![if !IE]>\n</span>  <!--[if IE]>\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-067",
+            "ability": "middleware.html",
+            "html": "<img>\r\n<input value=\"y\" />\n  <img src=\"x.png\"> \n </button> <a href='x'>\n<ul>\n\n<p>\n    <!--[if gte IE 9]>x<![endif]-->  <a href='x'>\r\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-068",
+            "ability": "middleware.html",
+            "html": "x&nbsp;&nbsp;y&nbsp;&nbsp;z  </button><a href='x'>\n    </li>\n\n&nbsp;\n  <!--[if gte IE 9]>x<![endif]-->  <INPUT>\n</div>\n    x&nbsp;&nbsp;y\n  <!--[if gte IE 9]>x<![endif]-->\t<a href='x'>\t",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-069",
+            "ability": "middleware.html",
+            "html": "Word1\r\n&nbsp;\n  </div >\t",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-070",
+            "ability": "middleware.html",
+            "html": "word2.  a\n<INPUT>\n<input>\n\nWord1\n\n<!--[if gte IE 9]>x<![endif]-->\n<li>\t<!x>\n\nEnd\n    <!--[if gte IE 9]>x<![endif]--> \n <a href=\"foo\">\n\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-071",
+            "ability": "middleware.html",
+            "html": "<a href=\"foo\">\n  <input type=\"text\">\t<img alt=\"a\">\n  ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-072",
+            "ability": "middleware.html",
+            "html": "&nbsp;<!--[if gte IE 9]>x<![endif]--><INPUT>\n\n</li>\r\n&nbsp;\n\nHello\t<em class=\"x\">\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-073",
+            "ability": "middleware.html",
+            "html": "<!--[if IE]>Word1  <?pi?>\n<a href=foo>\t<!--[if IE]>\n<!--[if gte IE 9]>x<![endif]-->\n\n<p> ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-074",
+            "ability": "middleware.html",
+            "html": "<button>\n  End\n<strong>\n\n<input type=\"text\">  word2.\t<!--[if gte IE 9]>x<![endif]-->  <?pi?>\n\n</span>  <div> \n </b>\r\n<img src=\"x.png\">\n\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-075",
+            "ability": "middleware.html",
+            "html": "<img><!--[if gte IE 9]>x<![endif]-->  <div>\n    </li>\r\n<a href=\"/foo\">a&nbsp;&nbsp;&nbsp;b\n  <?pi?>\n<A HREF=\"/x\">\n<span> \n ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-076",
+            "ability": "middleware.html",
+            "html": "<a href=\"/foo\">\n\n<br/>\r\ntext \n ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-077",
+            "ability": "middleware.html",
+            "html": "<span>\n  </strong>\t&amp;\t<!--[if gte IE 9]>x<![endif]-->\n<INPUT>\n  <input>  <!--[if IE]><!DOCTYPE html><strong>\n</em>\n    <!--[if IE]> \n ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-078",
+            "ability": "middleware.html",
+            "html": "<a href=\"/foo\"> <br/>\n<!--[if IE]>\n<!--[if gte IE 9]>x<![endif]--><a href=\"foo\"> \n <input value=\"y\" /> \n <!--[if IE]>\n<!DOCTYPE html>\t<p>\t",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-079",
+            "ability": "middleware.html",
+            "html": "<img alt=\"a\">\n    </strong>\n<a href=\"/foo\">  <!DOCTYPE html><div> 5\n<span>\t<input>\n    <button>\r\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-080",
+            "ability": "middleware.html",
+            "html": "<a href='x'>\t<input>\n<button>\n  <![endif]><img alt=\"a\">  </em>\n    5  </p>\n5 > 3\t",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-081",
+            "ability": "middleware.html",
+            "html": "<!--[if IE]>\tword2.\n  <b>\n    ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-082",
+            "ability": "middleware.html",
+            "html": "Word1\n  word2. <b>\n\n</a>  &amp;\t<!--[if gte IE 9]>x<![endif]--><div> \n <!x>\t<![if !IE]>\n<!--[if gte IE 9]>x<![endif]-->\n  </div > \n ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-083",
+            "ability": "middleware.html",
+            "html": "&nbsp; \n <!--[if gte IE 9]>x<![endif]-->\r\n<strong> \n ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-084",
+            "ability": "middleware.html",
+            "html": "<br>\r\n<input>\t<INPUT> \n </div>\r\n<!--[if IE]>\n<!--[if gte IE 9]>x<![endif]--> \n <?pi?> \n <a href=foo>\nx&nbsp;&nbsp;y\r\n<!--[if gte IE 9]>x<![endif]--> <div> ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-085",
+            "ability": "middleware.html",
+            "html": "a\n  Word1<a href='x'>\n  <!x>\n\n<!--[if IE]> word2.\n<INPUT> </li>\n<!--[if IE]>\r\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-086",
+            "ability": "middleware.html",
+            "html": "<span>\n<a href=foo>\n  <em class=\"x\">\nx&nbsp;&nbsp;y&nbsp;&nbsp;z<button>\n<!x>\n    <div>  </span>\r\n<p>\n    <input>\n<!--[if IE]> ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-087",
+            "ability": "middleware.html",
+            "html": "<div>\n  <![endif]>text\n&nbsp;\n<img>\n<A HREF=\"/x\">\n<!--[if IE]>\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-088",
+            "ability": "middleware.html",
+            "html": "<img src=\"x.png\"> \n <br/>\r\n<!--[if IE]>\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-089",
+            "ability": "middleware.html",
+            "html": "<a href=\"foo\">  x > y <!--[if IE]>\n  <!--[if gte IE 9]>x<![endif]-->\r\n<br>\n    <input value=\"y\" /> x&nbsp;&nbsp;y  ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-090",
+            "ability": "middleware.html",
+            "html": "<a href=\"/foo\">\n</li>\n  <!--[if IE]><!--[if gte IE 9]>x<![endif]--><li>\r\n</p>\r\n<!--[if IE]>\n\nWord1\n    <INPUT>\n\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-091",
+            "ability": "middleware.html",
+            "html": "<a href=\"foo\">\n\n</i>\n<hr />\n</span>\t<!--[if IE]>\r\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-092",
+            "ability": "middleware.html",
+            "html": "<i>\n<input>\n<!--[if IE]>\r\ntext  <br>\n</strong>  world\n<!--[if gte IE 9]>x<![endif]--> </div >\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-093",
+            "ability": "middleware.html",
+            "html": "<img alt=\"a\">\n    </li>  5 > 3\n    <IMG SRC=\"x\">\ntext \n <!--[if gte IE 9]>x<![endif]-->\r\n5 > 3  </strong> \n <!--[if IE]>\r\ntext\n\n<![if !IE]> ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-094",
+            "ability": "middleware.html",
+            "html": "Word1</button>\n  <em class=\"x\">\n\nx > y<img alt=\"a\">text\n<br>\r\n</em>\n\n<p>\r\n&nbsp;\n<a href='x'>\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-095",
+            "ability": "middleware.html",
+            "html": "Hello\n<![endif]>\n  <a href=\"/foo\">\n    <IMG SRC=\"x\">\n    <!--[if IE]>\n  ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-096",
+            "ability": "middleware.html",
+            "html": "<br>\n  <!x>\r\n<a href=\"/foo\">  <!--[if gte IE 9]>x<![endif]-->\t<img alt=\"a\">\t<input type=\"text\"> <p>",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-097",
+            "ability": "middleware.html",
+            "html": "<INPUT><input type=\"text\">\t<img>\n&nbsp;\t<strong>\r\n<a href=foo><div>\n\na  <p>  <IMG SRC=\"x\">  x&nbsp;&nbsp;y ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-098",
+            "ability": "middleware.html",
+            "html": "<?pi?>\n</p>\r\n<img>\t",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-099",
+            "ability": "middleware.html",
+            "html": "<strong> <A HREF=\"/x\">\n    text\n\n</p>\t<img src=\"x.png\"> </span>\n<!--[if IE]>\n    <!--[if gte IE 9]>x<![endif]-->\r\n<a href=\"foo\">\t",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-100",
+            "ability": "middleware.html",
+            "html": "<!--[if IE]> \n Hello\n    <p></li>\n<!--[if IE]>\n<!--[if gte IE 9]>x<![endif]--> \n <a href='x'>\r\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-101",
+            "ability": "middleware.html",
+            "html": "x&nbsp;&nbsp;y&nbsp;&nbsp;z\n</strong>\n\n<![if !IE]>\n</div>\n  <!--[if IE]>\nx&nbsp;&nbsp;y&nbsp;&nbsp;z\n<br>\t",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-102",
+            "ability": "middleware.html",
+            "html": "<hr /> \n <!--[if gte IE 9]>x<![endif]-->\t<![if !IE]>\n</a> \n Hello\t&amp;\n\n5 > 3 \n ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-103",
+            "ability": "middleware.html",
+            "html": "text \n a&nbsp;&nbsp;&nbsp;b  <button>\n</i>&nbsp;&nbsp;x\n  ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-104",
+            "ability": "middleware.html",
+            "html": "<![if !IE]>\n\n</a>\n    <!--[if IE]>  ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-105",
+            "ability": "middleware.html",
+            "html": "<INPUT> \n </i>\r\n<br>\n<!--[if gte IE 9]>x<![endif]-->\n\n<img src=\"x.png\">\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-106",
+            "ability": "middleware.html",
+            "html": "Hello\tWord1\n\n<b>\n<a href=foo>\n    Word1\n    &nbsp;&nbsp;x\n\n</div >\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-107",
+            "ability": "middleware.html",
+            "html": "<!--[if IE]>  <input>\t5 > 3\t<IMG SRC=\"x\">\n\nHello\t",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-108",
+            "ability": "middleware.html",
+            "html": "<a href='x'><!DOCTYPE html>\n<!--[if IE]>\n5\r\n<b>\t",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-109",
+            "ability": "middleware.html",
+            "html": "<!--[if IE]> x&nbsp;&nbsp;y <b> <A HREF=\"/x\"> Word1<!--[if gte IE 9]>x<![endif]-->\n\n<span>\n    </button>\n\n5\n    ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-110",
+            "ability": "middleware.html",
+            "html": "<i><![endif]>\t<p> \n <ul>  <![if !IE]>  x > y<span> \n <!--[if gte IE 9]>x<![endif]--><li>  ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-111",
+            "ability": "middleware.html",
+            "html": "Word1\n<!--[if gte IE 9]>x<![endif]-->  <img src=\"x.png\">\n\n<IMG SRC=\"x\">\n  <a href=\"/foo\">\n\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-112",
+            "ability": "middleware.html",
+            "html": "<INPUT> <!x>\n<!--[if IE]><ul><b> \n ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-113",
+            "ability": "middleware.html",
+            "html": "<img alt=\"a\">\n</button>\n<button> \n x > y\ttext </i>\n    <button> </p>\n    <em class=\"x\"> \n </li> <button>  ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-114",
+            "ability": "middleware.html",
+            "html": "b\n  </li> \n <a href=\"/foo\"> \n <a href=foo> <!--[if IE]>\n    <!--[if gte IE 9]>x<![endif]-->\n<a href='x'>\n<br/> <!--[if IE]>",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-115",
+            "ability": "middleware.html",
+            "html": "<a href=\"foo\">\n<a href=foo><br>\r\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-116",
+            "ability": "middleware.html",
+            "html": "<em class=\"x\"> \n <IMG SRC=\"x\">  Hello </em>\n  <a href='x'> <A HREF=\"/x\">Word1\t<!--[if gte IE 9]>x<![endif]--> <p>\n  ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-117",
+            "ability": "middleware.html",
+            "html": "<!--[if IE]>\n  5 <img src=\"x.png\">  </i> \n 5 \n ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-118",
+            "ability": "middleware.html",
+            "html": "<p>  x > yWord1\n  <!--[if gte IE 9]>x<![endif]-->\n    <a href=\"/foo\">  </i>\t<!--[if IE]>\nx&nbsp;&nbsp;y&nbsp;&nbsp;z \n <img>\t<!x>\n    <strong>\n\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-119",
+            "ability": "middleware.html",
+            "html": "<img src=\"x.png\">\n</b>\n  <!--[if IE]>\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-120",
+            "ability": "middleware.html",
+            "html": "<?pi?>\n<input>\ttext\n<!--[if gte IE 9]>x<![endif]-->  <em class=\"x\">  ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-121",
+            "ability": "middleware.html",
+            "html": "world\n\n<!--[if gte IE 9]>x<![endif]-->\n    <img> ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-122",
+            "ability": "middleware.html",
+            "html": "world\n<!--[if gte IE 9]>x<![endif]-->\n\n5 > 3\n\n<br/>\n    <!--[if IE]>\t<!--[if gte IE 9]>x<![endif]-->\n<a href=\"foo\">\n    ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-123",
+            "ability": "middleware.html",
+            "html": "<button> \n </div>\r\n5 > 3 \n ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-124",
+            "ability": "middleware.html",
+            "html": "text  <!--[if gte IE 9]>x<![endif]-->\n5 > 3<IMG SRC=\"x\">\n  <a href=\"foo\">\r\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-125",
+            "ability": "middleware.html",
+            "html": "<![if !IE]> \n <!DOCTYPE html>\r\na \n </b>\n    <INPUT> \n x > y\r\nworld <!--[if gte IE 9]>x<![endif]-->\n<i>  <input>\r\n<em class=\"x\">\n    ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-126",
+            "ability": "middleware.html",
+            "html": "5 > 3\n<a href=foo>\n    <!--[if IE]>\n\n&nbsp;&nbsp;x\n\n<img alt=\"a\"><!x>\t<!--[if IE]>\t",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-127",
+            "ability": "middleware.html",
+            "html": "<span> \n <A HREF=\"/x\">  <p>",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-128",
+            "ability": "middleware.html",
+            "html": "<i>\r\nx > y\n<!--[if IE]>\n\n<!--[if gte IE 9]>x<![endif]--><INPUT></a>\r\n<!--[if IE]>\n<!--[if gte IE 9]>x<![endif]-->\n<a href=\"foo\"> ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-129",
+            "ability": "middleware.html",
+            "html": "<!--[if IE]>\n  &nbsp;&nbsp;x <INPUT>\r\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-130",
+            "ability": "middleware.html",
+            "html": "<!--[if IE]>\r\nEnd\n  <a href=\"foo\">\r\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-131",
+            "ability": "middleware.html",
+            "html": "<span> <!DOCTYPE html>\n  <button> \n </b>  <img src=\"x.png\"> \n x&nbsp;&nbsp;y\n</div >\r\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-132",
+            "ability": "middleware.html",
+            "html": "<!--[if IE]> <!DOCTYPE html>\t<li>\n    <br/>\r\n<![if !IE]>\n    <!--[if gte IE 9]>x<![endif]-->\r\n<a href=\"/foo\">\n  ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-133",
+            "ability": "middleware.html",
+            "html": "<!--[if IE]>  <ul>\n<div>\t<a href=foo>\n  <!--[if IE]>\n  x&nbsp;&nbsp;y&nbsp;&nbsp;z\t<div>\n  </button>\r\nworld  ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-134",
+            "ability": "middleware.html",
+            "html": "<i> \n <input value=\"y\" />\r\n<i> <!--[if gte IE 9]>x<![endif]-->\t<em class=\"x\"> \n </p>\nworld\t<!--[if gte IE 9]>x<![endif]--> \n <INPUT> \n ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-135",
+            "ability": "middleware.html",
+            "html": "<button> <!--[if gte IE 9]>x<![endif]-->\n  <li>\t<!x>\n    x&nbsp;&nbsp;y\n\n</a> \n <a href=\"foo\">  x > y \n <!--[if IE]>\r\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-136",
+            "ability": "middleware.html",
+            "html": "5 > 3\n    </a> <img alt=\"a\"> \n </li>\t<INPUT>\r\n</strong>  <!--[if IE]>\n\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-137",
+            "ability": "middleware.html",
+            "html": "<br>  x > y\n    b a&nbsp;&nbsp;&nbsp;b\n  <img>\t",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-138",
+            "ability": "middleware.html",
+            "html": "<button>  <!--[if gte IE 9]>x<![endif]-->\n5 > 3\r\n</strong>\n    <!--[if IE]>  <![endif]>\r\n<b>\n    <br/> \n End",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-139",
+            "ability": "middleware.html",
+            "html": "5 > 3\r\n</a>\t<span>\t<!--[if gte IE 9]>x<![endif]--> <a href=\"/foo\">\n<ul><!--[if IE]>  <input value=\"y\" />\n<hr /> ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-140",
+            "ability": "middleware.html",
+            "html": "Hello\nx&nbsp;&nbsp;y<?pi?>\t<input> \n a&nbsp;&nbsp;&nbsp;b\r\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-141",
+            "ability": "middleware.html",
+            "html": "<a href=\"/foo\"> \n <!DOCTYPE html>  <!--[if IE]>\n\n<!--[if gte IE 9]>x<![endif]-->\t<INPUT>\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-142",
+            "ability": "middleware.html",
+            "html": "<!--[if IE]>\nword2.\r\n<button>\n<IMG SRC=\"x\">\r\n<b>",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-143",
+            "ability": "middleware.html",
+            "html": "<li>\t<input>\n  <!--[if IE]>\n\nx&nbsp;&nbsp;y<a href='x'> \n </em> End\n<![endif]>  <p>  ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-144",
+            "ability": "middleware.html",
+            "html": "<a href=\"foo\">\n    b\n    <a href=\"/foo\">\n    <!DOCTYPE html>\r\n<div>\n    ",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-145",
+            "ability": "middleware.html",
+            "html": "<br>\n</i> <br>  <ul>\r\n5 > 3\n\n<br/>\tab <div>\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-146",
+            "ability": "middleware.html",
+            "html": "<!--[if IE]> Hello\n\n<a href=\"/foo\">\t<A HREF=\"/x\">\n    <hr />  <![endif]>\n  <?pi?> </b>\t<!--[if IE]>\n</span><?pi?>\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-147",
+            "ability": "middleware.html",
+            "html": "<img>\n<!--[if gte IE 9]>x<![endif]--> <span><A HREF=\"/x\">\n  <li>\n  <input value=\"y\" />\n<img>\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-148",
+            "ability": "middleware.html",
+            "html": "<!--[if IE]>\n  <!--[if gte IE 9]>x<![endif]-->\t</div >\n</em>\t<em class=\"x\">\n",
+            "remove_comments": true
+        },
+        {
+            "id": "random-html-149",
+            "ability": "middleware.html",
+            "html": "<li>\n<!x>\nEnd  ",
+            "remove_comments": true
+        }
+    ]
+}

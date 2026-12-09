@@ -1,7 +1,7 @@
 {
     "generated_by": {
         "generator": "conformance/php/generate.php",
-        "php": "8.4.27",
+        "php": "8.5.12",
         "packages": {
             "brick/math": "1.0.0",
             "carbonphp/carbon-doctrine-types": "3.2.1",
@@ -84,9 +84,9 @@
             "voku/portable-ascii": "2.1.1"
         },
         "libxml2": "2.9.14",
-        "pcre2": "10.44 2024-06-07"
+        "pcre2": "10.45 2025-02-05"
     },
-    "case_count": 856,
+    "case_count": 1006,
     "files": {
         "assets.json": 68,
         "css.json": 88,
@@ -96,6 +96,7 @@
         "http.json": 62,
         "javascript.json": 106,
         "random-css.json": 150,
+        "random-html.json": 150,
         "random-javascript.json": 150
     }
 }
