@@ -2,8 +2,8 @@
 # `kit upgrade` updates [kit]; the rest is yours. Reference: the kit's README.
 
 [kit]
-version = "0.2.8"
-commit = "20bae50ff528a04c8f11b943d0d52dbf24b9e2d8"
+version = "0.3.15"
+commit = "da328b9971d74365c58e68d57d2918d750ba0f5a"
 
 [package]
 name = "oxblade-minify"
