@@ -20,7 +20,7 @@ The HTML stage has two whitespace policies:
   else. Elements the tokenizer doesn't know are treated as inline, as browsers treat unknown
   elements.
 - **PHP**: PHP's own rules, including its handling of start tags with a `/`. Selected with
-  `HtmlOptions::php_whitespace()`.
+  `html::Options { policy: Policy::Php, .. }`.
 
 ## Consequences
 

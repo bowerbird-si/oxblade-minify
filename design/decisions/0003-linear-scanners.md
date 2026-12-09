@@ -18,8 +18,10 @@ syntax is ambiguous, the input is left as it is.
 
 ## Consequences
 
-- Every scanner makes one pass and its work is proportional to the input. A step counter, enabled
-  in tests, asserts that.
+- Every scanner makes one pass and its work is proportional to the input. A timing test asserts
+  that on adversarial input: every scanner over 64 KiB of every shape that ever made a scan start
+  over, under a generous ceiling. A step counter would have needed a counter in every loop of
+  every scanner; the timing test finds the same scans from the outside and caught six of them.
 - Correctness is shown by a committed differential corpus that PHP itself answers, not by reading
   the regular expressions.
 - The port reproduces PHP's leftmost-first behaviour only where PHP's result is correct; where PHP

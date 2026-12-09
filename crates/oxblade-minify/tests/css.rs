@@ -75,6 +75,50 @@ fn guards_keep_the_stylesheet_intact() {
     }
 }
 
+/// A digit run that reaches the end of the stylesheet was once read past it. How a stylesheet ends
+/// makes no difference now.
+#[test]
+fn a_number_at_the_end_of_the_stylesheet_is_minified() {
+    for (css, minified) in [
+        (&b"x 0"[..], &b"x 0"[..]),
+        (b"a:0", b"a:0"),
+        (b"a:00", b"a:00"),
+        (b"a:-0", b"a:-0"),
+        (b"a:-0.50", b"a:-.50"),
+        (b"a:0.50", b"a:.50"),
+        (b"a{margin:00.50", b"a{margin:.50"),
+        (b"a{padding:0", b"a{padding:0"),
+        (b"@media (min-width:600px)", b"@media (min-width:600px)"),
+        (b"a{color:red}a 0", b"a{color:red}a 0"),
+        (b"a:hover,\na:focus{color:red}", b"a:hover,a:focus{color:red}"),
+    ] {
+        assert_eq!(
+            css::replace(css, false),
+            minified,
+            "{:?}",
+            String::from_utf8_lossy(css)
+        );
+        let _ = css::replace(css, true);
+    }
+}
+
+/// Inputs that stop inside a construct: a string, a comment, a URL. None of them may panic; what
+/// they minify to is the scanner's to say, and PHP's fixtures cover the ordinary cases.
+#[test]
+fn inputs_that_stop_inside_a_construct_are_minified() {
+    for unit in r#""|'|\"|"\|'\|\"|"'|"'"|/*|*/|/**|/*! |url(|url("|url('|--a:|--a:{|{|}|;|:|@|@charset|@charset "|@import|#|#a|#abc|0|0.|-0|!important|!|(|)|[|]|,|\|content:|content:"|a{b:c"#
+        .split('|')
+        .chain(["\u{0}"])
+    {
+        for times in [1, 2, 17, 200] {
+            let input = unit.repeat(times);
+
+            let _ = css::replace(input.as_bytes(), false);
+            let _ = css::replace(input.as_bytes(), true);
+            let _ = css::collapse_whitespace(input.as_bytes());
+        }
+    }
+}
 /// Prints the cases whose port output differs from PHP: what the guard cases are made of.
 #[test]
 #[ignore = "prints, doesn't check"]

@@ -21,7 +21,10 @@ use std::borrow::Cow;
 use std::ops::Range;
 
 use crate::css;
-use crate::html::{self, Edit, Kind, Part, Policy, Tokens};
+use crate::html::{self, Edit, Kind, Part, Tokens};
+
+/// How the HTML stage decides whitespace between tags.
+pub use crate::html::Policy;
 use crate::javascript;
 
 /// One of the three middleware.
@@ -181,6 +184,8 @@ pub struct Pipeline {
     /// The `style` and the `script` elements whose stage minified them, each by its position among
     /// the start tags of its kind.
     minified: [Vec<usize>; 2],
+    /// Whether the response goes as it is: its directives would grow it past the output budget.
+    skipped: bool,
 }
 
 impl Pipeline {
@@ -201,7 +206,7 @@ impl Pipeline {
     /// assert_eq!(body, b"<html><head><style>a{color:red}</style></head><body><p>Text</p></body></html>");
     /// ```
     pub fn run(&mut self, stage: Stage, body: &[u8], options: &Options) -> Result<Vec<u8>, Error> {
-        if !options.enabled {
+        if !options.enabled || self.skipped {
             return Ok(body.to_vec());
         }
 
@@ -220,18 +225,35 @@ impl Pipeline {
             self.started = true;
         }
 
+        // the output budget: directive replacement is the one rewrite that can grow a page, and a
+        // page it would grow past four times its size goes as it is from every stage
+        if html.len() > body.len().saturating_mul(OUTPUT_BUDGET) {
+            self.skipped = true;
+            return Ok(body.to_vec());
+        }
+
         self.ran[match stage {
             Stage::Html => 0,
             Stage::Css => 1,
             Stage::Javascript => 2,
         }] = true;
 
-        Ok(match stage {
+        let out = match stage {
             Stage::Html => html_stage(&html, options, self),
             Stage::Css | Stage::Javascript => content_stage(&html, stage, options, self),
-        })
+        };
+
+        if out.len() > html.len().saturating_mul(OUTPUT_BUDGET) {
+            return Ok(html.into_owned());
+        }
+
+        Ok(out)
     }
 }
+
+/// How many times its input a stage may be larger. Directive replacement is the one rewrite that
+/// can grow a page: `@` becomes `x-on:`, so a page of `@` signs would be six times its size.
+const OUTPUT_BUDGET: usize = 4;
 
 /// A `style` element.
 const STYLE: usize = 0;
@@ -257,7 +279,9 @@ fn html_stage(body: &[u8], options: &Options, pipeline: &Pipeline) -> Vec<u8> {
 
         ignored_style |= kind == STYLE && ignored && !blank;
 
-        if let Some(content) = content.filter(|_| pipeline.minified[kind].contains(&seen[kind])) {
+        // the indices a stage minified are in document order
+        if let Some(content) = content.filter(|_| pipeline.minified[kind].binary_search(&seen[kind]).is_ok())
+        {
             let source = &body[content.range.clone()];
             let text = if kind == STYLE {
                 css::collapse_whitespace(source)
@@ -301,6 +325,7 @@ fn html_stage(body: &[u8], options: &Options, pipeline: &Pipeline) -> Vec<u8> {
 fn content_stage(body: &[u8], stage: Stage, options: &Options, pipeline: &mut Pipeline) -> Vec<u8> {
     let kind = usize::from(stage == Stage::Javascript);
     let tokens = html::tokenize(body);
+    let ignored = html::ignored_subtrees(body, &tokens);
     let mut edits = Vec::new();
     let mut seen = 0;
 
@@ -309,8 +334,13 @@ fn content_stage(body: &[u8], stage: Stage, options: &Options, pipeline: &mut Pi
             continue;
         }
 
+        // an element inside one marked `ignore--minify` is that element's content, and stays
+        let frozen = ignored.iter().any(|range| range.contains(&part.range.start));
+
         if let Some((range, text)) = content(&tokens, index, part).and_then(|content| {
-            minified(&body[content.range.clone()], body, &tokens, part, stage, options)
+            (!frozen)
+                .then(|| minified(&body[content.range.clone()], body, &tokens, part, stage, options))
+                .flatten()
                 .map(|text| (content.range.clone(), text))
         }) {
             edits.push(Edit { range, text });

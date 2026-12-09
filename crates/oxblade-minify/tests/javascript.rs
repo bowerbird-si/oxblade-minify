@@ -89,6 +89,24 @@ fn guards_never_join_tokens() {
     assert_guards(&guards("D9"));
 }
 
+/// Inputs that stop inside a construct: a string, a template, a regular expression, a comment.
+/// None of them may panic; what they minify to is the scanner's to say, and PHP's fixtures cover
+/// the ordinary cases.
+#[test]
+fn inputs_that_stop_inside_a_construct_are_minified() {
+    for unit in r#"'|"|`|${|${`|${`${}`|/|/*|/**|*/|\|'\|"\|+|-|++|--|1.|1e|1e+|.|a.|(|[|{|})|]|)|a/n|/[|/(|/\|/a/i|x/|`a${b|\u|'\x|"\u|</|<!--|@|#|let a = |return|yield|async|=>|**|?.|....|0x|0b|1_"#
+        .split('|')
+        .chain(["// x\n", "\u{0}"])
+    {
+        for times in [1, 2, 17, 200] {
+            let input = unit.repeat(times);
+
+            let _ = javascript::replace(input.as_bytes(), false);
+            let _ = javascript::replace(input.as_bytes(), true);
+            let _ = javascript::collapse_whitespace(input.as_bytes());
+        }
+    }
+}
 /// Prints the cases whose port output differs from PHP: what the guard cases are made of.
 #[test]
 #[ignore = "prints, doesn't check"]

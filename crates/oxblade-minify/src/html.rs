@@ -16,6 +16,9 @@
 //!   [`crate::document`] hands the stage what the CSS and JavaScript stages made of it;
 //! - a removed comment never glues two words or two inline elements (D3), and the whitespace around a
 //!   kept one is decided as if the comment weren't there (D22).
+//! - the content of an element marked `ignore--minify`, whatever the element: its whole subtree stays
+//!   as it is, to the end tag that closes it or to the end of the page. PHP honours the attribute on
+//!   `script` and `style` only.
 //!
 //! Everything works on bytes and takes linear time: no search scans a byte twice.
 
@@ -53,7 +56,7 @@ impl Default for Options {
 
 /// Minify the markup of a page: whitespace, comments, and the whitespace-only content of `script` and
 /// `style` elements, as PHP's `MinifyHtml::replace` does. The content of `script` and `style` elements
-/// stays as it is.
+/// stays as it is, and so does the content of an element marked `ignore--minify`.
 ///
 /// ```
 /// use oxblade_minify::html::{Options, Policy};
@@ -62,6 +65,15 @@ impl Default for Options {
 /// assert_eq!(oxblade_minify::html::replace(page, &Options::default()), b"<div><p>Hello world</p><span>a</span> <span>b</span></div>");
 /// assert_eq!(oxblade_minify::html::replace(page, &Options { policy: Policy::Php, remove_comments: false }),
 ///     b"<div><p>Hello world</p><!-- a comment --><span>a</span> <span>b</span></div>");
+/// ```
+///
+/// An element marked `ignore--minify` keeps its content, whatever the element:
+///
+/// ```
+/// use oxblade_minify::html::Options;
+///
+/// let page = b"<p>a   b</p><div ignore--minify>\n  <p> c   d </p>\n</div>\n";
+/// assert_eq!(oxblade_minify::html::replace(page, &Options::default()), b"<p>a b</p><div ignore--minify>\n  <p> c   d </p>\n</div>");
 /// ```
 pub fn replace(html: &[u8], options: &Options) -> Vec<u8> {
     let tokens = tokenize(html);
@@ -77,7 +89,11 @@ pub(crate) struct Edit {
 
 /// The HTML stage over a page whose `script` and `style` contents may be replaced.
 pub(crate) fn run(html: &[u8], options: &Options, tokens: &Tokens, edits: &[Edit]) -> Vec<u8> {
-    let view = View::new(html, tokens, edits, options.remove_comments);
+    // in document order, to be found by a binary search
+    let mut edits = edits.iter().collect::<Vec<_>>();
+    edits.sort_by_key(|edit| edit.range.start);
+
+    let view = View::new(html, tokens, &edits, options.remove_comments);
 
     match options.policy {
         Policy::Safe => safe(&view),
@@ -315,8 +331,19 @@ pub(crate) fn tokenize(html: &[u8]) -> Tokens {
         attributes: Vec::new(),
     };
     let mut cursor = 0;
+    // past the last `>` no tag can close, so a `<` there starts text that runs to the end: the
+    // page isn't scanned again for a `>` at every `<`
+    let last_gt = html.iter().rposition(|&byte| byte == b'>');
 
     while cursor < html.len() {
+        if html[cursor] == b'<' && last_gt.is_none_or(|at| at < cursor) {
+            tokens.parts.push(Part {
+                kind: Kind::Text,
+                range: cursor..html.len(),
+            });
+            break;
+        }
+
         if html[cursor] != b'<' || !token(html, cursor, &mut tokens, &mut cursor) {
             let end = cursor
                 + 1
@@ -334,6 +361,73 @@ pub(crate) fn tokenize(html: &[u8]) -> Tokens {
     }
 
     tokens
+}
+
+/// The most elements marked `ignore--minify` the stage keeps open at once. A page can leave the
+/// attribute on element after element without closing any; past the cap the later ones don't count.
+const IGNORED_LIMIT: usize = 64;
+
+/// The content of each element marked `ignore--minify`: from its start tag to the end tag that
+/// closes it, or to the end of the page when none does. It stays as it is, under both policies and
+/// in every stage. PHP honours the attribute on `script` and `style` only.
+pub(crate) fn ignored_subtrees(html: &[u8], tokens: &Tokens) -> Vec<Range<usize>> {
+    /// A marked element that is still open: its name, where its content starts, and how many
+    /// elements of the same name are open inside it.
+    struct Open<'a> {
+        name: &'a [u8],
+        start: usize,
+        inside: usize,
+    }
+
+    let mut ranges = Vec::new();
+    let mut open: Vec<Open> = Vec::new();
+
+    for part in &tokens.parts {
+        let (name, attributes, starts) = match &part.kind {
+            Kind::Start { name, attributes } => (tokens.name(html, name), attributes, true),
+            Kind::End { name, attributes } => (tokens.name(html, name), attributes, false),
+            _ => continue,
+        };
+
+        // an element that never has an end tag has no content to keep
+        if is_any(name, &VOID) {
+            continue;
+        }
+
+        // an end tag closes the innermost open element of its name, so that one closes when nothing
+        // of that name is open inside it
+        let innermost = open.iter().rposition(|element| eq(element.name, name));
+        let closes = !starts && innermost.is_some_and(|index| open[index].inside == 0);
+
+        for element in &mut open {
+            if !eq(element.name, name) {
+                continue;
+            }
+
+            if starts {
+                element.inside += 1;
+            } else {
+                element.inside = element.inside.saturating_sub(1);
+            }
+        }
+
+        if closes {
+            let closed = open.remove(innermost.unwrap_or_default());
+            ranges.push(closed.start..part.range.start);
+        } else if starts
+            && tokens.has_attribute(html, attributes, b"ignore--minify")
+            && open.len() < IGNORED_LIMIT
+        {
+            open.push(Open {
+                name,
+                start: part.range.end,
+                inside: 0,
+            });
+        }
+    }
+
+    ranges.extend(open.drain(..).map(|element| element.start..html.len()));
+    ranges
 }
 
 /// Reads the tag, comment or declaration that starts at `at`, and moves `cursor` past it: false for a
@@ -571,10 +665,13 @@ struct View<'a> {
     inline_before: Vec<bool>,
     /// Whether inline content starts at each token, or after it when the token renders nothing.
     inline_after: Vec<bool>,
+    /// Whether inline content starts after each token: at the next token that renders, or nowhere
+    /// when the page ends first.
+    followed_by_inline: Vec<bool>,
 }
 
 impl<'a> View<'a> {
-    fn new(html: &'a [u8], tokens: &'a Tokens, edits: &'a [Edit], remove_comments: bool) -> Self {
+    fn new(html: &'a [u8], tokens: &'a Tokens, edits: &'a [&'a Edit], remove_comments: bool) -> Self {
         let count = tokens.parts.len();
         let mut view = View {
             html,
@@ -585,6 +682,7 @@ impl<'a> View<'a> {
             edits: vec![None; count],
             inline_before: vec![false; count],
             inline_after: vec![false; count],
+            followed_by_inline: vec![false; count],
         };
 
         view.find_roles(edits, remove_comments);
@@ -596,20 +694,28 @@ impl<'a> View<'a> {
             inline = view.state_after(index).unwrap_or(inline);
         }
 
+        let mut followed = false;
+
         for index in (0..count).rev() {
+            view.followed_by_inline[index] = followed;
             inline = view.state_after(index).unwrap_or(inline);
             view.inline_after[index] = inline;
+            followed = view
+                .state_after(index)
+                .map(|_| view.right_inline(index))
+                .unwrap_or(followed);
         }
 
         view
     }
 
     /// What every token is: which content stays as it is, which tags render nothing, which comments go.
-    fn find_roles(&mut self, edits: &'a [Edit], remove_comments: bool) {
+    fn find_roles(&mut self, edits: &'a [&'a Edit], remove_comments: bool) {
         let html = self.html;
         let tokens = self.tokens;
 
-        // the content of `pre` and `listing` elements, which stays as it is
+        // the content of `pre` and `listing` elements, and of an element marked `ignore--minify`,
+        // which stays as it is
         let mut preserved: Vec<Range<usize>> = Vec::new();
         let mut open: Vec<usize> = Vec::new();
 
@@ -627,6 +733,7 @@ impl<'a> View<'a> {
             }
         }
 
+        preserved.extend(ignored_subtrees(html, tokens));
         preserved.extend(open.into_iter().map(|start| start..html.len()));
         preserved.retain(|range: &Range<usize>| !range.is_empty());
         preserved.sort_by_key(|range| range.start);
@@ -641,6 +748,13 @@ impl<'a> View<'a> {
             if part.range.start < covered_until {
                 self.roles[index] = Role::Covered;
                 continue;
+            }
+            // a range that started inside the one just written, or at the same token, is covered too
+            while preserved
+                .get(next_preserved)
+                .is_some_and(|range| range.start < part.range.start)
+            {
+                next_preserved += 1;
             }
 
             if preserved
@@ -661,7 +775,11 @@ impl<'a> View<'a> {
                     match content_of.take() {
                         // `script` and `style` content: whitespace-only goes, the rest stays
                         Some(element) if eq(element, b"script") || eq(element, b"style") => {
-                            self.edits[index] = edits.iter().find(|edit| edit.range == part.range);
+                            self.edits[index] = edits
+                                .binary_search_by(|edit| edit.range.start.cmp(&part.range.start))
+                                .ok()
+                                .map(|found| edits[found])
+                                .filter(|edit| edit.range == part.range);
 
                             if self.edits[index].is_some() {
                                 Role::Opaque
@@ -794,11 +912,23 @@ impl<'a> View<'a> {
         }
     }
 
-    /// Writes text with its whitespace runs folded.
-    fn write_text(out: &mut Vec<u8>, text: &[u8]) {
-        let mut at = 0;
+    /// Writes text with its whitespace runs folded. The run at its start goes when no inline content
+    /// precedes it and the one at its end when no inline content follows: the text starts or ends
+    /// a block, where a browser shows neither.
+    fn write_text(&self, out: &mut Vec<u8>, index: usize) {
+        let text = &self.html[self.tokens.parts[index].range.clone()];
+        let start = usize::from(!self.inline_before[index]) * ws_run(text, 0);
+        let mut end = text.len();
 
-        while at < text.len() {
+        if !self.followed_by_inline[index] {
+            while end > start && is_ws(text[end - 1]) {
+                end -= 1;
+            }
+        }
+
+        let mut at = start;
+
+        while at < end {
             if is_ws(text[at]) {
                 out.push(b' ');
                 at += ws_run(text, at);
@@ -843,13 +973,12 @@ fn safe(view: &View<'_>) -> Vec<u8> {
             Role::Covered => {}
             Role::Content | Role::Preserved => {
                 write_gap(view, &mut out, &mut pending, view.inline_at(index));
-                let range = view.tokens.parts[index].range.clone();
 
                 if view.roles[index] == Role::Preserved {
                     let preserved = view.verbatim[index].clone();
                     out.extend_from_slice(&view.html[preserved]);
                 } else if view.classes[index] == Class::Text {
-                    View::write_text(&mut out, &view.html[range]);
+                    view.write_text(&mut out, index);
                 } else {
                     view.write_token(&mut out, index);
                 }

@@ -140,12 +140,21 @@ fn guards_hold() {
             case.label(),
             String::from_utf8_lossy(&expected),
         );
-        assert_ne!(
-            expected,
-            case.bytes("php"),
-            "{}: the guard no longer differs from PHP",
-            case.label()
-        );
+        // PHP's own answer: its output, or the error it throws for the case
+        if case.text("error").is_some() {
+            assert!(
+                case.flag("throws"),
+                "{}: PHP throws where the case says so",
+                case.label()
+            );
+        } else {
+            assert_ne!(
+                expected,
+                case.bytes("php"),
+                "{}: the guard no longer differs from PHP",
+                case.label()
+            );
+        }
         assert!(
             case.text("guard").is_some(),
             "{}: a guard names its difference",
@@ -169,6 +178,28 @@ fn obfuscation_is_refused() {
 
         assert_eq!(error, Error::Obfuscation, "{}", case.label());
     }
+}
+
+/// The port's addition: an element marked `ignore--minify` keeps its subtree out of every stage,
+/// where PHP would minify the scripts and styles inside it.
+#[test]
+fn a_marked_element_keeps_its_subtree_out_of_every_stage() {
+    let page = b"<html><head></head><body>\n  <div ignore--minify>\n    <script>\n  var a = 1;\n</script>\n    <style>\n  a { color: red }\n</style>\n  </div>\n  <script>\n  var b = 2;\n</script>\n</body></html>\n";
+    let kept = b"<html><head></head><body><div ignore--minify>\n    <script>\n  var a = 1;\n</script>\n    <style>\n  a { color: red }\n</style>\n  </div><script>var b=2;</script></body></html>";
+
+    assert_eq!(
+        document::minify(page, &Options::default()).unwrap_or_default(),
+        kept
+    );
+
+    // the HTML stage first: the stages after it still leave the subtree alone, and write PHP's line break
+    let html_first = Options {
+        stages: vec![Stage::Javascript, Stage::Css, Stage::Html],
+        ..Options::default()
+    };
+    let mut expected = kept.to_vec();
+    expected.push(b'\n');
+    assert_eq!(document::minify(page, &html_first).unwrap_or_default(), expected);
 }
 
 /// Prints the cases whose port output differs from PHP: what the guard cases are made of.

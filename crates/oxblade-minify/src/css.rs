@@ -48,10 +48,11 @@ pub fn replace(css: &[u8], insert_semicolon: bool) -> Vec<u8> {
 /// them (D5).
 pub fn collapse_whitespace(css: &[u8]) -> Vec<u8> {
     let mut out = Vec::with_capacity(css.len());
+    let mut open = Open::default();
     let mut cursor = 0;
 
     while cursor < css.len() {
-        if let Some(end) = unit_end(css, cursor) {
+        if let Some(end) = open.unit_end(css, cursor) {
             out.extend_from_slice(&css[cursor..end]);
             cursor = end;
         } else if is_ws(css[cursor]) {
@@ -130,15 +131,58 @@ fn comment_end(text: &[u8], at: usize) -> Option<usize> {
         .map(|offset| at + 2 + offset + 2)
 }
 
-/// Where the string or the closed comment that starts at `at` ends; `None` when neither starts there.
-/// An unterminated string or comment isn't a unit: PHP's expressions read its text as stylesheet.
-fn unit_end(text: &[u8], at: usize) -> Option<usize> {
-    if is_quote(text[at]) {
-        string_end(text, at)
-    } else if text[at] == b'/' && text.get(at + 1) == Some(&b'*') {
-        comment_end(text, at)
-    } else {
-        None
+/// What the scans over one stylesheet found, so that none of them scans the same bytes twice: where
+/// the first string that never closes starts, for each kind of quote, and where the first comment that
+/// never closes starts. An unterminated string or comment isn't a unit: PHP's expressions read its text
+/// as stylesheet. A quote of the same kind, or a `/*`, that follows the first one never closes either.
+#[derive(Default)]
+struct Open {
+    double: Option<usize>,
+    single: Option<usize>,
+    comment: Option<usize>,
+}
+
+impl Open {
+    /// Where the string that starts at `at` ends; `None` when no closing quote follows.
+    fn string_end(&mut self, text: &[u8], at: usize) -> Option<usize> {
+        let never_closes = match text[at] {
+            b'"' => &mut self.double,
+            _ => &mut self.single,
+        };
+
+        if never_closes.is_some_and(|start| start < at) {
+            return None;
+        }
+
+        let end = string_end(text, at);
+
+        if end.is_none() {
+            *never_closes = Some(at);
+        }
+
+        end
+    }
+
+    /// Where the string or the closed comment that starts at `at` ends; `None` when neither starts
+    /// there.
+    fn unit_end(&mut self, text: &[u8], at: usize) -> Option<usize> {
+        if is_quote(text[at]) {
+            self.string_end(text, at)
+        } else if text[at] == b'/' && text.get(at + 1) == Some(&b'*') {
+            if self.comment.is_some_and(|start| start < at) {
+                return None;
+            }
+
+            let end = comment_end(text, at);
+
+            if end.is_none() {
+                self.comment = Some(at);
+            }
+
+            end
+        } else {
+            None
+        }
     }
 }
 
@@ -163,13 +207,14 @@ fn trim(text: &[u8]) -> Vec<u8> {
 fn edit_text(
     text: &[u8],
     values: Option<&[bool]>,
+    open: &mut Open,
     mut edit: impl FnMut(&[u8], usize, &mut Vec<u8>) -> Option<usize>,
 ) -> Vec<u8> {
     let mut out = Vec::with_capacity(text.len());
     let mut cursor = 0;
 
     while cursor < text.len() {
-        if let Some(end) = unit_end(text, cursor) {
+        if let Some(end) = open.unit_end(text, cursor) {
             out.extend_from_slice(&text[cursor..end]);
             cursor = end;
         } else if values.is_some_and(|values| values[cursor]) {
@@ -267,21 +312,20 @@ fn insert_semicolons(css: &[u8]) -> Vec<u8> {
 /// whitespace at both ends of the stylesheet. Strings and kept comments are copied whole.
 fn pass_remove_comments(text: &[u8]) -> Vec<u8> {
     let mut out = Vec::with_capacity(text.len());
+    let mut open = Open::default();
     let mut cursor = skip_ws(text, 0);
 
     while cursor < text.len() {
-        let string = is_quote(text[cursor]).then(|| string_end(text, cursor)).flatten();
-        let comment = (text[cursor] == b'/' && text.get(cursor + 1) == Some(&b'*'))
-            .then(|| comment_end(text, cursor))
-            .flatten();
+        let quote = is_quote(text[cursor]);
 
-        match (string, comment) {
-            (Some(end), _) => {
+        match open.unit_end(text, cursor) {
+            // a string is copied whole
+            Some(end) if quote => {
                 out.extend_from_slice(&text[cursor..end]);
                 cursor = end;
             }
             // a comment that doesn't start with `!` goes
-            (None, Some(end)) if text.get(cursor + 2) != Some(&b'!') => cursor = end,
+            Some(end) if text.get(cursor + 2) != Some(&b'!') => cursor = end,
             _ => {
                 out.push(text[cursor]);
                 cursor += 1;
@@ -307,10 +351,16 @@ fn pass_remove_comments(text: &[u8]) -> Vec<u8> {
 /// first character.
 fn pass_whitespace(text: &[u8]) -> Vec<u8> {
     let mut out = Vec::with_capacity(text.len());
+    let mut open = Open::default();
+    // what `block_ahead` found for each position, so that each byte is scanned once
+    let mut ahead = Ahead {
+        known: vec![None; text.len() + 1],
+        steps: Vec::new(),
+    };
     let mut cursor = 0;
 
     while cursor < text.len() {
-        if let Some(end) = unit_end(text, cursor) {
+        if let Some(end) = open.unit_end(text, cursor) {
             out.extend_from_slice(&text[cursor..end]);
             cursor = end;
             continue;
@@ -345,7 +395,7 @@ fn pass_whitespace(text: &[u8]) -> Vec<u8> {
                     cursor = token_at + 1;
                 }
                 // `\s++(:)\s*+(?!…{)`: `block_ahead` failing is the negative lookahead holding
-                Some(b':') if !block_ahead(text, value) => {
+                Some(b':') if !block_ahead(text, value, &mut open, &mut ahead) => {
                     out.push(b':');
                     cursor = value;
                 }
@@ -391,27 +441,46 @@ fn token_length(text: &[u8], at: usize) -> Option<usize> {
 
 /// The negative lookahead of the `:` alternative: does a `{` follow before a `}`, a quote that doesn't
 /// open a closed string, or the end?
-fn block_ahead(text: &[u8], mut at: usize) -> bool {
-    while at < text.len() {
-        match text[at] {
-            b'{' => return true,
-            b'}' => return false,
-            byte if is_quote(byte) => match string_end(text, at) {
+fn block_ahead(text: &[u8], mut at: usize, open: &mut Open, ahead: &mut Ahead) -> bool {
+    // the answer is the same for every position this scan steps on
+    ahead.steps.clear();
+
+    let answer = loop {
+        match text.get(at) {
+            None => break false,
+            Some(b'{') => break true,
+            Some(b'}') => break false,
+            Some(byte) if is_quote(*byte) => match open.string_end(text, at) {
                 Some(end) => at = end,
-                None => return false,
+                None => break false,
             },
-            _ => at += 1,
+            Some(_) if ahead.known[at].is_some() => break ahead.known[at].unwrap_or_default(),
+            Some(_) => {
+                ahead.steps.push(at);
+                at += 1;
+            }
         }
+    };
+
+    for position in ahead.steps.drain(..) {
+        ahead.known[position] = Some(answer);
     }
 
-    false
+    answer
+}
+
+/// What `block_ahead` has found so far: its answer per position, and the positions of the scan in
+/// progress.
+struct Ahead {
+    known: Vec<Option<bool>>,
+    steps: Vec<usize>,
 }
 
 // ---------------------------------------------------------------------------------------------------------------
 // Custom properties
 
 /// Which bytes of a stylesheet are the value of a custom property (`--name: value`).
-fn custom_property_values(text: &[u8]) -> Vec<bool> {
+fn custom_property_values(text: &[u8], open: &mut Open) -> Vec<bool> {
     let mut values = vec![false; text.len()];
     let mut cursor = 0;
     let mut depth = 0usize;
@@ -421,7 +490,7 @@ fn custom_property_values(text: &[u8]) -> Vec<bool> {
     let mut value_depth = 0usize;
 
     while cursor < text.len() {
-        if let Some(end) = unit_end(text, cursor) {
+        if let Some(end) = open.unit_end(text, cursor) {
             if in_value {
                 values[cursor..end].fill(true);
             }
@@ -483,14 +552,20 @@ fn custom_property_values(text: &[u8]) -> Vec<bool> {
 // ---------------------------------------------------------------------------------------------------------------
 // Passes 3 to 6: numbers
 
+/// Runs `pass` over the bytes that aren't a custom property's value: its bytes are left as they are.
+fn outside_values(text: &[u8], pass: impl FnMut(&[u8], usize, &mut Vec<u8>) -> Option<usize>) -> Vec<u8> {
+    let mut open = Open::default();
+    let values = custom_property_values(text, &mut open);
+
+    edit_text(text, Some(&values), &mut open, pass)
+}
+
 /// `(?<=[\s:])(0)(cm|em|ex|in|mm|pc|pt|px|vh|vw|%)`: a zero before a unit becomes `0`.
 fn pass_zero_units(text: &[u8]) -> Vec<u8> {
     const UNITS: [&[u8]; 11] = [
         b"cm", b"em", b"ex", b"in", b"mm", b"pc", b"pt", b"px", b"vh", b"vw", b"%",
     ];
-    let values = custom_property_values(text);
-
-    edit_text(text, Some(&values), |text, at, out| {
+    outside_values(text, |text, at, out| {
         if text[at] != b'0' || !before(text, at).is_some_and(|byte| is_ws(byte) || byte == b':') {
             return None;
         }
@@ -507,9 +582,7 @@ fn pass_zero_units(text: &[u8]) -> Vec<u8> {
 
 /// `:(0\s+0|0\s+0\s+0\s+0)(?=[;\}]|\!important)`: `:0 0` and `:0 0 0 0` become `:0`.
 fn pass_zero_shorthand(text: &[u8]) -> Vec<u8> {
-    let values = custom_property_values(text);
-
-    edit_text(text, Some(&values), |text, at, out| {
+    outside_values(text, |text, at, out| {
         if text[at] != b':' {
             return None;
         }
@@ -546,9 +619,7 @@ fn shorthand_ends(text: &[u8], at: usize) -> bool {
 /// `(background-position):0(?=[;\}])`: a zero position becomes `0 0`.
 fn pass_background_position(text: &[u8]) -> Vec<u8> {
     const NAME: &[u8] = b"background-position";
-    let values = custom_property_values(text);
-
-    edit_text(text, Some(&values), |text, at, out| {
+    outside_values(text, |text, at, out| {
         let colon = at + NAME.len();
 
         (starts_with_ci(text, at, NAME)
@@ -565,9 +636,7 @@ fn pass_background_position(text: &[u8]) -> Vec<u8> {
 
 /// `(?<=[\s:,\-])0+\.(\d+)`: `0.6` becomes `.6`, and so does `00.6`.
 fn pass_leading_zeros(text: &[u8]) -> Vec<u8> {
-    let values = custom_property_values(text);
-
-    edit_text(text, Some(&values), |text, at, out| {
+    outside_values(text, |text, at, out| {
         if text[at] != b'0'
             || !before(text, at).is_some_and(|byte| is_ws(byte) || matches!(byte, b':' | b',' | b'-'))
         {
@@ -575,6 +644,11 @@ fn pass_leading_zeros(text: &[u8]) -> Vec<u8> {
         }
 
         let dot = at + text[at..].iter().take_while(|&&byte| byte == b'0').count();
+
+        if text.get(dot) != Some(&b'.') {
+            return None;
+        }
+
         let end = dot
             + 1
             + text[dot + 1..]
@@ -582,7 +656,7 @@ fn pass_leading_zeros(text: &[u8]) -> Vec<u8> {
                 .take_while(|&&byte| byte.is_ascii_digit())
                 .count();
 
-        (text.get(dot) == Some(&b'.') && end > dot + 1).then(|| {
+        (end > dot + 1).then(|| {
             out.push(b'.');
             out.extend_from_slice(&text[dot + 1..end]);
             end - at
@@ -597,12 +671,15 @@ fn pass_leading_zeros(text: &[u8]) -> Vec<u8> {
 /// except after `content:` and, in the port, after `@charset`, in a `grid-template-areas` value and
 /// inside a custom property.
 fn pass_unquote_strings(text: &[u8]) -> Vec<u8> {
-    let values = custom_property_values(text);
+    let mut open = Open::default();
+    let values = custom_property_values(text, &mut open);
+    // what the walk of `keeps_quotes` ends on for each string it starts from
+    let mut kept = vec![None::<bool>; text.len()];
     let mut out = Vec::with_capacity(text.len());
     let mut cursor = 0;
 
     while cursor < text.len() {
-        let Some(end) = unit_end(text, cursor) else {
+        let Some(end) = open.unit_end(text, cursor) else {
             out.push(text[cursor]);
             cursor += 1;
             continue;
@@ -619,7 +696,11 @@ fn pass_unquote_strings(text: &[u8]) -> Vec<u8> {
             .get(end)
             .is_some_and(|&byte| is_ws(byte) || matches!(byte, b'{' | b'}' | b']' | b';' | b','));
 
-        if is_quote(text[cursor]) && identifier && followed && !values[cursor] && !keeps_quotes(text, cursor)
+        if is_quote(text[cursor])
+            && identifier
+            && followed
+            && !values[cursor]
+            && !keeps_quotes(text, cursor, &mut kept)
         {
             out.extend_from_slice(content);
         } else {
@@ -632,16 +713,29 @@ fn pass_unquote_strings(text: &[u8]) -> Vec<u8> {
     out
 }
 
-/// Whether the string at `at` is a value of `content:`, `grid-template-areas:` or `@charset`; those keep
-/// their quotes. PHP keeps only a `content:` string that follows the colon directly.
-fn keeps_quotes(text: &[u8], mut at: usize) -> bool {
-    while at > 0 {
+/// Whether the string that starts at `start` is a value of `content:`, `grid-template-areas:` or
+/// `@charset`; those keep their quotes. PHP keeps only a `content:` string that follows the colon
+/// directly.
+///
+/// The walk steps back over an earlier string of the same value and goes on from where that string
+/// starts, so two walks that meet give the same answer: `kept` remembers it per string start, and
+/// a page of many strings takes one walk in all instead of one per string.
+fn keeps_quotes(text: &[u8], start: usize, kept: &mut [Option<bool>]) -> bool {
+    // every string start whose answer is the one this walk gives
+    let mut starts = vec![start];
+    let mut at = start;
+
+    let answer = loop {
+        if let Some(known) = kept[at] {
+            break known;
+        }
+
         while at > 0 && is_ws(text[at - 1]) {
             at -= 1;
         }
 
         let Some(previous) = before(text, at) else {
-            return false;
+            break false;
         };
 
         if is_quote(previous) {
@@ -650,10 +744,11 @@ fn keeps_quotes(text: &[u8], mut at: usize) -> bool {
                 .rev()
                 .find(|&index| text[index] == previous && !escaped(text, index))
             else {
-                return false;
+                break false;
             };
 
             at = open;
+            starts.push(at);
         } else if previous == b':' {
             // the port's guard: PHP unquotes the second string of a multi-line grid and of a `content`
             let name_end = at - 1;
@@ -665,15 +760,19 @@ fn keeps_quotes(text: &[u8], mut at: usize) -> bool {
                     .count();
             let name = &text[start..name_end];
 
-            return eq_ci(name, b"content") || eq_ci(name, b"grid-template-areas");
+            break eq_ci(name, b"content") || eq_ci(name, b"grid-template-areas");
         } else {
-            return at >= 8
+            break at >= 8
                 && starts_with_ci(text, at - 8, b"@charset")
                 && !before(text, at - 8).is_some_and(is_ident);
         }
+    };
+
+    for position in starts {
+        kept[position] = Some(answer);
     }
 
-    false
+    answer
 }
 
 fn eq_ci(left: &[u8], right: &[u8]) -> bool {
@@ -689,12 +788,14 @@ fn escaped(text: &[u8], at: usize) -> bool {
 /// URL token; PHP also unquotes `url("x(y).png")`, which stops being a URL.
 fn pass_unquote_urls(text: &[u8]) -> Vec<u8> {
     let mut out = Vec::with_capacity(text.len());
+    let mut open = Open::default();
     let mut cursor = 0;
 
     while cursor < text.len() {
-        let quoted_url = unit_end(text, cursor)
+        let quoted_url = open
+            .unit_end(text, cursor)
             .is_none()
-            .then(|| quoted_url_at(text, cursor))
+            .then(|| quoted_url_at(text, cursor, &mut open))
             .flatten();
 
         match quoted_url {
@@ -705,7 +806,7 @@ fn pass_unquote_urls(text: &[u8]) -> Vec<u8> {
                 out.push(b')');
                 cursor = end;
             }
-            None => match unit_end(text, cursor) {
+            None => match open.unit_end(text, cursor) {
                 Some(end) => {
                     out.extend_from_slice(&text[cursor..end]);
                     cursor = end;
@@ -723,7 +824,7 @@ fn pass_unquote_urls(text: &[u8]) -> Vec<u8> {
 
 /// Where the quoted URL that starts at `at` ends, when the port unquotes it: the text is `url("…")`,
 /// the quotes are the same, and the URL has no whitespace, quote, parenthesis or backslash.
-fn quoted_url_at(text: &[u8], at: usize) -> Option<usize> {
+fn quoted_url_at(text: &[u8], at: usize, open: &mut Open) -> Option<usize> {
     if !starts_with_ci(text, at, b"url(")
         || before(text, at).is_some_and(is_word)
         || !is_quote(*text.get(at + 4)?)
@@ -731,7 +832,7 @@ fn quoted_url_at(text: &[u8], at: usize) -> Option<usize> {
         return None;
     }
 
-    let end = string_end(text, at + 4)?;
+    let end = open.string_end(text, at + 4)?;
     let url = &text[at + 5..end - 1];
 
     (text.get(end) == Some(&b')')
@@ -748,9 +849,7 @@ fn quoted_url_at(text: &[u8], at: usize) -> Option<usize> {
 /// `(?<=[\s:,\-]\#)([a-f0-6]+)\1([a-f0-6]+)\2([a-f0-9]+)\3`: `#aabbcc` becomes `#abc`. PHP also rewrites
 /// longer runs, into colours that don't exist; the port leaves a run of eight digits or more as it is.
 fn pass_hex_colours(text: &[u8]) -> Vec<u8> {
-    let values = custom_property_values(text);
-
-    edit_text(text, Some(&values), |text, at, out| {
+    outside_values(text, |text, at, out| {
         // the two-byte lookbehind: whitespace, `:`, `,` or `-`, then `#`
         let hash = at.checked_sub(1)?;
         let lead = before(text, hash)?;
@@ -788,9 +887,7 @@ fn pass_hex_colours(text: &[u8]) -> Vec<u8> {
 /// `(?<=[\{;])(border|outline):none(?=[;\}\!])`: `none` becomes `0`, case-sensitively.
 fn pass_border_none(text: &[u8]) -> Vec<u8> {
     const NAMES: [&[u8]; 2] = [b"border", b"outline"];
-    let values = custom_property_values(text);
-
-    edit_text(text, Some(&values), |text, at, out| {
+    outside_values(text, |text, at, out| {
         if !before(text, at).is_some_and(|byte| matches!(byte, b'{' | b';')) {
             return None;
         }
@@ -816,21 +913,28 @@ fn pass_border_none(text: &[u8]) -> Vec<u8> {
 /// `(^|[\{\}])(?:[^\s\{\}]+)\{\}`: a rule with nothing in it goes, together with its selector.
 fn pass_empty_rules(text: &[u8]) -> Vec<u8> {
     let mut out = Vec::with_capacity(text.len());
+    let mut open = Open::default();
     let mut cursor = 0;
 
     while cursor < text.len() {
-        if let Some(end) = unit_end(text, cursor) {
+        if let Some(end) = open.unit_end(text, cursor) {
             out.extend_from_slice(&text[cursor..end]);
             cursor = end;
             continue;
         }
 
+        // a selector starts at the beginning of the stylesheet or after a brace; it's measured only
+        // there, so that a long selector isn't measured again at every byte
         let brace = matches!(text[cursor], b'{' | b'}');
         let selector = cursor + usize::from(brace);
         let is_selector_byte = |&&byte: &&u8| !is_ws(byte) && !matches!(byte, b'{' | b'}');
-        let length = text[selector..].iter().take_while(is_selector_byte).count();
+        let length = if cursor == 0 || brace {
+            text[selector..].iter().take_while(is_selector_byte).count()
+        } else {
+            0
+        };
 
-        if (cursor == 0 || brace) && length > 0 && text[selector + length..].starts_with(b"{}") {
+        if length > 0 && text[selector + length..].starts_with(b"{}") {
             out.extend_from_slice(&text[cursor..selector]);
             cursor = selector + length + 2;
         } else {
