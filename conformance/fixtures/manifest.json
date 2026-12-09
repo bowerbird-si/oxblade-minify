@@ -86,11 +86,11 @@
         "libxml2": "2.9.14",
         "pcre2": "10.44 2024-06-07"
     },
-    "case_count": 1006,
+    "case_count": 1008,
     "files": {
         "assets.json": 68,
         "css.json": 88,
-        "document.json": 48,
+        "document.json": 50,
         "helper.json": 19,
         "html.json": 165,
         "http.json": 62,

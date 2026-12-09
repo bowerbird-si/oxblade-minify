@@ -70,7 +70,7 @@ return [
         $asset('css-insert-semicolon', '/_minify/css/with-semicolon.css', ['config' => $noObfuscate + ['insert_semicolon' => ['css' => true]]] + $minified),
         $asset('css-insert-semicolon-false', '/_minify/css/with-semicolon.css', $minified),
         $asset('css-symlink-inside', '/_minify/css/link.css', $minified),
-        $asset('css-leading-slash', '//_minify/css/app.css', $minified),
+        $asset('css-leading-slash', '//_minify/css/app.css', $statusOnly), // no route matches a path with two leading slashes
         $asset('css-double-slash', '/_minify//css/app.css', $minified),
         $asset('css-dot-segment', '/_minify/./css/app.css', $minified),
         $asset('css-query-string', '/_minify/css/app.css?v=1', $minified),

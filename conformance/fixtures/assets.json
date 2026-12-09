@@ -358,7 +358,7 @@
             "config": {
                 "obfuscate": false
             },
-            "assert": "php",
+            "assert": "status",
             "status": 404,
             "headers": {
                 "cache-control": "no-cache, private",

@@ -54,7 +54,7 @@ final class ProbeServiceProvider extends ServiceProvider
         $kind = $plan['kind'] ?? 'page';
         $status = $kind === 'redirect' ? 302 : ($plan['status'] ?? 200);
 
-        return match ($kind) {
+        $response = match ($kind) {
             'view' => view('page', ['html' => $html] + (array) ($plan['view_data'] ?? [])),
             'json' => response()->json(['html' => $html]),
             'file' => response()->file(self::file($plan), ['Content-Type' => 'text/html']),
@@ -66,9 +66,12 @@ final class ProbeServiceProvider extends ServiceProvider
             default => new Response($html, $status),
         };
 
-        if ($response instanceof \Symfony\Component\HttpFoundation\Response && ! $response->headers->has('Content-Type')) {
-            $response->headers->set('Content-Type', 'text/html; charset=UTF-8');
+        // the headers the case gives the answer, such as a validator or a content type
+        foreach ((array) ($plan['headers'] ?? []) as $name => $value) {
+            $response->headers->set($name, $value);
         }
+
+        return $response;
     }
 
     /** A file with the case's HTML in the application's storage directory, for the file responses. */

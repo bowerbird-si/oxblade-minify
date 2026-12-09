@@ -87,7 +87,16 @@ final class Run
             $chain = fn (Request $request) => (new $class)->handle($request, $inner);
         }
 
-        $out = $chain($request);
+        try {
+            $out = $chain($request);
+        } catch (\Throwable $error) {
+            // a case that says `throws` records what the package throws; any other case fails
+            if (! ($case['throws'] ?? false)) {
+                throw $error;
+            }
+
+            return ['error' => get_class($error) . ': ' . $error->getMessage(), 'dom_stable' => self::roundTrip($html) === $html];
+        }
 
         return [
             'php' => Json::string((string) $out->getContent()),

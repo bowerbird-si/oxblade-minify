@@ -213,7 +213,7 @@
             "config": {
                 "obfuscate": false
             },
-            "assert": "php"
+            "assert": "status"
         },
         {
             "id": "css-double-slash",

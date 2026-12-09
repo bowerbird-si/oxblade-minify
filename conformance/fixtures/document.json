@@ -393,6 +393,45 @@
             "dom_stable": true
         },
         {
+            "id": "guard-directives-uppercase-body",
+            "ability": "guard.directive-truncation",
+            "stages": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "policy": "php",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n</head>\n<BODY>\n<div>\n    @click\n</div>\n</body>\n</html>\n",
+            "config": {
+                "enable_directive_replacement": true
+            },
+            "guard": "D15",
+            "assert": "rust",
+            "rust": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title></head><BODY><div>x-on:click</div></body></html>",
+            "throws": true,
+            "error": "ErrorException: Undefined array key 1",
+            "dom_stable": false
+        },
+        {
+            "id": "guard-directives-second-body",
+            "ability": "guard.directive-truncation",
+            "stages": [
+                "MinifyHtml",
+                "MinifyCss",
+                "MinifyJavascript"
+            ],
+            "policy": "php",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <title>Demo</title>\n<script>\n        var a = '<body>';\n    </script></head>\n<body>\n<p>@click</p>\n</body>\n</html>\n",
+            "config": {
+                "enable_directive_replacement": true
+            },
+            "guard": "D15",
+            "assert": "rust",
+            "rust": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title><script>var a='<body>';</script></head><body><p>x-on:click</p></body></html>",
+            "php": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title><script>var a='<body>';</script></head></html>",
+            "dom_stable": true
+        },
+        {
             "id": "ignored-style-and-script",
             "ability": "middleware.ignore-attribute",
             "stages": [

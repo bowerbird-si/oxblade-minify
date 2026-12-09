@@ -97,6 +97,18 @@ return [
             'config' => ['enable_directive_replacement' => true],
         ],
 
+        // directive replacement: PHP explodes on the lowercase `<body` substring. An uppercase `<BODY>` leaves
+        // no second part and the middleware throws; a second `<body`, even inside a script string, is where
+        // the part it keeps ends (D15)
+        ['id' => 'guard-directives-uppercase-body', 'ability' => 'guard.directive-truncation'] + $all + $php + [
+            'html' => str_replace('<body>', '<BODY>', page("", "<div>\n    @click\n</div>\n")),
+            'config' => ['enable_directive_replacement' => true],
+        ] + guard('D15', "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title></head><BODY><div>x-on:click</div></body></html>", ['throws' => true]),
+        ['id' => 'guard-directives-second-body', 'ability' => 'guard.directive-truncation'] + $all + $php + [
+            'html' => page("<script>\n        var a = '<body>';\n    </script>", "<p>@click</p>\n"),
+            'config' => ['enable_directive_replacement' => true],
+        ] + guard('D15', "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title><script>var a='<body>';</script></head><body><p>x-on:click</p></body></html>"),
+
         // ignored elements and script types
         ['id' => 'ignored-style-and-script', 'ability' => 'middleware.ignore-attribute'] + $all + $php + [
             'html' => page("<style ignore--minify>\n        .x {   color : red;  }\n    </style>", "<div>\n    <script ignore--minify>\n        var keep = \"a  b\";\n    </script>\n    <p>Text</p>\n</div>\n"),
