@@ -1,0 +1,15 @@
+@import 'y.css'; *  {
+/* "str" */ width: 0em;/* "str" */ 
+ padding: 0px 0em 0% 0rem 0ch;
+    
+    } 
+ .y::after 
+ { font-family: 'Figtree', sans-serif;height: 0%;	} 
+ .x::before	{ 
+ /*/*/content: "0.5 0px #aabbcc";
+filter: progid:X.gradient(startColorstr='#80000000')  /* "str" */
+    --custom: 0 0; 
+ /* a
+b */  } .x::before {
+  --pos: background-position:0;
+  } 

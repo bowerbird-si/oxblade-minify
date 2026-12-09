@@ -1,0 +1,3 @@
+const r = /ab+c/gi.test(s) ? /x/y : /z/u;
+const s = /a/gimsy;
+const t = /a/g.test(x);

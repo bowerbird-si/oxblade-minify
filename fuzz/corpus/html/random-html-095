@@ -1,0 +1,6 @@
+Hello
+<![endif]>
+  <a href="/foo">
+    <IMG SRC="x">
+    <!--[if IE]>
+  

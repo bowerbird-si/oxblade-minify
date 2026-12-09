@@ -1,0 +1,25 @@
+.b-c
+  {
+    opacity: 0.50; 
+ filter: progid:X.gradient(startColorstr='#80000000');
+margin: 0 0 0 0; 
+ 
+  }@supports (display: grid){ 
+ [data-x^=y]{	 }  -y-	{ 
+ filter: progid:X.gradient(startColorstr='#80000000');
+opacity: 0.50;content: "";
+	}  
+  }
+@media (min-width: 600px)
+  { 
+ .y::after  {
+    content: "0.5 0px #aabbcc"; background: url( a.png );
+  }
+.a, .b  {z-index: 0;
+height: 0%;}
+ }
+@media screen and (max-width: 900px){  input[type="text"] {
+aspect-ratio: 16 / 9; display: grid;
+color: #ABCDEF; 
+ 	} 
+  }	

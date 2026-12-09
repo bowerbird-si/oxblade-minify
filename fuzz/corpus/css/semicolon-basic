@@ -1,0 +1,11 @@
+.a {
+  color: red
+}
+@media (min-width: 600px)
+{
+  .b { color: red }
+}
+@media print
+{
+  .c { display: none }
+}

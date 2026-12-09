@@ -1,0 +1,17 @@
+@charset "UTF-8";@supports (display: grid) 
+ {  input[type="text"]
+{	margin: 0 0 0 0 0;	font-family: 'Figtree', sans-serif;
+  content: "";
+}
+p + span ~ a , b	{ margin: 0px;
+margin: 0px;
+  opacity: 0.50; }   }	@supports (display: grid)
+{}
+@supports (display: grid) {  [data-x^=y] {color: #123456;flex: 1 1 0.000; color: #aabbccdd;   }
+}	@layer base{
+div > p { margin: 0 0 0 0;
+    }	 
+ }
+    @media print 
+ {
+     }

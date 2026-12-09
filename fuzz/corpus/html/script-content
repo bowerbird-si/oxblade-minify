@@ -1,0 +1,2 @@
+<html><body><script>var a = "<div>  <span>x</span></div>";
+var b = 'a  b';</script></body></html>

@@ -1,0 +1,8 @@
+<i>
+x > y
+<!--[if IE]>
+
+<!--[if gte IE 9]>x<![endif]--><INPUT></a>
+<!--[if IE]>
+<!--[if gte IE 9]>x<![endif]-->
+<a href="foo"> 

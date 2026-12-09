@@ -1,0 +1,2 @@
+@charset "UTF-8";.y::after{ transition: margin-right 2s ease-in-out	background-position: 0;
+}

@@ -1,0 +1,14 @@
+@charset 'utf-8'; .b-c
+  {/*! keep */	border-top: none;
+  /* c */	color: #aabbcc;/*! keep */	transform: translate(0px, 0); 
+  } @font-face{
+  .a 
+ {
+  } [data-x^=y] 
+ {
+margin: 0 0 0 0 0;
+flex: 1 1 0.000;  --custom: 0 0;
+    
+}	}@layer base
+{   
+ }

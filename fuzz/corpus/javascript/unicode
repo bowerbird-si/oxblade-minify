@@ -1,0 +1,3 @@
+var s = 'héllo — 😀';
+var t = `x${y}`;
+var u = "\u00e9";

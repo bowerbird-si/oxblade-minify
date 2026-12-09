@@ -1,0 +1,13 @@
+@import 'y.css';@media print
+  { 
+}@media (min-width: 600px)
+  { *{  background: url("x(y).png");
+    font-family: "Open Sans"; 
+ height: 0%;height: 0%;  	}  
+  }
+    /*/*/
+a[href^="http"] 
+ {
+  color: #123456;		}  .b-c{ 
+ }
+  

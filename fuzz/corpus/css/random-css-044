@@ -1,0 +1,14 @@
+@namespace svg url(http://www.w3.org/2000/svg);.x::before
+{
+    background: url("a.png");
+    gap: 1rem  2rem
+   }_x
+  { margin: 0px;color: #123456;  color: red !important;	width: calc(100% - 10px);
+    
+}	/* "str" */  #id
+{	/* "str" */ 
+ background: url("x(y).png");
+filter: progid:X.gradient(startColorstr='#80000000'); 
+ /* a
+b */ font-family: 'Lato';
+  } 

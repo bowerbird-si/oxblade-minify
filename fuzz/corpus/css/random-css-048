@@ -1,0 +1,8 @@
+@charset 'utf-8';
+#id 
+ { 	}
+    [data-x^=y] { color: #123456;	
+} 
+ .a	{gap: 1rem  2rem; background-position: 0; gap: 1rem  2rem;
+/*/*/background-position: 0
+}

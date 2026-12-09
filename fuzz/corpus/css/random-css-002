@@ -1,0 +1,17 @@
+@charset 'utf-8';  .a {
+margin: 0 0 0 0; 
+ background: url("a.png"); 
+ background: url(//x/y.png);z-index: 0;  
+}	a:hover { /* a
+b */ color: #ABCDEF;
+/*/*/border: none;  /* a
+b */
+color: rgb(0 0 0 / 50%)
+
+    } .a	{ 
+ font-family: "Open Sans";  font-family: 'Lato'; 
+ border: none;
+     }	/*/ */input[type="text"] {
+/*/ */
+background: url(//x/y.png);/* "str" */ 
+ }

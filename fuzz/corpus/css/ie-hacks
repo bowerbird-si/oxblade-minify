@@ -1,0 +1,2 @@
+.a { *color: red; _width: 1px; }
+.b { color: blue !ie; }

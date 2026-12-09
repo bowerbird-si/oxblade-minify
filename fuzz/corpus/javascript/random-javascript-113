@@ -1,0 +1,12 @@
+/* c */var H = a
+=> a
+let M = - -1 if (a) {
+  b()
+} else {
+  c()
+}
+const {a, b} = o
+
+a?.b?.[c]?.(d)
+  // c
+switch (a) { case 1: break default: }

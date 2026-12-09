@@ -1,0 +1,8 @@
+@namespace svg url(http://www.w3.org/2000/svg); a[href^="http"]{  border: none  background: url("a.png");	}
+    .B{ 
+    }	/*/ */
+_x
+    { /* "str" */ 
+ color: red !IMPORTANT;	/* it's */	}
+p + span ~ a , b{background-position: 0;  border: none background: url("x(y).png");
+    background: url(//x/y.png)   }

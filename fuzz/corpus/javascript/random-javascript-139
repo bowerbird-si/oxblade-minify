@@ -1,0 +1,7 @@
+var o = {'a': 1, 'b': 2};
+// between
+ switch (a) { case 1: break; default: }
+var A = 'a/*b*/c';;
+
+switch (a) { case 1: break; default: }
+var e = 0.5 + 1e3;;

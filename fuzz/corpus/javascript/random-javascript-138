@@ -1,0 +1,6 @@
+do { x++; } while (x < 3);
+typeof x === 'string'
+/*! keep */
+var D = "a;}b";
+var t = a / b / c;
+  

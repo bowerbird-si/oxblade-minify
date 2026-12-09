@@ -1,0 +1,4 @@
+// leading comment
+var a = 1; // trailing comment
+/* block
+ comment */ var b = 2;

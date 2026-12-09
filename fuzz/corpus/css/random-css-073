@@ -1,0 +1,11 @@
+a:hover, 
+ {
+/* a
+b */color: #aabbccdd	  }
+/* c */	@supports (display: grid)
+{
+ }@media print
+  {  [data-x^=y]
+{ 	}
+    
+    }	

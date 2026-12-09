@@ -1,0 +1,5 @@
+@charset 'utf-8';	.b-c {background-position: 0;  transition: margin-right 2s ease-in-out /*/ */
+    color: rgb(0 0 0 / 50%);  /*/ */}  .a, .b 
+ {/* "str" */ 
+ transition: margin-right 2s ease-in-out;	/*/ */
+}

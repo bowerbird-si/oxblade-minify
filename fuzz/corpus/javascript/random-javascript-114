@@ -1,0 +1,6 @@
+var H = a
+=> a
+function f(x) {
+  return x + 1
+}
+const c = "s"

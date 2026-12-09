@@ -1,0 +1,8 @@
+.x::before{
+color: #123456; 
+ background: url(//x/y.png);
+/* "str" */width: calc(100% - 10px)/*/*/
+filter: progid:X.gradient(startColorstr='#80000000'); 
+ /* "str" */ 
+ }
+    

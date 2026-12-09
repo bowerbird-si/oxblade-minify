@@ -1,0 +1,6 @@
+@namespace svg url(http://www.w3.org/2000/svg);
+.x::before
+{
+color: red !IMPORTANT;  /* "str" */	border-top: none;	
+} 
+ 

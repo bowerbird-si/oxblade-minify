@@ -1,0 +1,12 @@
+@import 'y.css';
+div > p  {background-position: 0 0;
+  }
+  _x
+{ 
+ margin: 0px;color: rgb(0 0 0 / 50%);border: none;
+
+}
+-y- 
+ {   }  @supports (display: grid)
+{
+      }

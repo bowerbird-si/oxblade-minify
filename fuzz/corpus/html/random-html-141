@@ -1,0 +1,4 @@
+<a href="/foo"> 
+ <!DOCTYPE html>  <!--[if IE]>
+
+<!--[if gte IE 9]>x<![endif]-->	<INPUT>

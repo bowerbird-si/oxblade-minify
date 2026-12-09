@@ -1,0 +1,4 @@
+.a::before { content: " 0.5 0px #aabbcc"; }
+.b::before { content: "0.5 0px"; }
+.c { content: "x 0.5"; }
+.d { background: url("a 0px b") }

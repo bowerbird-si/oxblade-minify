@@ -1,0 +1,8 @@
+a[href^="http"]:hover::after { content: ""; }
+input[type="checkbox" i] { accent-color: red; }
+[title~="hello world"] { color: red; }
+[data-x="a b"] { color: blue; }
+a[href^="https://"] { color: navy; }
+a[href^=http] { color: maroon; }
+[type=text] { color: teal; }
+input[type = "text"] { color: red; }

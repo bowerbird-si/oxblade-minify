@@ -1,0 +1,12 @@
+@charset 'utf-8';
+a[href^="http"] 
+ {  
+ } .y::after {
+    width: 0em; 
+}
+    /* it's */
+a:hover
+  { /* it's */ z-index: 0;
+/*/*/
+}
+    

@@ -1,0 +1,4 @@
+var re = /a b/g;
+var x = str.replace(/a/g, 'b');
+var y = /^ab+c$/i.test(s);
+var z = /[/]/;

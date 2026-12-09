@@ -1,0 +1,7 @@
+@import 'y.css';
+    .B
+{filter: progid:X.gradient(startColorstr='#80000000') opacity: 0.50;  /*! keep */
+  border: none;
+  }
+    @layer base
+{}  

@@ -1,0 +1,3 @@
+.y { content: 'a\'b'; }
+.z { content: "a\"b"; }
+.w { font-family: 'It\'s'; }

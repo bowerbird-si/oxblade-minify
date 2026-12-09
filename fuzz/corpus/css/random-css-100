@@ -1,0 +1,13 @@
+a:hover,  {top: +0.5px
+   } a[href^="http"] 
+ {
+    color: #123456;
+  }
+*{ font-family: 'Lato';	color: #aabbccdd; /* it's */	}.a  {
+grid-template-areas: "a" "b";
+width: calc(100% - 10px)margin: 0px;
+	}
+a:hover,
+{  border: none; opacity: 0.50; 
+ color: #aabbccdd;  }
+    

@@ -1,0 +1,4 @@
+/* c */const s = `x ${ y + z } w`;
+  /*@cc_on x @*/;
+var C = /[/]/;
+obj["k2"];

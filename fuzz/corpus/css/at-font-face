@@ -1,0 +1,7 @@
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/inter.woff2') format('woff2'),
+       url("/fonts/inter.woff") format("woff");
+  unicode-range: U+0025-00FF, U+0131, U+0152-0153;
+  font-display: swap;
+}

@@ -1,0 +1,3 @@
+ /re[a-z]+/g.test(s)
+obj["k2"]
+

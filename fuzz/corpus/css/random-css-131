@@ -1,0 +1,7 @@
+@import 'y.css'; 
+ /* it's */
+#id	{ color: red !important;
+    /*/ */ 
+ color: #aabbcc;  transform: translate(0px, 0) opacity: 0.50;
+    	}
+  

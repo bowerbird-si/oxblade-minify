@@ -1,0 +1,5 @@
+/* c */async () => { await p; }
+var L = 'a\\b';;
+var D = "a;}b";
+arr.map(function (x) { return x * 2; });
+

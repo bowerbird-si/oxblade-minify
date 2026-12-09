@@ -1,0 +1,11 @@
+@media screen {
+  @supports (display: grid) {
+    .a { color: red; }
+  }
+}
+@layer base {
+  .b { color: blue; }
+}
+@container (width > 400px) {
+  .c { color: green; }
+}

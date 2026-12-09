@@ -1,0 +1,14 @@
+@charset 'utf-8';  @media screen and (max-width: 900px)  {.y::after
+{
+color: #aabbcc;margin: 0 0 0 0; 
+ transform: translate(0px, 0);  content: "x y";
+    	} 
+ -y- {
+display: grid; z-index: 0;color: #aabbccdd; width: calc(100% - 10px);
+    
+}
+    }@keyframes x  {	.b-c
+  {color: #aabbcc;
+
+} }
+    

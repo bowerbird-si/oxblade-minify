@@ -170,7 +170,7 @@ For oxblade templates, the `blade` feature adds `minify()` as a function of the 
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-67 tests · 1,008 PHP fixtures (counted by `kit readme`)
+67 tests · 1,008 PHP fixtures · 6 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->

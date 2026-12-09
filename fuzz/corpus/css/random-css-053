@@ -1,0 +1,10 @@
+p + span ~ a , b {
+  font-family: 'Figtree', sans-serif;
+/*/*/
+} #id
+    {
+/*! keep */
+  margin: 0 0 0 0 0;
+background-position: 0;  /* c */  font-family: 'Figtree', sans-serif  content: "x y";
+  	}
+    a[href^="http"] { height: 0%; font-family: "Open Sans";gap: 1rem  2rem;  }  

@@ -1,0 +1,6 @@
+<!--[if IE]>
+&amp;5 > 3  </li> <a href="foo">
+    <!--[if gte IE 9]>x<![endif]--> 
+ <img alt="a">x > y
+<!--[if IE]>  world
+    <i>

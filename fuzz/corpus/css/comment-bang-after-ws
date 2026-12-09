@@ -1,0 +1,2 @@
+.a { color: red /*! keep */; }
+.b { /* remove */ color: blue /*@cc_on keep*/; }

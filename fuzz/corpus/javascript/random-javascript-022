@@ -1,0 +1,6 @@
+const r = `a
+  b`;
+// line https://x.y/z var f = 1 .toString();
+ c
+`d`
+  var a = 1;

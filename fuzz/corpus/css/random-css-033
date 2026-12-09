@@ -1,0 +1,6 @@
+@import url("x.css");.y::after 
+ {
+background: url(//x/y.png);flex: 1 1 0.000;/* c */
+background: url("a.png")  }	-y-{ transform: translate(0px, 0);
+
+}

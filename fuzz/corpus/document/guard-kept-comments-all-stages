@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Demo</title>
+</head>
+<body>
+<div>
+    <!-- between blocks -->
+    <p>a</p>
+    <p>b <!-- inline --> c</p>
+</div>
+</body>
+</html>

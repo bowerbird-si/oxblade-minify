@@ -1,0 +1,12 @@
+@charset "UTF-8";
+@media print 
+ {	.x::before	{ 
+ 	}
+  	} 
+ @keyframes x {.a, .b
+{color: red !IMPORTANT;
+    background: url(//x/y.png);	content: "x y";margin: 0 0 0 0 0;
+    }
+    
+  } 
+ 

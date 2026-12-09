@@ -1,0 +1,18 @@
+@import 'y.css'; -y-	{
+    /*/*/ font-family: 'Lato';/*! keep */ display: grid  /*/*/
+grid-template-areas: "a" "b";  /*/ */  }
+    input[type="text"]
+  {	 
+ }
+/* it's */ 
+ @layer base
+    { a:hover, {	color: rgb(0 0 0 / 50%);background: url("x(y).png");color: #123456; 
+ margin: 0px;
+}   } 
+ @keyframes x {
+}	@layer base 
+ {a:hover{ color: red !important;	color: #123456;
+margin: 0 0 0 0;
+} 
+ 
+  }  

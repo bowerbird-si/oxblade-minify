@@ -1,0 +1,11 @@
+@media screen and (min-width: 600px) and (max-width: 900px) { .a { color: red } }
+@media only screen and (orientation: landscape)
+{
+  .b { color: blue }
+}
+@media screen
+and (max-width: 600px)
+{
+  .c { color: green }
+}
+@media print, screen { .d { color: red } }

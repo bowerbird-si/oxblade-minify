@@ -1,0 +1,4 @@
+export const I = 2
+var w = x++ + y
+
+do { x++ } while (x < 3)

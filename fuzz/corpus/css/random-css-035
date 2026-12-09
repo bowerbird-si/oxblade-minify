@@ -1,0 +1,19 @@
+@import url("x.css");
+/* it's */	.a
+  { /* a
+b */  margin: 0px
+font-family: "Open Sans";
+margin: 0 0 0 0 0 /* a
+b */
+  font-family: 'Lato';
+    /* "str" */
+  } _x	{	width: calc(100% - 10px);
+/* c */border-top: none;
+
+}
+  @media (min-width: 600px) {  
+    }@media (min-width: 600px)
+{ 
+ _x{  height: 0%; 
+  }
+  }

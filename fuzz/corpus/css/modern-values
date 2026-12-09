@@ -1,0 +1,6 @@
+.g { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 1rem 2rem; }
+.a { color: rgb(0 0 0 / 50%); background: rgb(255, 255, 255, 0.5); }
+.b { font: 12px/1.5 "Helvetica Neue", Arial, sans-serif; }
+.c { transition: margin-right 2s ease-in-out, padding-left .3s; transform: translate(0px, 0px) rotate(0deg); }
+.d { grid-template-areas: "header header" "main side"; }
+.e { box-shadow: 0 0 0 0 rgba(0,0,0,.5); }

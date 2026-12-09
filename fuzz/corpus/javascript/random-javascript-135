@@ -1,0 +1,5 @@
+// line
+const {a, b} = o
+
+const r = `a
+  b`

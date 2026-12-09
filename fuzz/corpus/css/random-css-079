@@ -1,0 +1,11 @@
+@namespace svg url(http://www.w3.org/2000/svg);
+div > p{
+height: 0%;/* a
+b */margin: 0 0 0 0;
+ 
+ }@supports (display: grid)
+  {.b-c
+    {  padding: 0px 0em 0% 0rem 0ch;}.b-c {	background: url( a.png );
+    color: rgb(0 0 0 / 50%);grid-template-areas: "a" "b";
+grid-template-areas: "a" "b";   }  
+    }  

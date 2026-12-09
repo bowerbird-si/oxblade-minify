@@ -1,0 +1,4 @@
+var s = 'it\'s';
+var t = "a\"b";
+var u = 'a\\b';
+var v = "line\nbreak\ttab";

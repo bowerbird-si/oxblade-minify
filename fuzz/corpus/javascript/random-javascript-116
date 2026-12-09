@@ -1,0 +1,6 @@
+x = y ?? z;
+var E = '</script>';
+var A = 'a/*b*/c';
+   var B = /a\/b/;;
+var v = b + +c;;
+

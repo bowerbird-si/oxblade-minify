@@ -25,6 +25,8 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
   with PHP's keys, environment variables and defaults, plus `MINIFY_MAX_RESPONSE_BYTES` (1 MiB) and
   `MINIFY_MAX_ASSET_BYTES` (2 MiB).
 - The `blade` feature: `minify()` as a function of oxblade templates.
+- Fuzz targets for the minifiers, the pipeline, the skip rule and the asset route's file logic,
+  under `fuzz/`, with seed inputs written from the conformance cases.
 - 1008 PHP fixtures, 450 of them seeded random corpora for the differential test of the minifiers and
   the HTML stage.
 - Bounds on the work: a response is minified up to `MINIFY_MAX_RESPONSE_BYTES`, an asset up to

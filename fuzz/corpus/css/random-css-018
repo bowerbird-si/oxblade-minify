@@ -1,0 +1,19 @@
+@import 'y.css';	/*! keep */ 
+ p + span ~ a , b
+    {
+color: #123456;
+padding: 0px 0em 0% 0rem 0ch;
+    background: url("a.png"); background-position: 0 0; 
+ } .b-c
+  {
+    /*/*/ flex: 1 1 0.000;
+aspect-ratio: 16 / 9   }  a:hover {  background: url(//x/y.png); content: "";
+    
+}	.B
+    {
+    content: ""; 
+ /*/*/
+color: #123456;		} a:hover,
+    {
+color: rgb(0 0 0 / 50%);    } 
+ 

@@ -1,0 +1,11 @@
+function g(a,
+b) {
+  return a - -b
+}
+/* c */c
+`d`
+var J = `x${y}`;;
+
+switch (a) { case 1: break; default: }
+/re[a-z]+/g.test(s)
+

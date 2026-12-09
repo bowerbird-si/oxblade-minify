@@ -1,0 +1,19 @@
+@namespace svg url(http://www.w3.org/2000/svg);
+    /* it's */
+p + span ~ a , b{ }
+  @font-face	{ p + span ~ a , b{ color: rgb(0 0 0 / 50%);display: grid;
+ 
+ }   }
+@media print{  }
+  @media print{
+[data-x^=y]
+  {
+  color: red !important; 
+ color: #aabbcc; 
+}div > p
+{
+    }
+     }	@font-face
+{
+    
+}

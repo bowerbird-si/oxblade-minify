@@ -1,0 +1,4 @@
+@import url("x.css"); 
+ .a {  /* "str" */border-top: none;
+    /* c */  }input[type="text"]
+  {  width: 0em;  }	

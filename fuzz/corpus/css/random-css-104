@@ -1,0 +1,10 @@
+@import url("x.css"); 
+ .a, .b  {background: url("x(y).png")content: "";font-family: 'Figtree', sans-serifopacity: 0.50; 	} p + span ~ a , b { 
+ font-family: 'Figtree', sans-serif;
+    top: +0.5px;  width: 10px;  
+} 
+ a:hover 
+ { width: 10px; /* a
+b */	margin: 0 0 0 0 0;/* "str" */
+color: #aabbcc;content: '';
+    /* c */} 

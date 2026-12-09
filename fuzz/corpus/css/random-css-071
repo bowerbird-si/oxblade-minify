@@ -1,0 +1,15 @@
+.b-c  { margin: 0 0 0 0;/* a
+b */	}
+/*! keep */ 
+ .y::after
+    {
+transform: translate(0px, 0);color: #aabbccdd;  }	@media screen and (max-width: 900px) {  
+}
+@media (min-width: 600px){ .B
+  {
+    height: 0%; color: #ABCDEF;  	}
+  .a
+    { content: "x y"; transition: margin-right 2s ease-in-out;  z-index: 0;
+  padding: .5em 00.5px; 
+    } 
+   }

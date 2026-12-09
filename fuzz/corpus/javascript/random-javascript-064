@@ -1,0 +1,4 @@
+do { x++ } while (x < 3)
+var f = 1 .toString()
+obj['key']
+  

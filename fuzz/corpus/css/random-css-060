@@ -1,0 +1,7 @@
+@charset 'utf-8'; @media screen and (max-width: 900px) 
+ {
+.a	{
+  background-position: 0;
+width: calc(100% - 10px); content: '';  
+}
+    } 

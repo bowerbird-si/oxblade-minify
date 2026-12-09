@@ -1,0 +1,6 @@
+@import 'y.css'; 
+ #id
+    { width: 0em;
+  display: grid; 
+ content: '';  
+}  

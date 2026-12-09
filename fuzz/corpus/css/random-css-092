@@ -1,0 +1,7 @@
+@charset 'utf-8';a:hover, {
+opacity: 0.50; 
+ } 
+ input[type="text"]	{	outline: none;	width: calc(100% - 10px);
+font-family: "Open Sans";
+  
+}  .a, .b{ /*/ */color: #aabbccdd /*/*/ width: calc(100% - 10px); /* c */}  

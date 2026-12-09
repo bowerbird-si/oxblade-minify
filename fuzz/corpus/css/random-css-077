@@ -1,0 +1,8 @@
+@namespace svg url(http://www.w3.org/2000/svg);
+  .y::after {width: 0em;  content: "0.5 0px #aabbcc";
+content: '';  /*/ */margin: 0px;
+  }a:hover,	{
+    background: url( a.png );  margin: 0 0 0 0 0;  background: url("x(y).png");
+background: url("x(y).png"); }
+a:hover,
+  {/* c */z-index: 0; content: ''display: grid;/*/ */  color: #123456;  }

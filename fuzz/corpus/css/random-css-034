@@ -1,0 +1,23 @@
+@import 'y.css';  @media screen and (max-width: 900px)
+{ [data-x^=y]
+{  top: +0.5px;content: "x y";filter: progid:X.gradient(startColorstr='#80000000'); width: 10px;  } div > p { 
+ color: rgb(0 0 0 / 50%);  filter: progid:X.gradient(startColorstr='#80000000'); content: '';
+    
+  }
+
+}
+@media screen and (max-width: 900px) 
+ { 
+  }  @media print{* {
+font-family: 'Lato';
+    
+    }
+a:hover,
+{ height: 0%;
+    top: +0.5px;
+    }  
+ }@media (min-width: 600px)
+    {
+    
+}  @layer base{ 
+  }

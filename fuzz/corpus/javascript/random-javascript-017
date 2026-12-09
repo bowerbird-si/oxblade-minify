@@ -1,0 +1,4 @@
+class A { #x = 1 m() { return this.#x } }
+
+const s = `x ${ y + z } w`
+  

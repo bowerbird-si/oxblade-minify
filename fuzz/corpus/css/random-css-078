@@ -1,0 +1,10 @@
+a:hover,  { /* "str" */ 
+ }.a, .b
+  { font-family: 'Figtree', sans-serif;
+    aspect-ratio: 16 / 9
+    content: "x y"; 
+ /*/*/  padding: .5em 00.5px;}
+    @supports (display: grid) 
+ {a:hover, {color: #123456;
+filter: progid:X.gradient(startColorstr='#80000000');	 }
+  }

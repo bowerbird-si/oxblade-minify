@@ -1,0 +1,6 @@
+@import 'y.css';	/*/ */.x::before  { 
+ width: calc(100% - 10px);  /*/*/ background-position: 0
+color: red !important; margin: 0px 
+}	a[href^="http"] { opacity: 0.50;
+    margin: 0px;	top: +0.5px;   
+ } 

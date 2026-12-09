@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Demo</title>
+<style ignore--minify>
+        .x {   color : red;  }
+    </style></head>
+<body>
+<div>
+    <script ignore--minify>
+        var keep = "a  b";
+    </script>
+    <p>Text</p>
+</div>
+</body>
+</html>

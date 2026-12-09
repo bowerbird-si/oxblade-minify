@@ -1,0 +1,8 @@
+@charset "UTF-8";
+.a, .b{content: "0.5 0px #aabbcc" padding: .5em 00.5px;
+    /* "str" */
+width: calc(100% - 10px);		}
+/*/ */a[href^="http"] 
+ { content: '';
+width: calc(100% - 10px);
+margin: 0px;} 

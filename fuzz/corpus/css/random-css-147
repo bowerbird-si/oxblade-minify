@@ -1,0 +1,11 @@
+a[href^="http"]
+{padding: .5em 00.5px;
+
+} -y- 
+ {	margin: 0 0 0 0 0;	background-position: 0;	content: "0.5 0px #aabbcc";  
+ } a[href^="http"] 
+ {	background: url( a.png ); /* "str" */
+    opacity: 0.50;/* c */ 
+ margin: 0px; 
+ } 
+ 

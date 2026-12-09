@@ -1,0 +1,14 @@
+let b = 2
+
+var E = '</script>';
+ a?.b?.[c]?.(d);;
+/re[a-z]+/g.test(s)
+
+if (a) {
+  b();
+} else {
+  c();
+}
+// between
+arr.map(function (x) { return x * 2; })
+

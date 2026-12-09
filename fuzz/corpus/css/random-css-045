@@ -1,0 +1,4 @@
+@namespace svg url(http://www.w3.org/2000/svg);
+.B {
+  transition: margin-right 2s ease-in-out;
+    /*/ */ }

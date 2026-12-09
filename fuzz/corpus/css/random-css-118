@@ -1,0 +1,11 @@
+@charset "UTF-8"; [data-x^=y]
+    {
+/* "str" */gap: 1rem  2rem;/*/*/ 
+ content: '';
+  	}.a{
+  color: #aabbcc;	
+  }
+    .a, .b
+{ 
+ font-family: "Open Sans";
+/* "str" */  }  

@@ -1,0 +1,22 @@
+.B
+{  color: red !important;/* a
+b */  margin: 0 0 0 0 0 
+ color: #aabbcc;
+font-family: 'Lato'  }
+    /*/*/
+    @media print
+{
+.a, .b
+    { 
+}.a
+  {
+    width: calc(100% - 10px);border: none;	margin: 0 0 0 0 0;
+border-top: none;
+  
+}
+	} 
+ @supports (display: grid)
+{
+     
+ }
+    

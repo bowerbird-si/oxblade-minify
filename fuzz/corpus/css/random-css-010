@@ -1,0 +1,6 @@
+@import url("x.css");@supports (display: grid)  { .x::before {  background: url("x(y).png");  color: #ABCDEF;	content: '';}
+.y::after  {
+display: grid; 
+ font-family: 'Figtree', sans-serif;
+color: red !important;  }
+    	}	

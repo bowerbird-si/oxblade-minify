@@ -1,0 +1,17 @@
+@import url("x.css");/* a
+b */	@font-face
+{#id{
+  height: 0%; color: #aabbcc;  background-position: 0 0;
+    color: rgb(0 0 0 / 50%);
+
+    }	
+  }@media print{
+a[href^="http"]{ background-position: 0 0;
+margin: 0px;   }
+	}@keyframes x
+{
+    a:hover,
+{width: 10px;	--pos: background-position:0;transform: translate(0px, 0);
+} 
+ 
+} 

@@ -1,0 +1,14 @@
+var e = 0.5 + 1e3;
+// c
+if (a) {}
+(function () {})();;
+function g(a,
+b) {
+  return a - -b
+};
+if (a) {
+  b();
+} else {
+  c();
+}
+export const I = 2; 

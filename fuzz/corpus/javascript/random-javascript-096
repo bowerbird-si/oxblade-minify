@@ -1,0 +1,9 @@
+obj["k2"];
+
+/re[a-z]+/g.test(s)
+// c
+n[0]['x'];
+return;
+
+class A { #x = 1; m() { return this.#x; } }
+// line https://x.y/z;

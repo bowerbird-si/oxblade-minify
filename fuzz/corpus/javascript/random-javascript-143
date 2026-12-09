@@ -1,0 +1,6 @@
+var F = {a:1}
+x = y
+  .z()
+  .w()
+var p = {'if': 1, '2': 2, 'a-b': 3}
+// between

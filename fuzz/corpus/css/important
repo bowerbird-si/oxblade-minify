@@ -1,0 +1,5 @@
+.a { color: red !important; }
+.b { color: red ! important; }
+.c { color: red !IMPORTANT; }
+.d { color: red !importantx; }
+.e { color: red  !  important ; }

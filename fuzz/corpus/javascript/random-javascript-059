@@ -1,0 +1,5 @@
+typeof x === 'string'
+a
+!b
+arr.map(function (x) { return x * 2 })
+  

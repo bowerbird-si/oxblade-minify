@@ -1,0 +1,11 @@
+x = y
+  .z()
+  .w();
+var F = {a:1};
+const s = `x ${ y + z } w`;
+function h() {
+  return
+  {a: 1}
+}
+var H = a
+=> a;;

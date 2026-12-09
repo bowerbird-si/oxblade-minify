@@ -1,0 +1,7 @@
+// line https://x.y/z;
+// c
+var B = /a\/b/;;
+const G = 1
+.toString();
+var t = a / b / c;;
+typeof x === 'string' 

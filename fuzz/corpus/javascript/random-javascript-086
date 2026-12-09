@@ -1,0 +1,7 @@
+var t = a / b / c
+switch (a) { case 1: break default: }
+new Date().getTime()
+const q = `tpl ${x} end`
+
+/* a
+b */

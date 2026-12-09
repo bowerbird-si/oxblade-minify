@@ -1,0 +1,4 @@
+/* a
+b */;
+/* c */typeof x === 'string'
+  var v = b + +c;

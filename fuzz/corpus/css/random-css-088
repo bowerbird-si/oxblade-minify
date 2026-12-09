@@ -1,0 +1,8 @@
+@charset "UTF-8"; a[href^="http"] {
+    /* c */color: #123456;
+    height: 0%/*/*/ font-family: 'Lato';/* c */	opacity: 0.50;   } 
+ a:hover{
+font-family: "Open Sans";
+filter: progid:X.gradient(startColorstr='#80000000');
+ 
+ }	

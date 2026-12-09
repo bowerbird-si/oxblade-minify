@@ -1,0 +1,16 @@
+�<!DOCTYPE html>
+<HTML LANG="en">
+<HEAD>
+    <TITLE>Café — ünïcode 😀</TITLE>
+</HEAD>
+<BODY>
+    <br/>
+    <img src="x.png" alt="é"/>
+    <button @click="go()">Go</button>
+    <video>
+        <source src="a.mp4" type="video/mp4">
+    </video>
+    <svg viewBox="0 0 10 10"><path d="M0 0"/></svg>
+    <p>a &lt; b &amp; c</p>
+</BODY>
+</HTML>

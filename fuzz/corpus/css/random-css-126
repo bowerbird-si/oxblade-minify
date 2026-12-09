@@ -1,0 +1,24 @@
+@charset 'utf-8';
+  a:hover,
+    {  display: grid;  background: url( a.png );
+    
+}
+.B
+{
+    /* it's */
+}	#id
+{
+  /*/ */width: 10px;
+background: url( a.png );	border-top: none;
+background: url("x(y).png");		}@font-face { .a, .b
+    {
+  flex: 1 1 0.000;
+  width: calc(100% - 10px);	} 
+ .b-c{  background: url(//x/y.png);  	}
+   
+ }
+  @media print 
+ {div > p
+{background-position: 0; content: "x y"; font-family: "Open Sans";  
+  } 
+  }

@@ -1,0 +1,23 @@
+@charset 'utf-8';
+  a[href^="http"]  {opacity: 0.50; 
+ transform: translate(0px, 0); --pos: background-position:0;
+    }@media (min-width: 600px)	{ 
+ a:hover
+  {transform: translate(0px, 0);
+    height: 0%;
+} a[href^="http"]
+{
+      } 
+    } @media screen and (max-width: 900px) 
+ {	*	{
+margin: 0 0 0 0;
+    color: #aabbcc;	
+}  }  @font-face
+    {.y::after {
+
+} 
+ a[href^="http"]
+  {
+  --pos: background-position:0;	grid-template-areas: "a" "b";
+   }  
+    } 

@@ -1,0 +1,12 @@
+ÿ<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Demo</title>
+<script type="application/ld+json">
+        {"name": "Org  Ltd", "url": "https://example.com/a  b"}
+    </script></head>
+<body>
+<p>Text</p>
+</body>
+</html>

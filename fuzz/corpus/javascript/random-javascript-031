@@ -1,0 +1,10 @@
+var A = 'a/*b*/c'
+var J = `x${y}`
+
+/*! keep */
+var v = b + +c
+
+function g(a,
+b) {
+  return a - -b
+}

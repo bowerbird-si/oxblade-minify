@@ -1,0 +1,20 @@
+[data-x^=y] 
+ {/*/*/
+  margin: 0 0 0 0; 
+ content: "";
+/* it's */ }
+_x
+  {/* a
+b */
+color: red !important;
+    /*/ */	width: calc(100% - 10px);
+content: '' z-index: 0;  
+    }
+/*! keep */@keyframes x
+    {}
+    /*/*/
+    _x 
+ { content: "x y"; 
+ color: #aabbccdd;gap: 1rem  2rem;
+display: grid;  
+}

@@ -1,0 +1,19 @@
+@import 'y.css';
+  @layer base
+{ a:hover, {
+grid-template-areas: "a" "b";
+    
+  } .a, .b{
+background: url("a.png");color: #123456; margin: 0 0 0 0;
+aspect-ratio: 16 / 9; }
+ }
+@font-face{div > p {
+  display: grid; margin: 0 0 0 0 0;
+  }
+    .b-c
+{
+  outline: none;}  } @supports (display: grid){   
+ }
+  @supports (display: grid)
+    {  _x	{ display: grid;  }
+}

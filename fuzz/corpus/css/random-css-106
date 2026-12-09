@@ -1,0 +1,10 @@
+@charset 'utf-8';  .B 
+ {/* it's */
+  background-position: 0;
+  
+  }	@supports (display: grid){ div > p
+{
+ } 
+ .y::after
+    {	background-position: 0;
+content: "x y";color: #ABCDEF;content: '';}  } 

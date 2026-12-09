@@ -1,0 +1,15 @@
+@import 'y.css';	@keyframes x  {  }
+    @media (min-width: 600px)  {p + span ~ a , b{font-family: 'Figtree', sans-serif;
+  color: #123456; content: "x y";
+    padding: 0px 0em 0% 0rem 0ch; 
+   } a:hover,{  }
+    } @keyframes x
+    {
+  .a, .b{
+    --custom: 0 0;
+transition: margin-right 2s ease-in-out;
+}  .x::before
+{
+    color: #123456;
+ }}@media print{
+    }	

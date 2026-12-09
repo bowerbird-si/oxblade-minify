@@ -1,0 +1,26 @@
+@namespace svg url(http://www.w3.org/2000/svg); 
+ @layer base	{ _x 
+ { --pos: background-position:0;width: 0em; flex: 1 1 0.000;
+--custom: 0 0; 
+ 	} a:hover	{ margin: 0 0 0 0;padding: 0px 0em 0% 0rem 0ch;  transform: translate(0px, 0);	height: 0%; 
+  }
+} @media (min-width: 600px)
+{ a:hover,
+  {
+gap: 1rem  2rem; 
+  } 
+ .x::before{ border: none;background-position: 0 0; color: red !IMPORTANT;
+    aspect-ratio: 16 / 9;	}
+  
+} @layer base	{a:hover,{ background: url("a.png"); grid-template-areas: "a" "b";  width: 10px;
+color: rgb(0 0 0 / 50%);  }
+     
+ }
+  @media print
+{
+a[href^="http"]
+{
+    font-family: 'Figtree', sans-serif; 
+ padding: 0px 0em 0% 0rem 0ch;height: 0%;color: #aabbccdd; 
+ 
+    } } 

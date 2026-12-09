@@ -1,0 +1,11 @@
+var w = x++ + y;;
+ const d = 't'
+  a
+!b;
+
+new Date().getTime();;
+function g(a,
+b) {
+  return a - -b
+};
+

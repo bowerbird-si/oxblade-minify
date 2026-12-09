@@ -1,0 +1,4 @@
+.a { background: url("x(y).png") }
+.b { background: url('a(b).png'); }
+.c { background: url("x y.png"); }
+.d { background: url("x\"y.png"); }

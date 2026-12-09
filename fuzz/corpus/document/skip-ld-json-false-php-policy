@@ -1,0 +1,12 @@
+ÿ<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Demo</title>
+<script type="application/ld+json">
+        {"@context": "https://schema.org", "@type": "Organization", "name": "Org  Ltd"}
+    </script></head>
+<body>
+<p>Text</p>
+</body>
+</html>

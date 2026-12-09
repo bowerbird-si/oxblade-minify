@@ -1,0 +1,2 @@
+.a::before { content: "é — 😀 ü"; }
+/* ü comment */

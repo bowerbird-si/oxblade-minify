@@ -1,0 +1,3 @@
+if (typeof a === 'string' && new Date() > 1) {
+  return
+}

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Demo</title>
+</head>
+<body>
+<div>
+    <pre>
+  keep   me
+    here
+</pre>
+    <textarea>
+  a
+   b
+</textarea>
+</div>
+</body>
+</html>

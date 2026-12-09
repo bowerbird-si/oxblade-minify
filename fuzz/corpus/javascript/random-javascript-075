@@ -1,0 +1,8 @@
+switch (a) { case 1: break; default: }
+// between
+do { x++; } while (x < 3)
+x = y ?? z;
+/* c *//* a
+b */
+// between
+/*@cc_on x @*/ 

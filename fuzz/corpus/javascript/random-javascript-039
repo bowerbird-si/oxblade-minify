@@ -1,0 +1,6 @@
+try { g(); } catch (e) {}
+// between
+var a = 1;;
+var A = 'a/*b*/c';;
+/* block */
+label: for (;;) { break label; }

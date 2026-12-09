@@ -1,0 +1,8 @@
+.btn:hover,
+.btn:focus {
+  color: red;
+}
+a:hover,
+a:focus {
+  color: red;
+}

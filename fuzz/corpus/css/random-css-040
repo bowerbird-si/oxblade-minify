@@ -1,0 +1,24 @@
+@charset 'utf-8';  .a{ border: none;
+    /*! keep */
+    height: 0%;
+  /*/ */transform: translate(0px, 0)  } 
+ .x::before
+{
+  margin: 0px; 
+ transition: margin-right 2s ease-in-out; }_x{ font-family: "Open Sans";
+background: url(//x/y.png);  margin: 0 0 0 0;display: grid; 
+ 
+    } 
+ @media screen and (max-width: 900px)
+{  .a, .b
+{
+}
+input[type="text"] 
+ {
+font-family: 'Figtree', sans-serif; border-top: none;
+      }
+
+  } @font-face
+    {
+     }
+  

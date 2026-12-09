@@ -1,0 +1,3 @@
+async () => { await p }
+obj["k2"]
+/*@cc_on x @*/

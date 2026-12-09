@@ -1,0 +1,3 @@
+.a::after { content: "hello"; }
+.b::before { content: 'x'; }
+.c::after { content:"hello"; }

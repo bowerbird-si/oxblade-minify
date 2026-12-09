@@ -1,0 +1,4 @@
+/re[a-z]+/g.test(s)
+var F = {a:1}
+x++
+(y)

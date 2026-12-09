@@ -1,0 +1,8 @@
+/*! keep */;
+// c
+x = y ?? z;
+// between
+x = y ?? z; /*@cc_on x @*/
+x++
+(y);
+

@@ -1,0 +1,8 @@
+/*/ */
+.y::after
+  {	font-family: 'Lato'; background: url("a.png")		}	-y- {
+     }  -y-{ color: red !IMPORTANT;
+    margin: 0px;
+    
+}
+    

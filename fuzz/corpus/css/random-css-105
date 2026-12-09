@@ -1,0 +1,18 @@
+/*/*/ .x::before
+    {	background: url("x(y).png");
+    --pos: background-position:0;
+  background: url("x(y).png");  
+}/* it's */ 
+ .b-c	{
+/*/*/ content: "0.5 0px #aabbcc";
+    opacity: 0.50; 
+ color: #ABCDEF;
+  }
+  @media print {input[type="text"]
+  {height: 0%;
+  
+}	div > p{ 
+ color: #aabbcc; color: red !important;
+}	  }	@supports (display: grid)
+{
+  }

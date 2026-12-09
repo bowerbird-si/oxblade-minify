@@ -1,0 +1,4 @@
+const t = `hi ${ x } there`;
+const u = `a
+  b`;
+const v = `x`;

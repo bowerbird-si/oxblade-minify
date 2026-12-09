@@ -1,0 +1,6 @@
+a[href ~= "x"]{color:red}
+b[data-x |= y]{color:blue}
+c[href ^= z]{color:green}
+d[href $= w]{color:teal}
+e[href *= v]{color:gray}
+f[href = u]{color:silver}

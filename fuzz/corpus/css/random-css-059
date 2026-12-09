@@ -1,0 +1,10 @@
+@charset "UTF-8";
+@supports (display: grid)  {
+    }
+@media screen and (max-width: 900px) {
+  .b-c  { 
+ background: url("x(y).png"); font-family: "Open Sans"; 
+ 
+    }  
+}	/* "str" */
+    _x {  }

@@ -1,0 +1,17 @@
+@charset 'utf-8';  @layer base
+{ .a, .b{
+background: url(//x/y.png);
+border: none; opacity: 0.50;
+} 
+ .y::after
+    {
+     
+ }
+  
+  }
+  @font-face 
+ {
+.y::after  {  	}_x {  color: red !important;	}
+    
+  } 
+ 

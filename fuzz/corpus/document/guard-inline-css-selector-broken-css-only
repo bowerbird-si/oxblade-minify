@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Demo</title>
+<style>
+        a:hover,
+        a:focus {
+            color: red;
+        }
+        .b {
+            color: red; /* primary */
+            margin: 0;
+        }
+    </style></head>
+<body>
+<p>Text</p>
+</body>
+</html>

@@ -1,0 +1,7 @@
+let M = - -1
+var B = /a\/b/
+
+function h() {
+  return
+  {a: 1}
+}

@@ -1,0 +1,10 @@
+class A extends B {
+  constructor(x) {
+    super(x)
+    this.y = 1
+  }
+  static async *gen() {
+    yield await this.y
+  }
+  get x() { return this.#x }
+}

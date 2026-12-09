@@ -1,0 +1,9 @@
+var A = 'a/*b*/c';;
+
+b
+"c"
+   new Date().getTime();
+var p = {'if': 1, '2': 2, 'a-b': 3};
+
+// line https://x.y/z
+  var p = {'if': 1, '2': 2, 'a-b': 3};

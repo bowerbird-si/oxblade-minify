@@ -1,0 +1,11 @@
+.a 
+ {
+content: "0.5 0px #aabbcc"; z-index: 0;
+/* a
+b */
+  content: "0.5 0px #aabbcc";
+  color: #123456
+    }	.y::after 
+ {  
+ }  .y::after {margin: 0 0 0 0;	background-position: 0;display: grid;
+/* "str" */  }

@@ -1,0 +1,4 @@
+@charset 'utf-8';/* c */  [data-x^=y]
+{	background: url( a.png );
+    margin: 0px;opacity: 0.50;
+filter: progid:X.gradient(startColorstr='#80000000');}

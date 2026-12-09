@@ -1,0 +1,7 @@
+function g(a,
+b) {
+  return a - -b
+}
+/re[a-z]+/g.test(s)
+
+export const I = 2

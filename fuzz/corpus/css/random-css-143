@@ -1,0 +1,35 @@
+@namespace svg url(http://www.w3.org/2000/svg);
+@media screen and (max-width: 900px){
+  -y- {	
+  } .B
+{ 
+}		}
+@media print 
+ {
+input[type="text"]  { 
+  } _x{
+  border: none; 
+ width: 0em;
+top: +0.5px;
+color: red !important;
+
+  } 
+}@supports (display: grid) {
+    a:hover,{  --pos: background-position:0;
+padding: .5em 00.5px; 
+ 
+  }	
+  }  @supports (display: grid)  {
+[data-x^=y]	{} 
+ a[href^="http"]
+  { 
+  
+ }
+ 
+ }@media print{
+p + span ~ a , b
+  { 	}
+.a{ content: "0.5 0px #aabbcc";grid-template-areas: "a" "b"; 
+}
+ 
+ }

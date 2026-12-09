@@ -1,0 +1,2 @@
+@namespace svg url(http://www.w3.org/2000/svg);	a[href^="http"]{  opacity: 0.50;border: none;
+  padding: 0px 0em 0% 0rem 0ch; } 

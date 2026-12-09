@@ -1,0 +1,6 @@
+@namespace svg url(http://www.w3.org/2000/svg);.B{
+/* c */	background: url(//x/y.png);  color: red !important 
+ color: #aabbcc;
+width: 0em} *	{ color: #123456;filter: progid:X.gradient(startColorstr='#80000000');
+ } 
+ 

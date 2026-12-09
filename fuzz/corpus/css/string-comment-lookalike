@@ -1,0 +1,2 @@
+.a::before { content: "/* not a comment */"; }
+.b::after { content: 'url(x.png)'; }

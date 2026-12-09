@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Demo</title>
+</head>
+<body>
+<div>
+    <p>x-wire:click</p>
+    <p>@vite('a')</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,7 @@
+const G = 1
+.toString(); var B = /a\/b/;
+  // c
+function f(x) {
+  return x + 1;
+}
+// line;

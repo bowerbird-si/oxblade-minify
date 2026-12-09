@@ -1,0 +1,7 @@
+:root {
+  --origin: 0 0;
+  --pos: background-position:0;
+  --c: #aabbcc;
+  --b: border:none;
+}
+.a { margin: 0 0; background-position: 0; border: none; color: #aabbcc; }

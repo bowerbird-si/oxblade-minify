@@ -1,0 +1,6 @@
+/* a
+b */
+  var o = {'a': 1, 'b': 2};;
+var A = 'a/*b*/c';
+/* c */var J = `x${y}`;
+// line;

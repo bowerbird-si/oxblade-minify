@@ -1,0 +1,11 @@
+export const I = 2;
+function h() {
+  return
+  {a: 1}
+};
+
+var B = /a\/b/;
+// c
+/*! keep */
+  x = y ?? z;;
+

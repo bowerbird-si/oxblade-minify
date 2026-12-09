@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Demo</title>
+<script>
+        var a = 1
+        var b = 2
+    </script></head>
+<body>
+<p>Text</p>
+</body>
+</html>

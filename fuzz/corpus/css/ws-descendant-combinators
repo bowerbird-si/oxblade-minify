@@ -1,0 +1,4 @@
+div > p + span ~ a , b
+{
+  color : red ;
+}

@@ -1,0 +1,9 @@
+const s = `x ${ y + z } w`;
+// between
+return;
+var F = {a:1};
+var o = {'a': 1, 'b': 2};;
+x = y
+  .z()
+  .w();
+  

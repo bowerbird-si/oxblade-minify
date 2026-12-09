@@ -1,0 +1,6 @@
+<!--[if IE]><!--[if gte IE 9]>x<![endif]-->
+    <a href="/foo">  <input type="text">
+<li>
+  <!--[if gte IE 9]>x<![endif]-->
+
+<b>

@@ -1,0 +1,10 @@
+obj["k2"]
+function g(a,
+b) {
+  return a - -b
+} var a = 1;
+// c
+function f(x) {
+  return x + 1;
+}
+/re[a-z]+/g.test(s)

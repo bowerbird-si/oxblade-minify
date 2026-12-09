@@ -1,0 +1,4 @@
+#!/usr/bin/env node
+obj['key']
+x = y ?? z
+const q = `tpl ${x} end`

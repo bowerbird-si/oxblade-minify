@@ -1,0 +1,6 @@
+:root {
+  --gap: 4px;
+  --main-color: #ff0000;
+  --font: 'Figtree', sans-serif;
+}
+.a { gap: var(--gap,  10px); color: var(--main-color); font-family: var(--font); }

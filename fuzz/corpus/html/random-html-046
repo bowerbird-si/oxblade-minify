@@ -1,0 +1,8 @@
+<!--[if IE]><!--[if gte IE 9]>x<![endif]--> 
+ <b> 
+ <a href=foo>
+<!--[if IE]> <!--[if gte IE 9]>x<![endif]-->
+<p>
+<a href=foo>
+<a href="/foo">	&nbsp;
+<?pi?>

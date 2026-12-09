@@ -1,0 +1,9 @@
+var D = "a;}b";
+// between
+/re[a-z]+/g.test(s);
+
+var a = 1;;
+ const s = `x ${ y + z } w`;
+// between
+new Date().getTime();
+

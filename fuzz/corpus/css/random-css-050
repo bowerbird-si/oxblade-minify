@@ -1,0 +1,18 @@
+@charset 'utf-8';  @supports (display: grid)	{#id
+{ padding: 0px 0em 0% 0rem 0ch;
+  color: #ABCDEF;
+    
+    }	
+  } 
+ @supports (display: grid)
+{
+    .b-c
+  {background: url("x(y).png"); border: none;	transform: translate(0px, 0);
+    content: '';	 
+ }#id	{ color: red !IMPORTANT; gap: 1rem  2rem;
+content: '';	}
+ }@media (min-width: 600px)	{ a:hover,{ 
+ color: rgb(0 0 0 / 50%);	  }-y-	{ 
+ padding: 0px 0em 0% 0rem 0ch;  
+  }
+  	} 

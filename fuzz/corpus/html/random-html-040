@@ -1,0 +1,8 @@
+<!--[if IE]>
+  <!--[if gte IE 9]>x<![endif]-->
+
+<hr />
+<input value="y" />
+a&nbsp;&nbsp;&nbsp;b	<!--[if gte IE 9]>x<![endif]-->
+<li>
+

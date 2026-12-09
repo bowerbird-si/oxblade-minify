@@ -1,0 +1,5 @@
+var A = 'a/*b*/c'
+var f = 1 .toString()
+
+var F = {a:1}
+  

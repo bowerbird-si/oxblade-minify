@@ -1,0 +1,18 @@
+@charset "UTF-8"; 
+ @font-face
+{
+  p + span ~ a , b{ outline: none;
+    border-top: none; } .x::before
+  { font-family: 'Lato';grid-template-areas: "a" "b";	color: rgb(0 0 0 / 50%);
+   }
+    }
+    /*/ */  .a, .b{
+content: '';
+  filter: progid:X.gradient(startColorstr='#80000000');	  }[data-x^=y]
+{
+    background: url("a.png");
+  padding: .5em 00.5px;/*! keep */ }  .B{
+}div > p
+  {	opacity: 0.50; display: grid; 
+  } 
+ 

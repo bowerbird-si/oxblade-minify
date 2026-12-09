@@ -1,0 +1,17 @@
+@charset "UTF-8";	@font-face
+    {
+     }	@media (min-width: 600px) 
+ {
+div > p  {
+ }	} @layer base{	* 
+ { 
+ gap: 1rem  2rem;
+    font-family: "Open Sans";
+content: "x y";
+
+}	a:hover,
+  { color: #ABCDEF;
+flex: 1 1 0.000; border-top: none;
+    
+    } }
+  

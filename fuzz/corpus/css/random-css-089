@@ -1,0 +1,11 @@
+@import 'y.css'; 
+ @supports (display: grid)	{
+p + span ~ a , b
+  {
+color: rgb(0 0 0 / 50%); 
+  } .x::before
+  {
+top: +0.5px;color: red !important;	height: 0%;
+   
+ } 
+  }

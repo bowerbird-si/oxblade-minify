@@ -1,0 +1,8 @@
+@import url("x.css"); [data-x^=y]{
+  border: none;filter: progid:X.gradient(startColorstr='#80000000') padding: 0px 0em 0% 0rem 0ch;
+  /* a
+b */ flex: 1 1 0.000; 
+} /* it's */
+_x
+    {
+  }

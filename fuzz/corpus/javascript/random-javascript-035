@@ -1,0 +1,14 @@
+function f(x) {
+  return x + 1;
+};
+
+/* a
+b */
+// between
+/* c */var D = "a;}b";
+const r = `a
+  b`;;
+
+var f = 1 .toString();;
+do { x++; } while (x < 3)
+

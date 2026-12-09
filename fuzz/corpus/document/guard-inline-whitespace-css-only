@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Demo</title>
+</head>
+<body>
+<nav>
+    <a href="/a">A</a>
+    <a href="/b">B</a>
+    <span> x </span>
+</nav>
+<img src="a.png">
+<img src="b.png">
+</body>
+</html>

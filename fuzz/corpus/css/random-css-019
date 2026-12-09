@@ -1,0 +1,12 @@
+@charset 'utf-8'; 
+ /* c */
+.a{ color: rgb(0 0 0 / 50%);
+background: url( a.png );
+z-index: 0;	} p + span ~ a , b{
+  /*! keep */ } 
+ .a, .b
+    {background: url("a.png");
+
+  }
+.a, .b 
+ { }	

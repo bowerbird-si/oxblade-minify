@@ -1,0 +1,2 @@
+const r = /^[\u{1F600}-\u{1F64F}]$/u;
+const s = /\d+/g;

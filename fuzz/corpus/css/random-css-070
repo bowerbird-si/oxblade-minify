@@ -1,0 +1,7 @@
+/* it's */ @font-face
+    {
+    .x::before {   }
+
+  }
+    @font-face{ p + span ~ a , b  {}	}
+    

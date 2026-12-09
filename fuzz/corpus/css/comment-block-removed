@@ -1,0 +1,3 @@
+/*! first */ .a{color:red} /* gone */
+.b{color:blue} /* mid
+line */

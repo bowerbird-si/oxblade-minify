@@ -1,0 +1,17 @@
+@namespace svg url(http://www.w3.org/2000/svg); /* c */
+#id
+{
+  height: 0%;
+margin: 0 0 0 0 0; 
+ filter: progid:X.gradient(startColorstr='#80000000');  
+ } 
+ input[type="text"]{
+background: url( a.png ); }
+@font-face  {
+} /*/*/ 
+ *{  width: 10px;
+content: '';
+  background: url("x(y).png"); 
+} 
+ .b-c{	opacity: 0.50;/* a
+b */ }

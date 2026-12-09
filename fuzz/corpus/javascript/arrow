@@ -1,0 +1,5 @@
+const f = (a, b) => a + b;
+list.forEach((x) => {
+  console.log(x)
+});
+const g = async x => { await x }

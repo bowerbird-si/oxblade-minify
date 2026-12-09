@@ -1,0 +1,14 @@
+.a {}
+.b { }
+.c
+{
+}
+@media print {
+  .d {
+  }
+}
+.e { color: red; }
+/* comment */
+.f { }
+.g{},.h{}
+.i { } .j { }

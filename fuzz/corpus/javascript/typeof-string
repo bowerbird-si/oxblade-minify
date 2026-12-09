@@ -1,0 +1,3 @@
+if (typeof 'x' === 'string') {
+  return 'y'
+}

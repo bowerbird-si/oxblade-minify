@@ -1,0 +1,9 @@
+@charset 'utf-8';
+/* c */ [data-x^=y]
+  {
+background-position: 0;/* it's */ margin: 0 0 0 0;	/*/ */  gap: 1rem  2rem;content: "x y";
+/* it's */} -y- {color: red !important;}
+  .B
+{margin: 0px;	--pos: background-position:0; display: grid;
+  background-position: 0;
+  }

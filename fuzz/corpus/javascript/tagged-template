@@ -1,0 +1,2 @@
+const s = tag`a ${b} c`;
+const t = String.raw`\n`;

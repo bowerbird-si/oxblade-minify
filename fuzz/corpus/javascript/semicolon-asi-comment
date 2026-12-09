@@ -1,0 +1,4 @@
+// comment
+/* block */
+var a = 1 // trailing
+var b = 2

@@ -1,0 +1,16 @@
+@charset 'utf-8';
+a:hover,
+{
+color: #aabbccdd;content: '';
+
+    } a[href^="http"] {
+transition: margin-right 2s ease-in-out;  
+  }
+  @keyframes x  {.x::before
+  {opacity: 0.50; margin: 0 0 0 0; transform: translate(0px, 0);
+  filter: progid:X.gradient(startColorstr='#80000000'); 
+ }	a:hover,
+{
+color: red !IMPORTANT; aspect-ratio: 16 / 9;	}
+
+}	

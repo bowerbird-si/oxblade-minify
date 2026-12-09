@@ -1,0 +1,5 @@
+// c
+try { g(); } catch (e) {};
+const c = "s";;
+const d = 't'
+// line https://x.y/z;

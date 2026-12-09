@@ -1,0 +1,8 @@
+@namespace svg url(http://www.w3.org/2000/svg); .a, .b
+  {
+    opacity: 0.50;border-top: none; width: 0em;
+  }
+  @media screen and (max-width: 900px) {	.b-c
+    {
+ }a[href^="http"]	{width: calc(100% - 10px);  content: "0.5 0px #aabbcc";
+  background-position: 0; }  }	

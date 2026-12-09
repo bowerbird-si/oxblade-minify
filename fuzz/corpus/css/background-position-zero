@@ -1,0 +1,5 @@
+.a { background-position: 0; }
+.b { background-position:0}
+.c { BACKGROUND-POSITION: 0; }
+.d { background-position: 0 0; }
+.e { background-position: 0 center; }

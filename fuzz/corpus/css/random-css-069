@@ -1,0 +1,13 @@
+@charset "UTF-8";
+  #id
+{
+    font-family: "Open Sans"; }
+input[type="text"] {
+z-index: 0;border-top: none; 
+ 
+  }
+a[href^="http"]  {
+  border-top: none;	/*/*/
+  margin: 0 0 0 0 
+}	.x::before { } 
+ 

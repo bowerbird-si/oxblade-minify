@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Demo</title>
+<script type="application/json" id="data">
+        {"a": "b  c"}
+    </script><script type="importmap">
+        { "imports": { "a": "./a.js" } }
+    </script><script type="text/x-template" id="tpl">
+        <div>  {{x}}  </div>
+    </script></head>
+<body>
+<p>Text</p>
+</body>
+</html>

@@ -1,0 +1,14 @@
+const q = `tpl ${x} end`;
+// c
+if (a) {
+  b();
+} else {
+  c();
+}
+// between
+const q = `tpl ${x} end`;
+
+do { x++; } while (x < 3)
+const G = 1
+.toString();
+

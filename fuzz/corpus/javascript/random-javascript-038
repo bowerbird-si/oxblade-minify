@@ -1,0 +1,3 @@
+const G = 1
+.toString()
+var v = b + +c

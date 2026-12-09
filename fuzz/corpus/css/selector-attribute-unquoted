@@ -1,0 +1,5 @@
+a[href^=http]{color:red}
+.b[data-x=a]{color:blue}
+.c[lang=en]{color:green}
+.d[data-x="123"]{color:gray}
+.e[data-x="a-b_c"]{color:silver}

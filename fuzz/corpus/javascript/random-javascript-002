@@ -1,0 +1,5 @@
+var D = "a;}b";
+// between
+// c
+var w = x++ + y;
+const c = "s";;

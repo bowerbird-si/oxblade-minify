@@ -1,0 +1,2 @@
+@supports (display: grid) and (not (display: inline-grid)) { .a { display: grid } }
+@supports not (display: grid) { .a { float: left } }

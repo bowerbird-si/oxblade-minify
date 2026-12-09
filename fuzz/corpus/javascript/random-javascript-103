@@ -1,0 +1,6 @@
+var o = {'a': 1, 'b': 2};
+x = y ?? z;;
+var p = {'if': 1, '2': 2, 'a-b': 3};
+   // line
+  const G = 1
+.toString();;

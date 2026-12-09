@@ -1,0 +1,8 @@
+const s = `x ${ y + z } w`;
+/* block */;
+
+var e = 0.5 + 1e3;
+// between
+[1, 2, 3].join("");
+
+var o = {'a': 1, 'b': 2};

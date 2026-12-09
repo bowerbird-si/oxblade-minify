@@ -1,0 +1,10 @@
+.b-c
+  {width: 10px;grid-template-areas: "a" "b";
+top: +0.5px; 
+ /* it's */ }  .a
+    { /*! keep */gap: 1rem  2rem;  /* it's */  --custom: 0 0;
+  margin: 0 0 0 0 0
+  /*! keep */	content: '';  /*! keep */
+} *
+{
+ } 

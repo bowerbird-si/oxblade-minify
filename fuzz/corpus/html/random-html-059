@@ -1,0 +1,6 @@
+<!--[if IE]>
+<!--[if gte IE 9]>x<![endif]-->
+<span>
+<a href=foo>
+<li></a>
+    <a href="foo">  <A HREF="/x">	<!--[if IE]>text <a href="foo">

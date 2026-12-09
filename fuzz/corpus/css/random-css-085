@@ -1,0 +1,22 @@
+@namespace svg url(http://www.w3.org/2000/svg);
+    @media print {	.B
+  {	color: red !IMPORTANT;	height: 0%; background: url(//x/y.png);
+ }	}
+@supports (display: grid) 
+ {.b-c  { background: url("x(y).png"); 
+}
+  }@media print{  div > p { 
+  }  *
+{font-family: "Open Sans";
+color: #aabbcc; --custom: 0 0;
+    }
+} 
+ @supports (display: grid)
+{ [data-x^=y] 
+ {	}
+}
+    /*! keep */
+input[type="text"]
+{
+    color: #aabbcc;width: 0em; 
+  }	

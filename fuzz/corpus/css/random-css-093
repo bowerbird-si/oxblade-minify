@@ -1,0 +1,7 @@
+@import 'y.css'; a:hover	{	background: url( a.png );	outline: none;	border: none; 	} .a {	/* c */ 
+ transform: translate(0px, 0) 
+ color: #123456; border: none  
+ }
+.y::after{
+    color: #aabbccdd;	background-position: 0 0;  margin: 0 0 0 0 0; 
+    } 

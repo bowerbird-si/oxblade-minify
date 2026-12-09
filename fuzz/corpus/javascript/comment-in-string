@@ -1,0 +1,3 @@
+var s = 'not // a comment';
+var t = "/* not */";
+var u = 'a//b';

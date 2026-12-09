@@ -1,0 +1,10 @@
+.a { border: none; }
+.b { outline: none; }
+.c { border: none !important; }
+.d { border:none}
+.e { BORDER: none; }
+.f { border: none; outline: none; }
+.g { border-top: none; }
+.h { background: none; }
+.i { border : none; }
+.j { border: nonex; }

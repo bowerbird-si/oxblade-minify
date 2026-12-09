@@ -1,0 +1,7 @@
+
+const q = `tpl ${x} end`;
+// between
+var B = /a\/b/;
+
+const c = "s";
+  

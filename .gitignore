@@ -3,3 +3,5 @@
 /fuzz/target
 /fuzz/corpus/*/.*
 /conformance/php/.work
+/fuzz/findings
+/fuzz/artifacts

@@ -1,0 +1,11 @@
+// c
+a?.b?.[c]?.(d)
+// between
+const s = `x ${ y + z } w`
+x++
+(y)
+/re[a-z]+/g.test(s)
+
+n[0]['x']
+// c
+const s = `x ${ y + z } w`

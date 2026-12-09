@@ -1,0 +1,10 @@
+[data-x^=y]
+{	color: red !important;
+font-family: 'Lato'; color: #aabbcc;
+    color: red !important;
+
+    }_x
+    { 
+ } @media print	{.y::after{  color: red !important;display: grid; 
+ background-position: 0 0;  }  }
+    

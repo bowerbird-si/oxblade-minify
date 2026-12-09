@@ -1,0 +1,4 @@
+.a { background: url( a.png ) no-repeat; }
+.b { background: url(http://x/y.png); }
+.c { background:url(//x/y.png)}
+.d { background: url(  a.png  ); }

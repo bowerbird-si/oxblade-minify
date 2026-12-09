@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Demo</title>
+<style>
+        body {
+            color: #336699;
+            margin: 0 0 0 0;
+        }
+</style><script>
+        var a = 1;
+        var b = 2;
+        function hello(name) {
+            console.log("Hello " + name)
+        }
+</script></head>
+<body>
+<div class="wrap">
+    <h1>Title</h1>
+    <p>First</p>
+    <p>Second</p>
+</div>
+</body>
+</html>

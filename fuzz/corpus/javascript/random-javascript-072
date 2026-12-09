@@ -1,0 +1,11 @@
+function g(a,
+b) {
+  return a - -b
+}
+if (a) {}
+(function () {})()
+
+x = y
+  .z()
+  .w()
+// between

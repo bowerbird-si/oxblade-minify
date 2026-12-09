@@ -1,0 +1,2 @@
+.a { width: calc( 100% - 10px ); padding: calc(1rem + 2em); margin: calc(10px) calc(20px); }
+.b { width: calc(100% / 3); aspect-ratio: 16 / 9; grid-column: 1 / -1; }

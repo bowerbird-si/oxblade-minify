@@ -1,0 +1,7 @@
+class A { #x = 1; m() { return this.#x; } }
+var H = a
+=> a;
+
+var D = "a;}b";
+ obj["k2"];
+var z = "not // a";

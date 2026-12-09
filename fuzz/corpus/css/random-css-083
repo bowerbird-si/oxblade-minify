@@ -1,0 +1,14 @@
+@namespace svg url(http://www.w3.org/2000/svg);
+  -y-  {/* a
+b */ width: 0em;	aspect-ratio: 16 / 9;
+--pos: background-position:0;  }  @layer base {_x{ margin: 0 0 0 0 0;	 }   } @media screen and (max-width: 900px)
+  {
+}
+@layer base { 
+ [data-x^=y]
+  {
+content: "0.5 0px #aabbcc";	gap: 1rem  2rem;filter: progid:X.gradient(startColorstr='#80000000');  filter: progid:X.gradient(startColorstr='#80000000');   } div > p  {
+  opacity: 0.50; 
+ opacity: 0.50; height: 0%;
+     }  } 
+ 

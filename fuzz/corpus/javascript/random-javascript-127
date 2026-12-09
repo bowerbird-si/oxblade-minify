@@ -1,0 +1,4 @@
+switch (a) { case 1: break; default: };
+/* c */var p = {'if': 1, '2': 2, 'a-b': 3};
+  var A = 'a/*b*/c'; obj["k2"]
+typeof x === 'string' 

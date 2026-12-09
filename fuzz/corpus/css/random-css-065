@@ -1,0 +1,8 @@
+@import 'y.css';
+.x::before {	color: red !important;
+  /* it's */outline: none;  /* a
+b */
+content: "x y" 
+}
+    input[type="text"]  {
+  background: url( a.png ); 	}  

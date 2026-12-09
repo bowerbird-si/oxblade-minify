@@ -1,0 +1,11 @@
+@charset "UTF-8";
+    -y-	{
+font-family: "Open Sans";
+    outline: none; transition: margin-right 2s ease-in-out;
+    	} /*/ */
+  _x{
+font-family: "Open Sans"}
+a:hover	{	content: "0.5 0px #aabbcc";
+
+  } 
+ 

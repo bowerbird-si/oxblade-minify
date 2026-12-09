@@ -1,0 +1,11 @@
+input[type="text"] {
+height: 0%; color: #123456;
+}
+[data-x^=y]
+{ font-family: "Open Sans";
+background: url("x(y).png");
+      }@media print
+{
+}
+  /* "str" */	a:hover,{
+padding: .5em 00.5px; }	

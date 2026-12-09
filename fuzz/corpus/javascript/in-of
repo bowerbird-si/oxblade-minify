@@ -1,0 +1,8 @@
+if ('a' in obj) {
+  for (const k of list) {
+    await k;
+  }
+}
+for (const k in o) {
+  if (k in p) delete p[k]
+}

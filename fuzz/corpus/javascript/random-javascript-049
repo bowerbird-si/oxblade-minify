@@ -1,0 +1,4 @@
+/re[a-z]+/g.test(s)
+// between
+export const I = 2; var C = /[/]/;
+  

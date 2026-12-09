@@ -1,0 +1,7 @@
+
+const c = "s"
+var F = {a:1}
+const {a, b} = o
+  var a = 1
+var z = "not // a"
+// between

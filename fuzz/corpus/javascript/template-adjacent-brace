@@ -1,0 +1,3 @@
+const t = `${a} ${b}`;
+const u = `${a}${b}`;
+const v = `x ${ a + b } y`;

@@ -1,0 +1,10 @@
+@import url("x.css"); a[href^="http"]  {
+font-family: 'Lato';
+padding: .5em 00.5px;
+    width: 0em; display: grid;  
+}
+.y::after
+{ 
+ /*/ */content: "";
+    }	a[href^="http"]{
+  } 

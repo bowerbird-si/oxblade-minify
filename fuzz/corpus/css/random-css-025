@@ -1,0 +1,28 @@
+@namespace svg url(http://www.w3.org/2000/svg); 
+ @media (min-width: 600px)
+  {  .x::before {
+margin: 0 0 0 0; 
+} 
+ a:hover,	{color: rgb(0 0 0 / 50%);
+  flex: 1 1 0.000;content: "0.5 0px #aabbcc";border-top: none;
+  }   
+ }  @media screen and (max-width: 900px)
+    {
+  }
+@layer base	{  div > p
+    {
+  transition: margin-right 2s ease-in-out;
+background: url( a.png );color: #123456;  flex: 1 1 0.000; 
+  
+ }
+ 
+ }	@font-face	{
+#id 
+ { 
+ margin: 0px;filter: progid:X.gradient(startColorstr='#80000000');} 
+}
+@keyframes x  {  div > p{
+top: +0.5px; 
+ width: 0em;
+
+    }	}

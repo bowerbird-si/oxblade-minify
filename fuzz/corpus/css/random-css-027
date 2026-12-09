@@ -1,0 +1,6 @@
+a:hover,
+{ 
+ /* "str" */ background: url(//x/y.png);border-top: none;	font-family: 'Figtree', sans-serif; 
+ grid-template-areas: "a" "b"; 
+ /* c */
+}

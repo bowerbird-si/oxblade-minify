@@ -1,0 +1,21 @@
+@import 'y.css';a:hover, 
+ {	border: none; 
+ }
+    .b-c  { 
+ background-position: 0 0;
+    /*! keep */  }
+  *{ 
+ margin: 0 0 0 0 0;  /* "str" */	font-family: 'Lato'; 	}  @media screen and (max-width: 900px){ 
+  
+ } @layer base
+    {.y::after{
+content: "x y"; --pos: background-position:0;
+    background: url("a.png"); 
+ padding: .5em 00.5px;
+     }
+  .x::before
+    { background: url( a.png );
+color: #123456; content: "x y";content: "0.5 0px #aabbcc";
+
+  }	 
+ }

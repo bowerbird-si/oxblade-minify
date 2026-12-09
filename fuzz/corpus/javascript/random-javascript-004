@@ -1,0 +1,6 @@
+class A { #x = 1 m() { return this.#x } }
+// between
+a?.b?.[c]?.(d)
+
+var p = {'if': 1, '2': 2, 'a-b': 3}
+// between

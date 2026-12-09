@@ -1,0 +1,5 @@
+<div>a</div>
+<!--[if IE]>
+  <p>ie</p>
+<![endif]-->
+<p>b</p>

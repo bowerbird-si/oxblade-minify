@@ -1,0 +1,7 @@
+a:hover {
+/* "str" */
+font-family: 'Figtree', sans-serif;/* "str" */
+}
+  _x {  outline: none;	  } 
+ /*/*/ 
+ @supports (display: grid){  }

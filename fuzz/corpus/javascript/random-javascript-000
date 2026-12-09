@@ -1,0 +1,6 @@
+export const I = 2 var z = "not // a"
+  var e = 0.5 + 1e3
+/* a
+b */
+  x++
+(y) a?.b?.[c]?.(d)

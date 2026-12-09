@@ -1,0 +1,4 @@
+var J = `x${y}`
+var B = /a\/b/
+
+class A { #x = 1 m() { return this.#x } }

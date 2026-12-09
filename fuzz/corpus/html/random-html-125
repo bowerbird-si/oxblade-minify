@@ -1,0 +1,10 @@
+<![if !IE]> 
+ <!DOCTYPE html>
+a 
+ </b>
+    <INPUT> 
+ x > y
+world <!--[if gte IE 9]>x<![endif]-->
+<i>  <input>
+<em class="x">
+    

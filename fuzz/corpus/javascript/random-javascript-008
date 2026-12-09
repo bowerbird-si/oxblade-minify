@@ -1,0 +1,5 @@
+// line https://x.y/z
+var a = 1
+
+var L = 'a\\b'
+  const {a, b} = o const q = `tpl ${x} end`

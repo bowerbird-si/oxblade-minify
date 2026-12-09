@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Demo</title>
+<script>
+        var a = 1;
+        var s = 'a  b';
+        document.write("<div>  <span>x</span></div>");
+    </script><style>
+        .a::before { content: "a  b"; }
+        .b { grid-template-columns: repeat( 2 , 1fr ); }
+    </style></head>
+<body>
+<p>Text</p>
+</body>
+</html>

@@ -26,6 +26,8 @@ The package has two parts that take input from outside: the middleware, which re
 
 **No unsafe code.** The crate is `#![forbid(unsafe_code)]`, and its minifiers have no dependencies.
 
+**It's fuzzed.** The minifiers, the pipeline, the skip rule and the asset route's file logic have fuzz targets under `fuzz/`, with seed inputs written from the conformance cases. They fail on a panic, on an output past the budget, and when the skip rule minifies a response it shouldn't or the asset route serves a file it shouldn't. [`fuzz/README.md`](https://github.com/bowerbird-si/oxblade-minify/blob/main/fuzz/README.md) says how to run them.
+
 ## What the application must still do
 
 - **Escape what users submit.** The minifiers preserve meaning; they don't sanitize. Untrusted markup must be escaped by the application before it reaches a response, as without this package.

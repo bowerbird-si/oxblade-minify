@@ -1,0 +1,6 @@
+<!--[if IE]> Hello
+
+<a href="/foo">	<A HREF="/x">
+    <hr />  <![endif]>
+  <?pi?> </b>	<!--[if IE]>
+</span><?pi?>

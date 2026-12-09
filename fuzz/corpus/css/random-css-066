@@ -1,0 +1,4 @@
+@namespace svg url(http://www.w3.org/2000/svg); @media (min-width: 600px) { 
+ .b-c{ border: none;
+     
+ }  }

@@ -1,0 +1,20 @@
+@import 'y.css';  @media print{
+  
+}
+@keyframes x  { .a { font-family: 'Figtree', sans-serif; margin: 0px;  width: calc(100% - 10px);content: '';  }
+     } @layer base{	 }
+@media screen and (max-width: 900px) {
+-y-
+  { content: "";	outline: none;
+color: red !important;  }  }
+  @layer base{
+  .a	{
+color: red !important;
+    margin: 0px;
+margin: 0 0 0 0 0;
+    } .a
+{ 
+ filter: progid:X.gradient(startColorstr='#80000000');z-index: 0;
+}
+  }
+  

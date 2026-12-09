@@ -1,0 +1,15 @@
+.a { color: #aabbcc; }
+.b { color: #AABBCC; }
+.c { color: #123456; }
+.d { color: #abcd; }
+.e { color: #abcdef; }
+.f { color: #ABCDEF; }
+.g { color:#aabbcc}
+.h { color: #aaa; }
+.i { color: #aaaaaa; }
+.j { color: #aAbBcC; }
+.k { color: #aabbccdd; }
+.l { color: #aabbccddeeff; }
+.m { background: #aabbcc, #112233; }
+.n { border-color: -#aabbcc; }
+.o { color: x#aabbcc; }

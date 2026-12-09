@@ -1,0 +1,11 @@
+<!--[if IE]>  world 
+ <img alt="a">
+<a href=foo> 
+ <!--[if IE]>x&nbsp;&nbsp;y
+    <a href="foo">
+x > y
+<!--[if IE]>
+Hello
+
+<img alt="a">
+

@@ -1,0 +1,6 @@
+const G = 1
+.toString()
+// between
+var E = '</script>'
+const s = `x ${ y + z } w`
+// between

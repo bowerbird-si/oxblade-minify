@@ -1,0 +1,11 @@
+c
+`d`;
+var C = /[/]/;;
+// c
+class A { #x = 1; m() { return this.#x; } }
+  do { x++; } while (x < 3);
+
+/* block */
+// between
+obj["k2"]
+

@@ -1,0 +1,5 @@
+const r = `a
+  b`; var t = a / b / c;
+ a?.b?.[c]?.(d);;
+new Date().getTime();;
+

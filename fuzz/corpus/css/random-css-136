@@ -1,0 +1,15 @@
+@import url("x.css"); #id 
+ {/*/ */
+background-position: 0 0
+/*/*/
+  width: 10px;
+/* it's */
+font-family: "Open Sans";/*! keep */
+color: red !important;}
+  @keyframes x
+{ 
+ p + span ~ a , b
+  {
+content: ""; content: "0.5 0px #aabbcc"; width: 10px;
+} 
+}

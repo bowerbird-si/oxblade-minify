@@ -1,0 +1,5 @@
+@import 'y.css';  a:hover,{ 
+ filter: progid:X.gradient(startColorstr='#80000000');  }
+.y::after	{	padding: 0px 0em 0% 0rem 0ch;	/* it's */ }
+  *	{
+    }

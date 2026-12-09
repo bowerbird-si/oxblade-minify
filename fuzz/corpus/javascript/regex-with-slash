@@ -1,0 +1,4 @@
+var re = /a\/b/;
+var s = 'x';
+var t = /it's/;
+var u = /a\/*b/;
