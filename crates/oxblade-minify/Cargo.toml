@@ -14,11 +14,42 @@ repository.workspace = true
 homepage.workspace = true
 authors.workspace = true
 
+[features]
+default = ["laravel"]
+# the middleware, the service provider, the asset route and the `minify()` helper, for Laravel for Rust
+laravel = [
+    "dep:laravel-rust",
+    "dep:cap-std",
+    "dep:http-body",
+    "dep:http-body-util",
+    "dep:tokio",
+    "dep:tokio-util",
+]
+# the `minify()` function in Blade templates, for applications that render with oxblade-laravel
+blade = ["laravel", "dep:oxblade", "dep:oxblade-laravel"]
+
 [dependencies]
+laravel-rust = { version = "0.2", default-features = false, optional = true }
+cap-std = { version = "4", optional = true }
+http-body = { version = "1", optional = true }
+http-body-util = { version = "0.1", optional = true }
+tokio = { version = "1", default-features = false, features = ["fs"], optional = true }
+tokio-util = { version = "0.7", default-features = false, features = ["io"], optional = true }
+oxblade = { version = "0.5.1", optional = true }
+oxblade-laravel = { version = "0.5.1", optional = true }
 
 [dev-dependencies]
 base64 = "0.22"
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
 serde_json = "1"
+tempfile = "3"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+tower = { version = "0.5", default-features = false, features = ["util"] }
+
+# the README's application setup: it needs an application, so CI builds it and doesn't run it
+[[example]]
+name = "application"
+required-features = ["laravel"]
 
 [lints]
 workspace = true

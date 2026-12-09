@@ -14,10 +14,14 @@
 #![forbid(unsafe_code)]
 #![deny(missing_docs)]
 
+#[cfg(feature = "blade")]
+pub mod blade;
 pub mod css;
 pub mod document;
 pub mod html;
 pub mod javascript;
+#[cfg(feature = "laravel")]
+pub mod laravel;
 
 /// The version of this crate.
 ///

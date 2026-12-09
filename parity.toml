@@ -26,16 +26,16 @@ hand_maintained = ["conformance/fixtures/random-differences.json"]
 
 [fixtures]
 # The number of cases across conformance/fixtures/*.json.
-count = 1006
+count = 1008
 source = "self"
 
 [parity]
-level = "partial"
+level = "full"
 verified = 2026-12-09
 
-# One row per upstream ability. The plan is design/PLAN.md; the guards of its section 4 are the
-# rows whose id starts with `guard.`, and they become `diverged` with their reason and tests.
-# Rows marked D20 become `diverged`: JavaScript obfuscation is not ported (decision 0005).
+# One row per upstream ability. The plan is design/PLAN.md: its section 4 lists the deliberate
+# differences D1 to D23, the rows whose id starts with `guard.` are those guards, and the rows
+# marked D20 are the obfuscation the port leaves out (decision 0005).
 
 # ---- Middleware ----------------------------------------------------------------------------------
 
@@ -47,21 +47,33 @@ tests = [
   "crates/oxblade-minify/tests/html.rs::matches_php",
   "crates/oxblade-minify/tests/random.rs::random_markup_matches_php",
   "crates/oxblade-minify/tests/document.rs::matches_php",
+  "crates/oxblade-minify/tests/http.rs::matches_php",
   "conformance/fixtures/html.json#close-open-nl",
   "conformance/fixtures/document.json#order-laravel11",
+  "conformance/fixtures/http.json#page-minified",
 ]
 core = true
 
 [[ability]]
 id = "middleware.css"
 upstream = "Fahlisaputra\\Minify\\Middleware\\MinifyCss"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-minify/tests/document.rs::matches_php",
+  "conformance/fixtures/document.json#only-css",
+  "conformance/fixtures/document.json#order-laravel10",
+]
 core = true
 
 [[ability]]
 id = "middleware.javascript"
 upstream = "Fahlisaputra\\Minify\\Middleware\\MinifyJavascript"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-minify/tests/document.rs::matches_php",
+  "crates/oxblade-minify/tests/laravel.rs::the_middleware_share_the_pipeline_of_their_request",
+  "conformance/fixtures/document.json#only-javascript",
+]
 core = true
 
 [[ability]]
@@ -70,38 +82,68 @@ upstream = "Minifier::shouldProcessMinify: config('minify.enabled')"
 status = "covered"
 tests = [
   "crates/oxblade-minify/tests/document.rs::matches_php",
+  "crates/oxblade-minify/tests/http.rs::matches_php",
   "conformance/fixtures/document.json#enabled-false",
+  "conformance/fixtures/http.json#enabled-false",
 ]
 core = true
 
 [[ability]]
 id = "middleware.skip.json"
 upstream = "Minifier::shouldProcessMinify: JsonResponse"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-minify/tests/http.rs::matches_php",
+  "crates/oxblade-minify/tests/laravel.rs::responses_that_arent_pages_are_left_alone",
+  "conformance/fixtures/http.json#json-untouched",
+]
 core = true
 
 [[ability]]
 id = "middleware.skip.file"
 upstream = "Minifier::shouldProcessMinify: BinaryFileResponse"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-minify/tests/http.rs::matches_php",
+  "crates/oxblade-minify/tests/laravel.rs::responses_that_arent_pages_are_left_alone",
+  "conformance/fixtures/http.json#file-untouched",
+  "conformance/fixtures/http.json#download-untouched",
+]
 core = true
 
 [[ability]]
 id = "middleware.skip.streamed"
 upstream = "Minifier::shouldProcessMinify: StreamedResponse"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-minify/tests/http.rs::matches_php",
+  "crates/oxblade-minify/tests/laravel.rs::responses_that_arent_pages_are_left_alone",
+  "conformance/fixtures/http.json#stream-untouched",
+]
 core = true
 
 [[ability]]
 id = "middleware.skip.view-data"
 upstream = "Minifier::shouldProcessMinify: view data ignore_minify === true"
-status = "planned"
+status = "diverged"
+reason = "Laravel for Rust gives a package no way to read a response's view data, so the opt-out is a SkipMinify response extension that the handler adds. Present or absent, it stands for PHP's `ignore_minify => true` (D23)."
+tests = [
+  "crates/oxblade-minify/tests/laravel.rs::a_marked_response_is_left_alone_and_the_pipeline_stays_with_its_request",
+  "crates/oxblade-minify/tests/http.rs::matches_php",
+  "conformance/fixtures/http.json#view-ignore-true",
+]
 core = true
 
 [[ability]]
 id = "middleware.skip.ignore"
 upstream = "Minifier::shouldProcessMinify: config('minify.ignore') matched with $request->is()"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-minify/tests/http.rs::matches_php",
+  "crates/oxblade-minify/tests/laravel.rs::ignore_patterns_match_decoded_paths",
+  "conformance/fixtures/http.json#ignore-admin-wildcard",
+  "conformance/fixtures/http.json#ignore-encoded-slash",
+]
 core = true
 
 [[ability]]
@@ -110,7 +152,9 @@ upstream = "Minifier::shouldProcessMinify: empty or whitespace-only content"
 status = "covered"
 tests = [
   "crates/oxblade-minify/tests/document.rs::untouched_bodies",
+  "crates/oxblade-minify/tests/http.rs::matches_php",
   "conformance/fixtures/document.json#whitespace-response",
+  "conformance/fixtures/http.json#blank-untouched",
 ]
 
 [[ability]]
@@ -119,7 +163,9 @@ upstream = "Minifier::shouldProcessMinify: Minifier::REGEX_VALID_HTML"
 status = "covered"
 tests = [
   "crates/oxblade-minify/tests/document.rs::matches_php",
+  "crates/oxblade-minify/tests/http.rs::matches_php",
   "conformance/fixtures/document.json#fragment-not-minified",
+  "conformance/fixtures/http.json#fragment-untouched",
 ]
 core = true
 
@@ -130,6 +176,8 @@ status = "covered"
 tests = [
   "crates/oxblade-minify/tests/document.rs::matches_php",
   "crates/oxblade-minify/tests/document.rs::guards_hold",
+  "crates/oxblade-minify/tests/html.rs::a_marked_element_keeps_its_subtree",
+  "crates/oxblade-minify/tests/document.rs::a_marked_element_keeps_its_subtree_out_of_every_stage",
   "conformance/fixtures/document.json#ignored-style-and-script",
 ]
 core = true
@@ -147,7 +195,13 @@ core = true
 [[ability]]
 id = "middleware.obfuscate"
 upstream = "MinifyJavascript: config('minify.obfuscate') packs every inline script"
-status = "planned"
+status = "diverged"
+reason = "JavaScript obfuscation isn't ported: the obfuscator's source has no licence file, so there is no grant to translate it. With minify.obfuscate on, the provider refuses to boot, and the JavaScript middleware answers an error instead of a plain minified script (D20)."
+tests = [
+  "crates/oxblade-minify/tests/document.rs::obfuscation_is_refused",
+  "crates/oxblade-minify/tests/laravel.rs::obfuscation_is_refused_without_the_provider",
+  "conformance/fixtures/document.json#obfuscate-packs-scripts",
+]
 core = true
 
 [[ability]]
@@ -166,14 +220,17 @@ upstream = "the shared state of the three middleware (Minifier::state)"
 status = "covered"
 tests = [
   "crates/oxblade-minify/tests/document.rs::matches_php",
+  "crates/oxblade-minify/tests/laravel.rs::the_middleware_share_the_pipeline_of_their_request",
   "conformance/fixtures/document.json#order-laravel10",
+  "conformance/fixtures/http.json#page-laravel10-order",
 ]
 core = true
 
 [[ability]]
 id = "middleware.state-per-request"
 upstream = "Minifier: the minification state lives per request"
-status = "planned"
+status = "covered"
+tests = ["crates/oxblade-minify/tests/laravel.rs::a_marked_response_is_left_alone_and_the_pipeline_stays_with_its_request"]
 
 # ---- Directive replacement ----------------------------------------------------------------------
 
@@ -221,299 +278,542 @@ tests = [
 [[ability]]
 id = "javascript.obfuscate"
 upstream = "Javascript::obfuscate($value)"
-status = "planned"
+status = "diverged"
+reason = "Not ported: the obfuscator's source has no licence file. Served scripts are minified, never packed, and a configuration that asks for obfuscation is refused (D20)."
+tests = ["crates/oxblade-minify/tests/assets.rs::matches_php"]
 core = true
 
 [[ability]]
 id = "obfuscator.obfuscate"
 upstream = "JsObfuscator::__construct($Code, $html = false) and JsObfuscator::Obfuscate()"
-status = "planned"
+status = "diverged"
+reason = "Not ported: the obfuscator's source has no licence file, so the port ships no packer (D20)."
+tests = ["crates/oxblade-minify/tests/document.rs::obfuscation_is_refused"]
 
 [[ability]]
 id = "obfuscator.set-expiration"
 upstream = "JsObfuscator::setExpiration($expireTime)"
-status = "planned"
+status = "diverged"
+reason = "Not ported with the obfuscator: there is no packed script to expire (D20)."
 
 [[ability]]
 id = "obfuscator.add-domain-name"
 upstream = "JsObfuscator::addDomainName($domainName)"
-status = "planned"
+status = "diverged"
+reason = "Not ported with the obfuscator: there is no packed script to bind to a domain (D20)."
 
 # ---- Asset route and helper ---------------------------------------------------------------------
 
 [[ability]]
 id = "route.assets"
 upstream = "GET and HEAD /{assets_route}/{file?} named minify.assets (HttpConnectionHandler)"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-minify/tests/assets.rs::matches_php",
+  "conformance/fixtures/assets.json#css-minified",
+  "conformance/fixtures/assets.json#js-minified",
+]
 core = true
 
 [[ability]]
 id = "route.assets-disabled"
 upstream = "MinifyServiceProvider::registerRoutes: no route when config('minify.assets_enabled') is false"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-minify/tests/assets.rs::matches_php",
+  "crates/oxblade-minify/tests/laravel.rs::settings_come_from_the_environment",
+  "conformance/fixtures/assets.json#route-disabled",
+]
 core = true
 
 [[ability]]
 id = "route.disabled-at-runtime"
 upstream = "HttpConnectionHandler: the file is sent as it is when config('minify.assets_enabled') is false at request time"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-minify/tests/assets.rs::matches_php",
+  "conformance/fixtures/assets.json#css-disabled-at-runtime",
+]
 
 [[ability]]
 id = "route.bare-prefix"
 upstream = "GET /{assets_route} without a file"
-status = "planned"
+status = "diverged"
+reason = "Laravel 13 answers 500 for the bare prefix, because its controller gets no argument. The port registers no route there, so the answer is a 404 (D21)."
+tests = [
+  "crates/oxblade-minify/tests/assets.rs::matches_php",
+  "conformance/fixtures/assets.json#bare-prefix",
+]
 
 [[ability]]
 id = "route.content-types"
 upstream = "HttpConnectionHandler: Content-Type and X-Content-Type-Options headers"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-minify/tests/assets.rs::matches_php",
+  "conformance/fixtures/assets.json#css-minified",
+  "conformance/fixtures/assets.json#js-minified",
+]
 
 [[ability]]
 id = "route.only-css-js"
 upstream = "HttpConnectionHandler: only .css and .js files are served"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-minify/tests/assets.rs::matches_php",
+  "conformance/fixtures/assets.json#txt-refused",
+  "conformance/fixtures/assets.json#trailing-dot-refused",
+]
 core = true
 
 [[ability]]
 id = "route.traversal"
 upstream = "HttpConnectionHandler: NUL byte, path traversal and symlinks outside the storage directory answer 404"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-minify/tests/assets.rs::matches_php",
+  "conformance/fixtures/assets.json#traversal-dot-dot",
+  "conformance/fixtures/assets.json#symlink-outside",
+  "conformance/fixtures/assets.json#nul-byte",
+]
 core = true
 
 [[ability]]
 id = "route.filename-decoding"
 upstream = "HttpConnectionHandler: the file parameter is percent-decoded once by the router"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-minify/tests/assets.rs::matches_php",
+  "conformance/fixtures/assets.json#css-encoded-space-name",
+  "conformance/fixtures/assets.json#traversal-encoded-slash",
+]
 
 [[ability]]
 id = "route.read-error"
 upstream = "HttpConnectionHandler: a file that can't be read"
-status = "planned"
+status = "diverged"
+reason = "PHP sends an empty 200 for a file it can't read. The port answers 404 for a file it can't open and the framework's 500 for one that fails while it is read, and neither names the path (D21)."
+tests = ["crates/oxblade-minify/tests/assets.rs::a_file_that_cannot_be_opened_is_not_found"]
 
 [[ability]]
 id = "route.minify"
 upstream = "HttpConnectionHandler: served CSS and JS are minified with config('minify.insert_semicolon') and config('minify.obfuscate')"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-minify/tests/assets.rs::matches_php",
+  "conformance/fixtures/assets.json#js-insert-semicolon",
+  "conformance/fixtures/assets.json#css-insert-semicolon",
+]
 core = true
 
 [[ability]]
 id = "helper.minify"
 upstream = "minify(string $file): the URL of the asset route"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-minify/tests/helper.rs::matches_php",
+  "crates/oxblade-minify/tests/blade.rs::the_function_writes_the_url_of_the_asset_route",
+  "conformance/fixtures/helper.json#leading-slash",
+  "conformance/fixtures/helper.json#custom-route",
+]
 core = true
 
 [[ability]]
 id = "helper.minify-errors"
 upstream = "minify(): throws when assets are disabled or the file is missing"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-minify/tests/helper.rs::matches_php",
+  "crates/oxblade-minify/tests/blade.rs::the_function_fails_the_template_as_the_helper_does",
+  "conformance/fixtures/helper.json#assets-disabled",
+  "conformance/fixtures/helper.json#missing",
+]
 
 [[ability]]
 id = "helper.eligibility"
 upstream = "minify(): file_exists() is the only check; the route may still answer 404"
-status = "planned"
+status = "diverged"
+reason = "The helper refuses what its route would refuse: a directory, a file that isn't a stylesheet or a script, or a path outside the storage directory. PHP built a URL for those, which then answered 404 (D21)."
+tests = [
+  "crates/oxblade-minify/tests/helper.rs::matches_php",
+  "crates/oxblade-minify/tests/laravel.rs::the_helper_refuses_what_its_route_would_refuse",
+  "conformance/fixtures/helper.json#not-an-asset",
+]
 
 # ---- Config keys and defaults -------------------------------------------------------------------
 
 [[ability]]
 id = "config.enabled"
 upstream = "config('minify.enabled'), default true"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-minify/tests/http.rs::matches_php",
+  "crates/oxblade-minify/tests/laravel.rs::settings_come_from_the_environment",
+  "conformance/fixtures/http.json#enabled-false",
+]
 core = true
 
 [[ability]]
 id = "config.assets-enabled"
 upstream = "config('minify.assets_enabled'), default true"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-minify/tests/assets.rs::matches_php",
+  "crates/oxblade-minify/tests/laravel.rs::settings_come_from_the_environment",
+  "conformance/fixtures/assets.json#route-disabled",
+]
 core = true
 
 [[ability]]
 id = "config.assets-route"
 upstream = "config('minify.assets_route'), default '_minify'"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-minify/tests/assets.rs::matches_php",
+  "conformance/fixtures/assets.json#route-custom",
+  "conformance/fixtures/assets.json#route-custom-nested",
+]
 core = true
 
 [[ability]]
 id = "config.assets-storage"
 upstream = "config('minify.assets_storage'), default 'resources'"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-minify/tests/assets.rs::matches_php",
+  "conformance/fixtures/assets.json#storage-custom",
+]
 core = true
 
 [[ability]]
 id = "config.insert-semicolon-css"
 upstream = "config('minify.insert_semicolon.css'), default false (ignored by MinifyCss)"
 status = "covered"
-tests = ["crates/oxblade-minify/tests/document.rs::matches_php", "conformance/fixtures/document.json#insert-semicolon-css-true"]
+tests = [
+  "crates/oxblade-minify/tests/document.rs::matches_php",
+  "crates/oxblade-minify/tests/assets.rs::matches_php",
+  "conformance/fixtures/document.json#insert-semicolon-css-true",
+]
 core = true
 
 [[ability]]
 id = "config.insert-semicolon-js"
 upstream = "config('minify.insert_semicolon.js'), default false"
 status = "covered"
-tests = ["crates/oxblade-minify/tests/document.rs::matches_php", "conformance/fixtures/document.json#insert-semicolon-javascript"]
+tests = [
+  "crates/oxblade-minify/tests/document.rs::matches_php",
+  "crates/oxblade-minify/tests/assets.rs::matches_php",
+  "conformance/fixtures/document.json#insert-semicolon-javascript",
+]
 core = true
 
 [[ability]]
 id = "config.remove-comments"
 upstream = "config('minify.remove_comments'), default true"
 status = "covered"
-tests = ["crates/oxblade-minify/tests/html.rs::matches_php", "conformance/fixtures/html.json#comment-keep-inline"]
+tests = [
+  "crates/oxblade-minify/tests/html.rs::matches_php",
+  "crates/oxblade-minify/tests/laravel.rs::settings_come_from_the_environment",
+  "conformance/fixtures/html.json#comment-keep-inline",
+]
 core = true
 
 [[ability]]
 id = "config.obfuscate"
 upstream = "config('minify.obfuscate'), default true"
-status = "planned"
+status = "diverged"
+reason = "The default is false, because JavaScript obfuscation isn't ported, and true stops the application at boot instead of being ignored (D20)."
+tests = [
+  "crates/oxblade-minify/tests/laravel.rs::obfuscation_is_refused_without_the_provider",
+  "crates/oxblade-minify/tests/laravel.rs::the_defaults_are_phps",
+  "crates/oxblade-minify/tests/assets.rs::matches_php",
+]
 core = true
 
 [[ability]]
 id = "config.skip-ld-json"
 upstream = "config('minify.skip_ld_json'), default true"
 status = "covered"
-tests = ["crates/oxblade-minify/tests/document.rs::matches_php", "conformance/fixtures/document.json#ld-json-type-case"]
+tests = [
+  "crates/oxblade-minify/tests/document.rs::matches_php",
+  "crates/oxblade-minify/tests/laravel.rs::settings_come_from_the_environment",
+  "conformance/fixtures/document.json#ld-json-type-case",
+]
 
 [[ability]]
 id = "config.ignore"
 upstream = "config('minify.ignore'), default []"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-minify/tests/http.rs::matches_php",
+  "crates/oxblade-minify/tests/laravel.rs::settings_come_from_the_environment",
+  "conformance/fixtures/http.json#ignore-admin-wildcard",
+]
 
 [[ability]]
 id = "config.enable-directive-replacement"
 upstream = "config('minify.enable_directive_replacement'), default false"
 status = "covered"
-tests = ["crates/oxblade-minify/tests/document.rs::matches_php", "conformance/fixtures/document.json#directives-off"]
+tests = [
+  "crates/oxblade-minify/tests/document.rs::matches_php",
+  "crates/oxblade-minify/tests/laravel.rs::settings_come_from_the_environment",
+  "conformance/fixtures/document.json#directives-off",
+]
 
 [[ability]]
 id = "config.directives"
 upstream = "config('minify.directives'), default ['@' => 'x-on:']"
 status = "covered"
-tests = ["crates/oxblade-minify/tests/document.rs::matches_php", "conformance/fixtures/document.json#directives-custom-map"]
+tests = [
+  "crates/oxblade-minify/tests/document.rs::matches_php",
+  "crates/oxblade-minify/tests/laravel.rs::the_defaults_are_phps",
+  "conformance/fixtures/document.json#directives-custom-map",
+]
 
 [[ability]]
 id = "config.keep-directives"
 upstream = "config('minify.keep_directives'), default ['@vite']"
 status = "covered"
-tests = ["crates/oxblade-minify/tests/document.rs::matches_php", "conformance/fixtures/document.json#directives-keep"]
+tests = [
+  "crates/oxblade-minify/tests/document.rs::matches_php",
+  "crates/oxblade-minify/tests/laravel.rs::the_defaults_are_phps",
+  "conformance/fixtures/document.json#directives-keep",
+]
 
 # ---- Service provider ---------------------------------------------------------------------------
 
 [[ability]]
 id = "provider.config"
 upstream = "MinifyServiceProvider::registerConfig: mergeConfigFrom"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-minify/tests/laravel.rs::settings_come_from_the_environment",
+  "crates/oxblade-minify/tests/laravel.rs::the_defaults_are_phps",
+]
 
 [[ability]]
 id = "provider.publish"
 upstream = "MinifyServiceProvider::registerPublishables: vendor:publish copies config/minify.php"
-status = "planned"
+status = "diverged"
+reason = "There is no vendor:publish: the configuration is the typed MinifyConfig section, changed in code or through the environment (D16)."
+tests = ["crates/oxblade-minify/tests/laravel.rs::the_defaults_are_phps"]
 
 [[ability]]
 id = "provider.routes"
 upstream = "MinifyServiceProvider::registerRoutes"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/oxblade-minify/tests/assets.rs::matches_php",
+  "conformance/fixtures/assets.json#route-custom",
+]
 
 [[ability]]
 id = "provider.install"
 upstream = "composer.json extra.laravel.providers: Composer registers the provider and Helpers.php automatically"
-status = "planned"
+status = "diverged"
+reason = "Laravel for Rust has no package discovery: the application adds MinifyServiceProvider to its providers itself, and the middleware to a group or to routes (D21)."
 
 # ---- Guards: PHP behaviour the port deliberately doesn't reproduce (design/PLAN.md, section 4) --
 
 [[ability]]
 id = "guard.dom-round-trip"
 upstream = "Minifier::loadDom and saveHtml: libxml2 parses and serializes the page again"
-status = "planned"
+status = "diverged"
+reason = "The port copies every byte it doesn't minify. PHP's output is libxml2's serialization of the page: it rewrites entities, lowercases attribute names, drops attributes it doesn't know and moves stray text (D1)."
+tests = [
+  "crates/oxblade-minify/tests/document.rs::guards_hold",
+  "crates/oxblade-minify/tests/document.rs::matches_php",
+  "conformance/fixtures/document.json#guard-not-dom-stable",
+]
 core = true
 
 [[ability]]
 id = "guard.pre-textarea"
 upstream = "MinifyHtml::replace collapses whitespace in pre, textarea, xmp, plaintext and listing"
-status = "planned"
+status = "diverged"
+reason = "Whitespace is part of the content of pre, textarea, xmp, listing and plaintext, so the port copies it byte for byte (D2)."
+tests = [
+  "crates/oxblade-minify/tests/html.rs::guards_hold",
+  "crates/oxblade-minify/tests/document.rs::guards_hold",
+  "conformance/fixtures/html.json#pre",
+  "conformance/fixtures/document.json#guard-pre-in-page",
+]
 core = true
 
 [[ability]]
 id = "guard.comment-glue"
 upstream = "MinifyHtml::removeComment removes the whitespace around a comment"
-status = "planned"
+status = "diverged"
+reason = "A removed comment is transparent: the whitespace around it is decided by what is on either side, and never glues two inline parts into one word (D3)."
+tests = [
+  "crates/oxblade-minify/tests/html.rs::guards_hold",
+  "crates/oxblade-minify/tests/document.rs::guards_hold",
+  "conformance/fixtures/html.json#comment-inline",
+  "conformance/fixtures/document.json#guard-comment-glue",
+]
 core = true
 
 [[ability]]
 id = "guard.ld-json"
 upstream = "MinifyHtml::apply collapses whitespace inside skipped application/ld+json scripts"
-status = "planned"
+status = "diverged"
+reason = "An application/ld+json script that skip_ld_json leaves alone is never touched by any stage, and its type is matched without regard to case (D4)."
+tests = [
+  "crates/oxblade-minify/tests/document.rs::guards_hold",
+  "conformance/fixtures/document.json#guard-ld-json-collapsed",
+]
 
 [[ability]]
 id = "guard.inline-literals"
 upstream = "MinifyHtml::replace runs over minified script and style contents, inside literals too"
-status = "planned"
+status = "diverged"
+reason = "In a script or style that its own stage already minified, the HTML stage collapses whitespace runs outside literals only: string, template and regular-expression contents stay as they are (D5)."
+tests = [
+  "crates/oxblade-minify/tests/document.rs::guards_hold",
+  "conformance/fixtures/document.json#guard-literal-collapsed",
+]
 core = true
 
 [[ability]]
 id = "guard.ignored-script"
 upstream = "MinifyHtml::apply restores an ignored script only when an ignored style exists"
-status = "planned"
+status = "diverged"
+reason = "A script with ignore--minify is kept byte for byte whether or not the page has an ignored style (D6)."
+tests = [
+  "crates/oxblade-minify/tests/document.rs::guards_hold",
+  "conformance/fixtures/document.json#guard-ignored-script-without-style",
+]
 
 [[ability]]
 id = "guard.js-whitespace"
 upstream = "Javascript::replace whitespace around signs, dots and line breaks"
-status = "planned"
+status = "diverged"
+reason = "A line break stays where automatic semicolon insertion needs it, two + or - signs keep a space between them, and a dot after a number keeps its space: PHP's output changed what the script did (D7)."
+tests = [
+  "crates/oxblade-minify/tests/javascript.rs::guards_keep_the_script_running",
+  "conformance/fixtures/javascript.json#minus-minus",
+]
 core = true
 
 [[ability]]
 id = "guard.js-literals"
 upstream = "Javascript::replace and insertSemicolon change template, string and regex literal contents"
-status = "planned"
+status = "diverged"
+reason = "Template text, strings and regular-expression literals are left as they are; only the code inside ${…} is minified (D8)."
+tests = [
+  "crates/oxblade-minify/tests/javascript.rs::guards_keep_literals_intact",
+  "conformance/fixtures/javascript.json#template-newline",
+]
 core = true
 
 [[ability]]
 id = "guard.js-comment-glue"
 upstream = "Javascript::replace removes a block comment with the whitespace around it"
-status = "planned"
+status = "diverged"
+reason = "Removing a comment never joins two tokens into one: x + /* note */ + y stays three tokens (D9)."
+tests = [
+  "crates/oxblade-minify/tests/javascript.rs::guards_never_join_tokens",
+  "conformance/fixtures/javascript.json#comment-between-signs",
+]
 
 [[ability]]
 id = "guard.css-strings"
 upstream = "CSS::replace rewrites strings and comments, unquotes url() and @charset values, and rewrites custom properties"
-status = "planned"
+status = "diverged"
+reason = "Strings, comments and custom property values are left as they are, url() loses its quotes only when the result is a valid URL token, and the quotes stay after @charset and in grid-template-areas (D10)."
+tests = [
+  "crates/oxblade-minify/tests/css.rs::guards_keep_the_stylesheet_intact",
+  "conformance/fixtures/css.json#escaped-quote",
+]
 core = true
 
 [[ability]]
 id = "guard.attribute-values"
 upstream = "MinifyHtml::replace collapses whitespace runs inside attribute values"
-status = "planned"
+status = "diverged"
+reason = "Attribute values are never changed: whitespace in a title, a data attribute or a class list is the application's (D11)."
+tests = [
+  "crates/oxblade-minify/tests/html.rs::guards_hold",
+  "crates/oxblade-minify/tests/document.rs::guards_hold",
+  "conformance/fixtures/html.json#attr-value-ws",
+]
 
 [[ability]]
 id = "guard.integrity-headers"
 upstream = "Minifier::shouldProcessMinify minifies partial responses and responses with validators, digests or CSP hashes"
-status = "planned"
+status = "diverged"
+reason = "A response with a byte range, a validator, a digest, a trailer, a non-identity encoding, a Content-Security-Policy with script hashes, a Content-Disposition, or a content type that isn't HTML is sent as it is, as are bodyless and partial statuses (D12)."
+tests = [
+  "crates/oxblade-minify/tests/http.rs::matches_php",
+  "crates/oxblade-minify/tests/laravel.rs::responses_that_arent_pages_are_left_alone",
+  "conformance/fixtures/http.json#header-etag",
+  "conformance/fixtures/http.json#header-content-type-plain",
+]
 
 [[ability]]
 id = "guard.size-limits"
 upstream = "MinifyHtml::replace stops at PHP's pcre.backtrack_limit and serves the page with the HTML stage skipped"
-status = "planned"
+status = "diverged"
+reason = "Work is bounded by two settings instead of by where a regular expression gives up: a body is minified up to minify.max_response_bytes and a file up to minify.max_asset_bytes, and anything larger is sent as it is (D14)."
+tests = [
+  "crates/oxblade-minify/tests/laravel.rs::a_body_over_the_limit_is_sent_as_it_is",
+  "crates/oxblade-minify/tests/laravel.rs::an_asset_over_the_limit_is_sent_as_it_is",
+]
 
 [[ability]]
 id = "guard.directive-truncation"
 upstream = "Minifier::replaceDirectives splits on the lowercase '<body' substring and drops the content after a second one"
-status = "planned"
+status = "diverged"
+reason = "Directives are replaced from the first body start tag on, in any letter case, and nothing is dropped. PHP threw on an uppercase <BODY> and lost the real body when a script string contained <body (D15)."
+tests = [
+  "crates/oxblade-minify/tests/document.rs::guards_hold",
+  "conformance/fixtures/document.json#guard-directives-uppercase-body",
+  "conformance/fixtures/document.json#guard-directives-second-body",
+]
 
 [[ability]]
 id = "guard.inline-whitespace"
 upstream = "MinifyHtml::replace removes whitespace between inline elements and at the inner edges of inline elements"
-status = "planned"
+status = "diverged"
+reason = "Under the default policy a run between two inline parts stays as one space, so </a> <a> keeps its space and <a> x </a> keeps its text. HtmlOptions::php_whitespace() gives PHP's bytes (D17)."
+tests = [
+  "crates/oxblade-minify/tests/html.rs::guards_hold",
+  "crates/oxblade-minify/tests/html.rs::the_safe_policy_trims_a_blocks_text_at_its_edges",
+  "crates/oxblade-minify/tests/document.rs::guards_hold",
+  "conformance/fixtures/html.json#guard-inline-space",
+]
 core = true
 
 [[ability]]
 id = "guard.inline-css-semicolon"
 upstream = "MinifyCss passes its own state flag, so inline styles always get CSS::insertSemicolon"
-status = "planned"
+status = "diverged"
+reason = "Inline styles follow minify.insert_semicolon.css as served files do; PHP inserted semicolons whatever the setting, which broke selectors and doubled semicolons (D18)."
+tests = [
+  "crates/oxblade-minify/tests/document.rs::guards_hold",
+  "conformance/fixtures/document.json#guard-inline-css-selector-broken",
+]
 core = true
 
 [[ability]]
 id = "guard.script-types"
 upstream = "MinifyJavascript minifies every script type, including JSON data blocks, modules and import maps"
-status = "planned"
+status = "diverged"
+reason = "Only a script with a JavaScript MIME type or no type is minified; a JSON block, an import map or a template is left as it is (D19)."
+tests = [
+  "crates/oxblade-minify/tests/document.rs::guards_hold",
+  "crates/oxblade-minify/tests/document.rs::matches_php",
+  "conformance/fixtures/document.json#guard-script-not-javascript",
+]
 core = true
 
 [[ability]]
 id = "guard.kept-comments"
 upstream = "MinifyHtml::replace: whitespace around kept comments depends on what precedes them"
-status = "planned"
+status = "diverged"
+reason = "A kept comment is decided by its neighbours under the default policy, and its own whitespace stays; conditional comments keep their inner runs (D22)."
+tests = [
+  "crates/oxblade-minify/tests/html.rs::guards_hold",
+  "crates/oxblade-minify/tests/document.rs::guards_hold",
+  "conformance/fixtures/html.json#guard-comment-kept-safe",
+]

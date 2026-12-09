@@ -16,6 +16,17 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 - The document pipeline, `document::minify`: the three stages of PHP's middleware over one response,
   in every registration order, with directive replacement. `minify.obfuscate` is refused: JavaScript
   obfuscation isn't ported.
-- 1006 PHP fixtures, 450 of them seeded random corpora for the differential test of the minifiers and
+- An element marked `ignore--minify` keeps its whole content, whatever the element; PHP honours the
+  attribute on `script` and `style` only.
+- The Laravel adapter, behind the default `laravel` feature: the `MinifyHtml`, `MinifyCss` and
+  `MinifyJavascript` middleware with PHP's skip rules, `MinifyServiceProvider`, the asset route that
+  serves `.css` and `.js` files from one directory without being able to leave it, the `minify()`
+  helper with `MinifyError`, the `SkipMinify` response extension and the typed `MinifyConfig` section
+  with PHP's keys, environment variables and defaults, plus `MINIFY_MAX_RESPONSE_BYTES` (1 MiB) and
+  `MINIFY_MAX_ASSET_BYTES` (2 MiB).
+- The `blade` feature: `minify()` as a function of oxblade templates.
+- 1008 PHP fixtures, 450 of them seeded random corpora for the differential test of the minifiers and
   the HTML stage.
-- The package scaffold.
+- Bounds on the work: a response is minified up to `MINIFY_MAX_RESPONSE_BYTES`, an asset up to
+  `MINIFY_MAX_ASSET_BYTES`, no stage grows its input past four times its size, and a timing test
+  keeps every scanner linear on the inputs that once made it start over.
