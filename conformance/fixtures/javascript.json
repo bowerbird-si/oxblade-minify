@@ -446,7 +446,7 @@
             "js": "class A extends B {\n  constructor(x) {\n    super(x)\n    this.y = 1\n  }\n  static async *gen() {\n    yield await this.y\n  }\n  get x() { return this.#x }\n}\n",
             "guard": "D7",
             "assert": "rust",
-            "rust": "class A extends B{constructor(x){super(x)\nthis.y=1}\nstatic async*gen(){yield await this.y}\nget x(){return this.#x}}",
+            "rust": "class A extends B{constructor(x){super(x)\nthis.y=1}static async*gen(){yield await this.y}get x(){return this.#x}}",
             "php": "class A extends B{constructor(x){super(x)this.y=1}static async*gen(){yield await this.y}get x(){return this.#x}}"
         },
         {

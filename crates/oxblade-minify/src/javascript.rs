@@ -943,6 +943,30 @@ fn paren_open(tokens: &[Tok<'_>], close: usize) -> Option<usize> {
     None
 }
 
+/// Whether nothing, a `;`, a brace, or `else`, `do`, `try` or `finally` comes before the token at
+/// `at`: a statement starts there.
+fn starts_before(tokens: &[Tok<'_>], at: usize) -> bool {
+    match significant_index(tokens, at).map(|index| tokens[index]) {
+        None => true,
+        Some(token) => {
+            (token.kind == Kind::Punct && is_any(token.text, &[b";", b"{", b"}"]))
+                || (token.kind == Kind::Word && is_any(token.text, &[b"else", b"do", b"try", b"finally"]))
+        }
+    }
+}
+
+/// Whether a statement starts before the `function` or `class` keyword at `keyword`, or before
+/// the `async` before it.
+fn declares(tokens: &[Tok<'_>], keyword: usize) -> bool {
+    match significant_index(tokens, keyword) {
+        Some(index) if tokens[index].kind == Kind::Word && same(tokens[index].text, b"async") => {
+            starts_before(tokens, index)
+        }
+        Some(_) => starts_before(tokens, keyword),
+        None => true,
+    }
+}
+
 /// Whether the function or class whose keyword is the token at `at`, or the one just before it
 /// (its name), is declared at the start of a statement rather than used as a value.
 fn declared(tokens: &[Tok<'_>], at: usize) -> bool {
@@ -959,14 +983,46 @@ fn declared(tokens: &[Tok<'_>], at: usize) -> bool {
         return false;
     };
 
-    // what comes before the keyword: a statement starts there, or the function is a value
-    match significant_index(tokens, keyword).map(|index| tokens[index]) {
-        None => true,
-        Some(token) => {
-            (token.kind == Kind::Punct && is_any(token.text, &[b";", b"{", b"}"]))
-                || (token.kind == Kind::Word && is_any(token.text, &[b"else", b"do", b"try", b"finally"]))
+    declares(tokens, keyword)
+}
+
+/// Whether the `(` at `open` is the parameter list of a function, a class or a method that
+/// starts a statement or a class member, where a value can't: `function f()`, `m()`, `get x()`,
+/// `static async *gen()`. `x = function() {` and `async (a) => {` are values.
+fn starts_member(tokens: &[Tok<'_>], open: usize) -> bool {
+    let Some(mut at) = significant_index(tokens, open) else {
+        return true;
+    };
+
+    // the words and the star that can come before the name: `get`, `set`, `static`, `async`, `*`
+    while let Some(before) = significant_index(tokens, at) {
+        let token = tokens[before];
+
+        if (token.kind == Kind::Word && is_any(token.text, &[b"get", b"set", b"static", b"async"]))
+            || is_punct(&token, &[b"*"])
+        {
+            at = before;
+        } else {
+            break;
         }
     }
+
+    // the keyword itself, or the keyword before the name
+    let keyword = if tokens[at].kind == Kind::Word && is_any(tokens[at].text, &[b"function", b"class"]) {
+        at
+    } else {
+        match significant_index(tokens, at) {
+            Some(before)
+                if tokens[before].kind == Kind::Word
+                    && is_any(tokens[before].text, &[b"function", b"class"]) =>
+            {
+                before
+            }
+            _ => return starts_before(tokens, at),
+        }
+    };
+
+    declares(tokens, keyword)
 }
 
 /// For each token: whether a `}` there closes an expression, an object literal or the body of a
@@ -1013,11 +1069,9 @@ fn value_brace(tokens: &[Tok<'_>], at: usize) -> bool {
             b")" => match paren_open(tokens, before) {
                 // `if (a) {` and `for (;;) {` open a block
                 Some(open) if statement_head(&tokens[..open]) => false,
-                // and so does the body of a function or class declared at the start of a statement
-                Some(open) => match significant_index(tokens, open) {
-                    Some(head) => !declared(tokens, head),
-                    None => false,
-                },
+                // and so does the body of a function or class declared at the start of a
+                // statement, and of a method
+                Some(open) => !starts_member(tokens, open),
                 None => false,
             },
             b";" | b"{" | b"}" => false,

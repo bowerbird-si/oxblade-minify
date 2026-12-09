@@ -177,7 +177,8 @@ fn the_html_stage_keeps_the_line_breaks_a_script_needs() {
 
 /// The neighbours the recheck of the release gate found: a comment's line break before `[`, an
 /// object literal or a function expression before the next statement, a labelled empty statement,
-/// `for await`, a kept comment after a division, and the `}` of a block, which needs no line break.
+/// `for await`, a kept comment after a division, and the `}` of a block, of a declaration or of a
+/// method, which needs no line break.
 #[test]
 fn a_line_break_stays_where_a_statement_ends() {
     for (script, minified) in [
@@ -199,6 +200,22 @@ fn a_line_break_stays_where_a_statement_ends() {
         (b"while (x) { label: ; }", b"while(x){label:;}"),
         (b"for await (x of y) ;", b"for await(x of y);"),
         (b"a / /*! c */ b", b"a/ /*! c */ b"),
+        (
+            b"async function f() {\n  a()\n}\nlet y = 2",
+            b"async function f(){a()}let y=2",
+        ),
+        (
+            b"class A {\n  static async *gen() {\n    yield x\n  }\n}\nlet y = 2",
+            b"class A{static async*gen(){yield x}}let y=2",
+        ),
+        (
+            b"const o = {\n  m() {}\n}\nlet y = 2",
+            b"const o={m(){}}\nlet y=2",
+        ),
+        (
+            b"x = function () {\n  a()\n}\nlet y = 2",
+            b"x=function(){a()}\nlet y=2",
+        ),
     ] {
         assert_eq!(
             javascript::replace(script, false),
