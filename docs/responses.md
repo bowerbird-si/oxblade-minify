@@ -12,40 +12,36 @@ Three middleware shrink every HTML response. This page says what each one change
 
 Use all three, or any subset, in a middleware group or on routes. The order decides the result, as in PHP: the middleware registered last handles the response first, and each one carries on from the previous one's output. With `MinifyHtml`, `MinifyCss`, `MinifyJavascript` appended to the `web` group in that order, JavaScript is minified first, then CSS, then the HTML.
 
-The order shows in a script. With a line break between two statements:
+The order changes little. A line break a script needs stays in every order: with
 
 ```js
 let a = 1
 let b = 2
 ```
 
-the JavaScript stage keeps the line break, because automatic semicolon insertion may need it. The HTML stage, which runs last in that order, then collapses the whitespace outside literals:
-
-```html
-<script>let a=1 let b=2</script>
-```
-
-Register `MinifyJavascript` last instead, so that the HTML stage runs first, and the script keeps its line break:
+in a script, the JavaScript stage keeps the line break, because automatic semicolon insertion needs it, and the HTML stage keeps it too:
 
 ```html
 <script>let a=1
 let b=2</script>
 ```
 
+The HTML stage collapses the whitespace runs only of a `script` or `style` element that its own middleware minified before it, and a stage that runs after the HTML stage writes the line break PHP's DOM ends with.
+
 ## What is left alone
 
 The middleware send a response as it is when:
 
 - `minify.enabled` is off;
-- its status is `1xx`, `204`, `206` or `304`;
-- it carries `Content-Disposition`, `Content-Range`, `Trailer`, `Transfer-Encoding`, a `Content-Encoding` other than `identity`, one of `ETag`, `Content-MD5`, `Content-Digest`, `Repr-Digest`, `Digest`, or a `Content-Security-Policy` with a `'sha256-'`, `'sha384-'` or `'sha512-'` hash. Minified bytes would no longer match what a validator or a hash was computed over;
+- its status is `1xx`, `204`, `205`, `206` or `304`;
+- it carries `Content-Disposition`, `Content-Range`, `Trailer`, `Transfer-Encoding`, a `Content-Encoding` other than `identity`, one of `ETag`, `Last-Modified`, `Content-MD5`, `Content-Digest`, `Repr-Digest`, `Digest`, or a `Content-Security-Policy` with a `'sha256-'`, `'sha384-'` or `'sha512-'` hash, in a header or in a `<meta>` element. Minified bytes would no longer match what a validator or a hash was computed over;
 - its `Content-Type` is set and isn't `text/html`: JSON, a download, anything else;
 - the size of its body isn't known exactly, as for a streamed body or a file the framework sends later, or it is above `minify.max_response_bytes`;
 - its body is empty, whitespace-only, or not a whole document. As in PHP, the document needs an `<html>`, a `<head>` and a `<body>` tag, in that order;
 - it is marked [`SkipMinify`](#keep-one-response-as-it-is);
 - its path matches a pattern in [`minify.ignore`](#keep-paths-as-they-are).
 
-The body is read only after the size checks, and never past the limit. A `Content-Length` the response already had follows the new body.
+A body is read frame by frame, only after the size checks, and never past the limit, whatever its size hint says. A response marked `SkipMinify` or on an ignored path isn't read at all, and a body with trailers goes back as it was. A `Content-Length` the response already had follows the new body.
 
 ## What is never changed
 

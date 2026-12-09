@@ -102,6 +102,8 @@ fn units() -> Vec<(&'static str, &'static str)> {
         ("html attribute values with a tag sign", "<a title=\"a>b\">"),
         ("html slashes", "</"),
         ("html whitespace in tags", "<a  "),
+        ("html tags the document ends inside", "<a b="),
+        ("html tags a quote never closes", "<p q='"),
         ("css unterminated block comments", "/* "),
         ("css blank lines", "\n"),
         ("css unterminated single-quoted strings", "'\\"),

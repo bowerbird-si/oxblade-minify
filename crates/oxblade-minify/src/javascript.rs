@@ -492,6 +492,7 @@ fn regex_allowed(tokens: &[Tok<'_>], closed: bool) -> bool {
 /// Rewrites a token list as PHP's five expressions do, with the port's guards. `depth` is the template
 /// nesting the list sits in.
 fn rewrite(tokens: &[Tok<'_>], depth: u8) -> Vec<u8> {
+    let headers = header_ends(tokens);
     let mut out = Vec::new();
     let mut cursor = 0;
     let mut last: Option<Tok<'_>> = None;
@@ -508,9 +509,11 @@ fn rewrite(tokens: &[Tok<'_>], depth: u8) -> Vec<u8> {
             break;
         };
 
-        // `;+\}`: a semicolon before a closing brace goes
+        // `;+\}`: a semicolon before a closing brace goes, unless it is the empty statement a
+        // construct needs as its body: `if (a);` can't become `if (a)}`
         if is_punct(&token, &[b";"])
             && next_significant(tokens, cursor + 1).is_some_and(|next| is_punct(&next, &[b"}"]))
+            && !empty_statement(tokens, cursor, &headers)
         {
             cursor += 1;
             continue;
@@ -572,7 +575,9 @@ fn ends_member_access(token: Tok<'_>) -> bool {
     }
 }
 
-/// The content of a single-quoted string that PHP writes without quotes: digits, or an identifier.
+/// The content of a single-quoted string that PHP writes without quotes: an identifier, or a number
+/// that spells its value the same way. `'01'` and a number too long to be exact name other keys
+/// once the quotes are gone.
 fn unquoted_key(string: &[u8]) -> Option<&[u8]> {
     let content = quoted(string, b'\'')?;
     let identifier = content
@@ -581,9 +586,12 @@ fn unquoted_key(string: &[u8]) -> Option<&[u8]> {
         && content[1..]
             .iter()
             .all(|&byte| byte.is_ascii_alphanumeric() || byte == b'_');
-    let digits = !content.is_empty() && content.iter().all(|byte| byte.is_ascii_digit());
+    let number = !content.is_empty()
+        && content.len() <= 15
+        && content.iter().all(|byte| byte.is_ascii_digit())
+        && (content.len() == 1 || content[0] != b'0');
 
-    (identifier || digits).then_some(content)
+    (identifier || number).then_some(content)
 }
 
 /// The content of a quoted identifier, the key of `foo['bar']`.
@@ -675,6 +683,8 @@ fn separator(
                 removed = true;
                 drop_next = !line;
                 after_line_comment = line;
+                // a line break inside a block comment ends a statement too
+                line_break = line_break.or_else(|| first_line_terminator(in_gap.text));
             }
             _ => {}
         }
@@ -696,12 +706,18 @@ fn separator(
         _ => Some(last),
     };
 
-    if !php_removes {
+    // a line break that only a removed comment held is the one a statement ends at
+    let kept_break = line_break.is_some()
+        && whitespace.is_some_and(|run| first_line_terminator(run).is_none())
+        && asi_hazard(before, token, true);
+
+    if kept_break {
+        out.extend_from_slice(line_break.unwrap_or(b" "));
+    } else if !php_removes {
         out.extend_from_slice(whitespace.unwrap_or_default());
     } else if let Some(run) = whitespace {
-        let glue = signs_glue(before, token) || number_dot_glue(before, token);
-
-        let line_break = first_line_terminator(run);
+        let glue = needs_separator(before, token) || number_dot_glue(before, token);
+        let line_break = line_break.or_else(|| first_line_terminator(run));
 
         if glue || asi_hazard(before, token, line_break.is_some()) {
             if let Some(line_break) = line_break {
@@ -736,6 +752,12 @@ fn asi_hazard(before: Option<Tok<'_>>, token: Tok<'_>, line_break: bool) -> bool
         return !is_punct(&token, &[b";", b"}"]);
     }
 
+    // a statement that ends at the line break before another one starts: made a space of,
+    // `let a = 1\nlet b = 2` stops being a script
+    if line_break && ends_statement(before) && starts_statement(token) {
+        return true;
+    }
+
     let starts_expression = match token.kind {
         Kind::Str | Kind::Template | Kind::Regex => true,
         Kind::Punct => is_any(token.text, &[b"(", b"[", b"+", b"-", b"/", b"!", b"~"]),
@@ -749,6 +771,27 @@ fn asi_hazard(before: Option<Tok<'_>>, token: Tok<'_>, line_break: bool) -> bool
             Kind::Punct => is_any(before.text, &[b")", b"]", b"}", b"+", b"-"]),
             _ => false,
         }
+}
+
+/// Whether a token can end a statement that a line break ends: a literal, an identifier or a
+/// keyword that isn't waiting for an operand, or the end of a call or an index.
+fn ends_statement(token: Tok<'_>) -> bool {
+    match token.kind {
+        Kind::Str | Kind::Template | Kind::Regex => true,
+        Kind::Word => !is_any(token.text, &CONTINUATION_KEYWORDS),
+        Kind::Punct => is_any(token.text, &[b")", b"]"]),
+        _ => false,
+    }
+}
+
+/// Whether a token can start a statement of its own after a line break: anything but a keyword
+/// or an operator that continues the statement before.
+fn starts_statement(token: Tok<'_>) -> bool {
+    match token.kind {
+        Kind::Punct => is_any(token.text, &[b"(", b"[", b"{", b"+", b"-", b"/", b"!", b"~"]),
+        Kind::Word => !is_any(token.text, &[b"else", b"in", b"instanceof", b"of"]),
+        _ => true,
+    }
 }
 
 /// Whether two `+` or `-` signs would read as one token without the space.
@@ -775,23 +818,104 @@ fn needs_separator(before: Option<Tok<'_>>, token: Tok<'_>) -> bool {
             || [(b"/", b"/"), (b"/", b"*"), (b"*", b"/"), (b"?", b".")]
                 .iter()
                 .any(|(left, right)| same(before.text, &left[..]) && same(token.text, &right[..])));
+    // a `/` before a regular expression, a `/` or a `*` would open a comment
+    let comment =
+        is_punct(&before, &[b"/"]) && (token.kind == Kind::Regex || is_punct(&token, &[b"/", b"*"]));
 
-    words || number_and_dot || puncts
+    words || number_and_dot || puncts || comment
+}
+
+/// The significant token before `last`: `last` itself, or the one before it when `last` is a kept
+/// comment, which the guards look through.
+fn significant_before<'a>(last: Option<Tok<'a>>, before_last: Option<Tok<'a>>) -> Option<Tok<'a>> {
+    match last {
+        Some(last) if matches!(last.kind, Kind::Comment { .. }) => before_last,
+        other => other,
+    }
+}
+
+/// The words whose parenthesised condition a `)` can close, and those whose body an empty
+/// statement can be.
+const HEADS: [&[u8]; 6] = [b"if", b"for", b"while", b"with", b"switch", b"catch"];
+const BODIES: [&[u8]; 4] = [b"else", b"do", b"try", b"finally"];
+
+/// For each token: whether a `)` there closes the condition of a construct of `HEADS`.
+fn header_ends(tokens: &[Tok<'_>]) -> Vec<bool> {
+    let mut ends = vec![false; tokens.len()];
+    let mut conditions: Vec<bool> = Vec::new();
+
+    for (at, token) in tokens.iter().enumerate() {
+        if token.kind != Kind::Punct {
+            continue;
+        }
+
+        if same(token.text, b"(") {
+            conditions.push(previous_word(&tokens[..at]).is_some_and(|word| is_any(word, &HEADS)));
+        } else if same(token.text, b")") {
+            ends[at] = conditions.pop().unwrap_or(false);
+        }
+    }
+
+    ends
+}
+
+/// Whether the semicolon at `at` is the empty statement a construct needs as its body: it follows
+/// a word of `BODIES`, or a `)` that closed a condition. `if (a);` can't become `if (a)}`; the last
+/// semicolon of `try { g(); }` can go.
+fn empty_statement(tokens: &[Tok<'_>], at: usize, headers: &[bool]) -> bool {
+    let Some(index) = (0..at)
+        .rev()
+        .find(|&index| !is_gap(&tokens[index]) && !matches!(tokens[index].kind, Kind::Comment { .. }))
+    else {
+        return false;
+    };
+
+    let before = tokens[index];
+
+    (before.kind == Kind::Word && is_any(before.text, &BODIES))
+        || (headers[index] && is_punct(&before, &[b")"]))
 }
 
 // ---------------------------------------------------------------------------------------------------------------
 // The HTML stage's effect on a script
 
+/// A whitespace run as the HTML stage writes it: one space, or one line break when it has one.
+fn collapsed(run: &[u8]) -> &'static [u8] {
+    first_line_terminator(run).unwrap_or(b" ")
+}
+
 fn collapse(tokens: &[Tok<'_>], depth: u8) -> Vec<u8> {
     let mut out = Vec::new();
+    let mut last: Option<Tok<'_>> = None;
+    let mut before_last: Option<Tok<'_>> = None;
+    // the whitespace run that waits for the token after it
+    let mut run: Option<&[u8]> = None;
 
     for token in tokens {
+        if token.kind == Kind::Whitespace {
+            run.get_or_insert(token.text);
+            continue;
+        }
+
+        let before = significant_before(last, before_last);
+
+        if let Some(run) = run.take() {
+            // a line break stays where automatic semicolon insertion needs it (D7): made a space
+            // of, `let a = 1\nlet b = 2` stops being a script
+            match first_line_terminator(run).filter(|_| asi_hazard(before, *token, true)) {
+                Some(line_break) => out.extend_from_slice(line_break),
+                None => out.push(b' '),
+            }
+        }
+
         match token.kind {
-            Kind::Whitespace => out.push(b' '),
             Kind::Comment { .. } => out.extend(collapse_runs(token.text)),
             Kind::Template => collapse_template(token.text, depth, &mut out),
             _ => out.extend_from_slice(token.text),
         }
+
+        before_last = last;
+        last = Some(*token);
     }
 
     out
@@ -799,17 +923,16 @@ fn collapse(tokens: &[Tok<'_>], depth: u8) -> Vec<u8> {
 
 fn collapse_runs(text: &[u8]) -> Vec<u8> {
     let mut out = Vec::with_capacity(text.len());
-    let mut in_run = false;
+    let mut at = 0;
 
-    for &byte in text {
-        if is_ws(byte) {
-            if !in_run {
-                out.push(b' ');
-            }
-            in_run = true;
+    while at < text.len() {
+        if is_ws(text[at]) {
+            let start = at;
+            at += text[at..].iter().take_while(|&&byte| is_ws(byte)).count();
+            out.extend_from_slice(collapsed(&text[start..at]));
         } else {
-            out.push(byte);
-            in_run = false;
+            out.push(text[at]);
+            at += 1;
         }
     }
 

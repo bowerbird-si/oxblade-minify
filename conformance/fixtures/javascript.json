@@ -444,6 +444,9 @@
             "id": "class",
             "ability": "javascript.replace",
             "js": "class A extends B {\n  constructor(x) {\n    super(x)\n    this.y = 1\n  }\n  static async *gen() {\n    yield await this.y\n  }\n  get x() { return this.#x }\n}\n",
+            "guard": "D7",
+            "assert": "rust",
+            "rust": "class A extends B{constructor(x){super(x)\nthis.y=1}static async*gen(){yield await this.y}get x(){return this.#x}}",
             "php": "class A extends B{constructor(x){super(x)this.y=1}static async*gen(){yield await this.y}get x(){return this.#x}}"
         },
         {
@@ -486,6 +489,9 @@
             "id": "semicolon-keyword",
             "ability": "javascript.replace",
             "js": "do { x++ } while (x < 3)\nfor (;;) {}\n",
+            "guard": "D7",
+            "assert": "rust",
+            "rust": "do{x++}while(x<3)\nfor(;;){}",
             "php": "do{x++}while(x<3)for(;;){}"
         },
         {
@@ -501,6 +507,9 @@
             "id": "whitespace-between-words",
             "ability": "javascript.replace",
             "js": "return x\ntypeof   y\nnew    Date()\ncase   1:\nelse\n{\n}\n",
+            "guard": "D7",
+            "assert": "rust",
+            "rust": "return x\ntypeof   y\nnew    Date()\ncase   1:else{}",
             "php": "return x\ntypeof   y\nnew    Date()case   1:else{}"
         },
         {

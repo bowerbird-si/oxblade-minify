@@ -127,3 +127,34 @@ fn show_mismatches() {
         css::replace(input, case.flag("insert_semicolon"))
     });
 }
+
+/// Where PHP's expressions change what a stylesheet selects or lays out, the port keeps the
+/// stylesheet: a colour in a selector, two zeros that aren't one, and a quoted keyword.
+#[test]
+fn the_stylesheet_keeps_its_meaning() {
+    for (sheet, minified) in [
+        (
+            &b"section #aabbcc{color:red}"[..],
+            &b"section #aabbcc{color:red}"[..],
+        ),
+        (
+            b"@media print{.b{color:#aabbcc}}",
+            b"@media print{.b{color:#abc}}",
+        ),
+        (b".a{transform-origin:0 0}", b".a{transform-origin:0 0}"),
+        (b".a{grid-template-columns:0 0}", b".a{grid-template-columns:0 0}"),
+        (b".a{background-size:0 0}", b".a{background-size:0 0}"),
+        (b".a{margin:0 0}", b".a{margin:0}"),
+        (b".a{padding:0 0 0 0 !important}", b".a{padding:0!important}"),
+        (b".a{font-family:'serif'}", b".a{font-family:'serif'}"),
+        (b".a{font:'inherit'}", b".a{font:'inherit'}"),
+        (b".a{font-family:'Figtree'}", b".a{font-family:Figtree}"),
+    ] {
+        assert_eq!(
+            css::replace(sheet, false),
+            minified,
+            "{:?}",
+            String::from_utf8_lossy(sheet)
+        );
+    }
+}

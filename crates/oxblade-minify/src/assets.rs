@@ -36,6 +36,7 @@ pub enum Served {
 
 /// Why an asset request isn't answered with a file.
 #[derive(Debug)]
+#[non_exhaustive]
 pub enum Refused {
     /// Nothing is served for this path: a missing file, one that escapes the storage directory, a
     /// directory, or a name without `.css` or `.js`. The answer is a 404 that names no path.

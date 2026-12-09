@@ -8,6 +8,7 @@ use crate::laravel::{MinifyConfig, assets};
 
 /// Why [`minify`] can't build a URL.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum MinifyError {
     /// `minify.assets_enabled` is off. PHP throws "Minify assets is disabled".
     AssetsDisabled,

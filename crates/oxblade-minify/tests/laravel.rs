@@ -314,14 +314,101 @@ async fn the_middleware_share_the_pipeline_of_their_request() {
     let collapsed = through((MinifyHtml, MinifyJavascript), newlines).await;
     let kept = through((MinifyJavascript, MinifyHtml), newlines).await;
 
+    // the JavaScript stage kept the line break `let` needs, and the HTML stage keeps it too: with
+    // a space instead, the script would stop being one
     assert_eq!(
         collapsed.text(),
-        "<html><head></head><body><script>let a=1 let b=2</script></body></html>"
+        "<html><head></head><body><script>let a=1\nlet b=2</script></body></html>"
     );
     // the stage after the HTML stage writes the line break PHP's DOM ends with
     assert_eq!(
         kept.text(),
         "<html><head></head><body><script>let a=1\nlet b=2</script></body></html>\n"
+    );
+}
+
+/// A body whose size hint says one byte and that holds a page: what a producer that miscounts
+/// sends.
+struct Lying(Option<Vec<u8>>);
+
+impl http_body::Body for Lying {
+    type Data = laravel::axum::body::Bytes;
+    type Error = std::convert::Infallible;
+
+    fn poll_frame(
+        self: std::pin::Pin<&mut Self>,
+        _: &mut std::task::Context<'_>,
+    ) -> std::task::Poll<Option<Result<http_body::Frame<Self::Data>, Self::Error>>> {
+        std::task::Poll::Ready(
+            self.get_mut()
+                .0
+                .take()
+                .map(|data| Ok(http_body::Frame::data(data.into()))),
+        )
+    }
+
+    fn size_hint(&self) -> http_body::SizeHint {
+        let mut hint = http_body::SizeHint::default();
+        hint.set_exact(1);
+        hint
+    }
+}
+
+async fn lying() -> Response {
+    Response::from_http(laravel::axum::http::Response::new(
+        laravel::axum::body::Body::new(Lying(Some(support::PAGE.to_vec()))),
+    ))
+}
+
+async fn marked_lying() -> Response {
+    let mut response = lying().await;
+    response.extensions_mut().insert(SkipMinify);
+    response
+}
+
+async fn with_trailers() -> Response {
+    use http_body_util::BodyExt as _;
+
+    let trailers = laravel::axum::body::Body::from(support::PAGE.to_vec())
+        .with_trailers(async { Some(Ok(laravel::axum::http::HeaderMap::new())) });
+
+    Response::from_http(laravel::axum::http::Response::new(
+        laravel::axum::body::Body::new(trailers),
+    ))
+}
+
+/// `guard.size-limits` (D14) and `SkipMinify` (D23): the body is read frame by frame and never
+/// past the limit, whatever its size hint says; a marked response isn't read at all; a response
+/// with trailers goes back as it was, since a minified body couldn't carry them.
+#[tokio::test]
+async fn a_body_is_read_only_as_far_as_the_limit_and_never_for_a_marked_response() {
+    let (_, builder) = application();
+    let app = builder
+        .with_env("MINIFY_MAX_RESPONSE_BYTES", "8")
+        .with_routing(|routes, _| {
+            routes.routes(|route| {
+                route.get("/lying", lying).middleware(ALL);
+                route.get("/marked", marked_lying).middleware(ALL);
+                route.get("/trailers", with_trailers).middleware(ALL);
+            });
+        })
+        .create();
+
+    let lying = app.get("/lying").await;
+    assert_eq!(
+        lying.text().as_bytes(),
+        support::PAGE,
+        "past the limit as it streams: as it is"
+    );
+
+    let marked = app.get("/marked").await;
+    assert_eq!(marked.text().as_bytes(), support::PAGE, "marked: as it is");
+
+    let trailers = app.get("/trailers").await;
+    assert_eq!(
+        trailers.text().as_bytes(),
+        support::PAGE,
+        "with trailers: as it was"
     );
 }
 

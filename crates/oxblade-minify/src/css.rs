@@ -557,6 +557,72 @@ fn custom_property_values(text: &[u8], open: &mut Open) -> Vec<bool> {
     values
 }
 
+/// Which bytes of a stylesheet are the value of a declaration: what follows the colon of a
+/// property inside a block, up to `;` or `}`. The colon of a selector is followed by a block, and
+/// isn't one.
+fn declaration_values(text: &[u8], open: &mut Open) -> Vec<bool> {
+    let mut values = vec![false; text.len()];
+    let mut cursor = 0;
+    let mut depth = 0usize;
+    // whether what came since the last `;`, `{` or `}` can still be a property's name
+    let mut name = true;
+    let mut in_value = false;
+
+    while cursor < text.len() {
+        if let Some(end) = open.unit_end(text, cursor) {
+            if in_value {
+                values[cursor..end].fill(true);
+            }
+
+            name = false;
+            cursor = end;
+            continue;
+        }
+
+        let byte = text[cursor];
+
+        if in_value {
+            values[cursor] = true;
+
+            match byte {
+                b';' => in_value = false,
+                b'{' => depth += 1,
+                b'}' => {
+                    depth = depth.saturating_sub(1);
+                    in_value = false;
+                }
+                _ => {}
+            }
+        } else {
+            match byte {
+                b'{' => {
+                    depth += 1;
+                    name = true;
+                }
+                b'}' | b';' => {
+                    depth = depth.saturating_sub(usize::from(byte == b'}'));
+                    name = true;
+                }
+                b':' if depth >= 1 && name && declaration_ends(text, cursor) => in_value = true,
+                _ if !is_ws(byte) && !is_ident(byte) => name = false,
+                _ => {}
+            }
+        }
+
+        cursor += 1;
+    }
+
+    values
+}
+
+/// Whether the declaration whose colon is at `colon` ends before the next block opens.
+fn declaration_ends(text: &[u8], colon: usize) -> bool {
+    text[colon + 1..]
+        .iter()
+        .find(|&&byte| matches!(byte, b';' | b'}' | b'{'))
+        .is_none_or(|&byte| byte != b'{')
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // Passes 3 to 6: numbers
 
@@ -588,10 +654,40 @@ fn pass_zero_units(text: &[u8]) -> Vec<u8> {
     })
 }
 
-/// `:(0\s+0|0\s+0\s+0\s+0)(?=[;\}]|\!important)`: `:0 0` and `:0 0 0 0` become `:0`.
+/// The properties whose two zeros are one: each takes the same value for both sides or both axes.
+/// In `transform-origin:0 0` and `grid-template-columns:0 0` the second zero is a value of its
+/// own, which PHP drops (D10).
+const ZERO_SHORTHANDS: [&[u8]; 19] = [
+    b"margin",
+    b"padding",
+    b"border-width",
+    b"border-spacing",
+    b"inset",
+    b"scroll-margin",
+    b"scroll-padding",
+    b"margin-inline",
+    b"margin-block",
+    b"padding-inline",
+    b"padding-block",
+    b"inset-inline",
+    b"inset-block",
+    b"scroll-margin-inline",
+    b"scroll-margin-block",
+    b"scroll-padding-inline",
+    b"scroll-padding-block",
+    b"border-inline-width",
+    b"border-block-width",
+];
+
+/// `:(0\s+0|0\s+0\s+0\s+0)(?=[;\}]|\!important)`: `:0 0` and `:0 0 0 0` become `:0` in a property
+/// whose zeros are one.
 fn pass_zero_shorthand(text: &[u8]) -> Vec<u8> {
-    outside_values(text, |text, at, out| {
-        if text[at] != b':' {
+    let mut open = Open::default();
+    let values = custom_property_values(text, &mut open);
+    let declarations = declaration_values(text, &mut open);
+
+    edit_text(text, Some(&values), &mut open, move |text, at, out| {
+        if text[at] != b':' || !zero_shorthand(text, at, &declarations) {
             return None;
         }
 
@@ -606,6 +702,29 @@ fn pass_zero_shorthand(text: &[u8]) -> Vec<u8> {
         out.extend_from_slice(b":0");
         Some(end - at)
     })
+}
+
+/// Whether the colon at `colon` starts the value of a property whose zeros are one.
+fn zero_shorthand(text: &[u8], colon: usize, declarations: &[bool]) -> bool {
+    if !declarations.get(colon + 1).is_some_and(|&inside| inside) {
+        return false;
+    }
+
+    let mut end = colon;
+
+    while end > 0 && is_ws(text[end - 1]) {
+        end -= 1;
+    }
+
+    let mut start = end;
+
+    while start > 0 && is_ident(text[start - 1]) {
+        start -= 1;
+    }
+
+    ZERO_SHORTHANDS
+        .iter()
+        .any(|property| eq_ci(&text[start..end], property))
 }
 
 /// Where `0`, whitespace, `0` ends when it starts at `at`.
@@ -675,6 +794,34 @@ fn pass_leading_zeros(text: &[u8]) -> Vec<u8> {
 // ---------------------------------------------------------------------------------------------------------------
 // Passes 7 and 8: quoted values
 
+/// The quoted words that mean something else without their quotes: the keywords every property
+/// takes and the generic font families. `'serif'` is a family called serif; `serif` is the browser's.
+const QUOTED_WORDS: [&[u8]; 19] = [
+    b"inherit",
+    b"initial",
+    b"unset",
+    b"revert",
+    b"revert-layer",
+    b"default",
+    b"none",
+    b"serif",
+    b"sans-serif",
+    b"monospace",
+    b"cursive",
+    b"fantasy",
+    b"system-ui",
+    b"ui-serif",
+    b"ui-sans-serif",
+    b"ui-monospace",
+    b"ui-rounded",
+    b"math",
+    b"emoji",
+];
+
+fn is_quoted_word(word: &[u8]) -> bool {
+    QUOTED_WORDS.iter().any(|known| eq_ci(word, known))
+}
+
 /// `(?<!content\:)(['"])([a-z_][a-z0-9\-_]*?)\2(?=[\s\{\}\];,])`: an identifier in quotes loses them,
 /// except after `content:` and, in the port, after `@charset`, in a `grid-template-areas` value and
 /// inside a custom property.
@@ -704,10 +851,12 @@ fn pass_unquote_strings(text: &[u8]) -> Vec<u8> {
             .get(end)
             .is_some_and(|&byte| is_ws(byte) || matches!(byte, b'{' | b'}' | b']' | b';' | b','));
 
+        // the port's guard: a quoted keyword keeps its quotes (D10)
         if is_quote(text[cursor])
             && identifier
             && followed
             && !values[cursor]
+            && !is_quoted_word(content)
             && !keeps_quotes(text, cursor, &mut kept)
         {
             out.extend_from_slice(content);
@@ -855,9 +1004,15 @@ fn quoted_url_at(text: &[u8], at: usize, open: &mut Open) -> Option<usize> {
 // Passes 9 to 11
 
 /// `(?<=[\s:,\-]\#)([a-f0-6]+)\1([a-f0-6]+)\2([a-f0-9]+)\3`: `#aabbcc` becomes `#abc`. PHP also rewrites
-/// longer runs, into colours that don't exist; the port leaves a run of eight digits or more as it is.
+/// longer runs, into colours that don't exist; the port leaves a run of eight digits or more as it is,
+/// and shortens a colour in the value of a declaration only: in a selector `#aabbcc` names an
+/// element (D10).
 fn pass_hex_colours(text: &[u8]) -> Vec<u8> {
-    outside_values(text, |text, at, out| {
+    let mut open = Open::default();
+    let values = custom_property_values(text, &mut open);
+    let declarations = declaration_values(text, &mut open);
+
+    edit_text(text, Some(&values), &mut open, move |text, at, out| {
         // the two-byte lookbehind: whitespace, `:`, `,` or `-`, then `#`
         let hash = at.checked_sub(1)?;
         let lead = before(text, hash)?;
@@ -865,6 +1020,7 @@ fn pass_hex_colours(text: &[u8]) -> Vec<u8> {
         if text[hash] != b'#'
             || !(is_ws(lead) || matches!(lead, b':' | b',' | b'-'))
             || !text[at].is_ascii_hexdigit()
+            || !declarations[hash]
         {
             return None;
         }

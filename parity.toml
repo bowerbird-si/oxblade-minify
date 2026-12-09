@@ -392,7 +392,7 @@ tests = [
 id = "route.read-error"
 upstream = "HttpConnectionHandler: a file that can't be read"
 status = "diverged"
-reason = "PHP sends an empty 200 for a file it can't read. The port answers 404 for a file it can't open and the framework's 500 for one that fails while it is read, and neither names the path (D21)."
+reason = "PHP answers 500 for a file it can't read. The port answers 404 for a file it can't open and the framework's 500 for one that fails while it is read, and neither names the path (D21)."
 tests = ["crates/oxblade-minify/tests/assets.rs::a_file_that_cannot_be_opened_is_not_found"]
 
 [[ability]]
@@ -648,6 +648,7 @@ reason = "A removed comment is transparent: the whitespace around it is decided 
 tests = [
   "crates/oxblade-minify/tests/html.rs::guards_hold",
   "crates/oxblade-minify/tests/html.rs::a_removed_comment_never_makes_text_into_markup",
+  "crates/oxblade-minify/tests/html.rs::the_page_keeps_its_boundaries",
   "crates/oxblade-minify/tests/document.rs::guards_hold",
   "conformance/fixtures/html.json#comment-inline",
   "conformance/fixtures/document.json#guard-comment-glue",
@@ -698,9 +699,11 @@ tests = [
 id = "guard.js-whitespace"
 upstream = "Javascript::replace whitespace around signs, dots and line breaks"
 status = "diverged"
-reason = "A line break stays where automatic semicolon insertion needs it, two + or - signs keep a space between them, and a dot after a number keeps its space: PHP's output changed what the script did (D7)."
+reason = "A line break stays where automatic semicolon insertion needs it, in the JavaScript stage and in the HTML stage's pass over a script; two + or - signs keep a space between them, a / keeps one before a regular expression; the empty statement a construct needs stays; a dot after a number keeps its space: PHP's output stopped being a script (D7)."
 tests = [
   "crates/oxblade-minify/tests/javascript.rs::guards_keep_the_script_running",
+  "crates/oxblade-minify/tests/javascript.rs::the_script_stays_a_script",
+  "crates/oxblade-minify/tests/javascript.rs::the_html_stage_keeps_the_line_breaks_a_script_needs",
   "conformance/fixtures/javascript.json#minus-minus",
 ]
 core = true
@@ -709,9 +712,10 @@ core = true
 id = "guard.js-literals"
 upstream = "Javascript::replace and insertSemicolon change template, string and regex literal contents"
 status = "diverged"
-reason = "Template text, strings and regular-expression literals are left as they are; only the code inside ${…} is minified (D8)."
+reason = "Template text, strings and regular-expression literals are left as they are; only the code inside ${…} is minified; a quoted number key keeps its quotes unless it spells its value (D8)."
 tests = [
   "crates/oxblade-minify/tests/javascript.rs::guards_keep_literals_intact",
+  "crates/oxblade-minify/tests/javascript.rs::the_script_stays_a_script",
   "conformance/fixtures/javascript.json#template-newline",
 ]
 core = true
@@ -730,9 +734,10 @@ tests = [
 id = "guard.css-strings"
 upstream = "CSS::replace rewrites strings and comments, unquotes url() and @charset values, and rewrites custom properties"
 status = "diverged"
-reason = "Strings, comments and custom property values are left as they are, url() loses its quotes only when the result is a valid URL token, and the quotes stay after @charset and in grid-template-areas (D10)."
+reason = "Strings, comments and custom property values are left as they are, url() loses its quotes only when the result is a valid URL token, the quotes stay after @charset, in grid-template-areas and around a keyword, a colour is shortened in the value of a declaration only, and zeros merge only in properties whose zeros are one (D10)."
 tests = [
   "crates/oxblade-minify/tests/css.rs::guards_keep_the_stylesheet_intact",
+  "crates/oxblade-minify/tests/css.rs::the_stylesheet_keeps_its_meaning",
   "conformance/fixtures/css.json#escaped-quote",
 ]
 core = true
@@ -752,10 +757,12 @@ tests = [
 id = "guard.integrity-headers"
 upstream = "Minifier::shouldProcessMinify minifies partial responses and responses with validators, digests or CSP hashes"
 status = "diverged"
-reason = "A response with a byte range, a validator, a digest, a trailer, a non-identity encoding, a Content-Security-Policy with script hashes, a Content-Disposition, or a content type that isn't HTML is sent as it is, as are bodyless and partial statuses (D12)."
+reason = "A response with a byte range, a validator, a digest, a trailer, a non-identity encoding, a Content-Security-Policy with script hashes or a policy that hashes them in a meta element, a Content-Disposition, or a content type that isn't text/html is sent as it is, as are bodyless and partial statuses (D12)."
 tests = [
   "crates/oxblade-minify/tests/http.rs::matches_php",
   "crates/oxblade-minify/tests/laravel.rs::responses_that_arent_pages_are_left_alone",
+  "crates/oxblade-minify/tests/response.rs::what_the_headers_refuse_is_refused",
+  "crates/oxblade-minify/tests/response.rs::what_the_status_refuses_is_refused",
   "conformance/fixtures/http.json#header-etag",
   "conformance/fixtures/http.json#header-content-type-plain",
 ]
@@ -767,6 +774,7 @@ status = "diverged"
 reason = "Work is bounded by two settings instead of by where a regular expression gives up: a body is minified up to minify.max_response_bytes and a file up to minify.max_asset_bytes, and anything larger is sent as it is (D14)."
 tests = [
   "crates/oxblade-minify/tests/laravel.rs::a_body_over_the_limit_is_sent_as_it_is",
+  "crates/oxblade-minify/tests/laravel.rs::a_body_is_read_only_as_far_as_the_limit_and_never_for_a_marked_response",
   "crates/oxblade-minify/tests/laravel.rs::an_asset_over_the_limit_is_sent_as_it_is",
 ]
 
@@ -811,7 +819,7 @@ core = true
 id = "guard.script-types"
 upstream = "MinifyJavascript minifies every script type, including JSON data blocks, modules and import maps"
 status = "diverged"
-reason = "Only a script with a JavaScript MIME type or no type is minified; a JSON block, an import map or a template is left as it is (D19)."
+reason = "Only a script with a JavaScript MIME type or no type is minified; a JSON block, an import map or a template is left as it is, whitespace-only content included (D19)."
 tests = [
   "crates/oxblade-minify/tests/document.rs::guards_hold",
   "crates/oxblade-minify/tests/document.rs::matches_php",

@@ -11,7 +11,7 @@
 //! - `minify.enabled` is off;
 //! - it carries `Content-Disposition` (a download), `Content-Range`, `Trailer`,
 //!   `Transfer-Encoding`, a `Content-Encoding` other than `identity`, a validator or a digest
-//!   (`ETag`, `Content-MD5`, `Content-Digest`, `Repr-Digest`, `Digest`), or a
+//!   (`ETag`, `Last-Modified`, `Content-MD5`, `Content-Digest`, `Repr-Digest`, `Digest`), or a
 //!   `Content-Security-Policy` with a hash of a script (D12);
 //! - its `Content-Type` is set and isn't `text/html`;
 //! - its body's size isn't known exactly or passes `minify.max_response_bytes`: a streamed or a
@@ -21,13 +21,18 @@
 //!   `ignore_minify => true` (D23);
 //! - its path matches a `minify.ignore` pattern.
 //!
-//! The body is read only after the size checks, and never past the limit. A body that can't be read
-//! becomes the framework's error.
+//! An opt-out and an ignored path are answered before the body is read. Otherwise the body is read
+//! frame by frame, and never past the limit, whatever its size hint says: a frame that goes past
+//! it, or isn't data but a trailer, ends the reading, and the response goes on with the frames that
+//! were read in front of the rest. A body that can't be read becomes the framework's error.
 
 use std::future::Future;
+use std::pin::Pin;
 use std::sync::{Arc, Mutex, PoisonError};
+use std::task::{Context, Poll};
 
 use http_body::Body as _;
+use http_body::Frame;
 use http_body_util::BodyExt as _;
 use laravel::http::{Middleware, Next, Request, Response};
 
@@ -138,6 +143,12 @@ async fn process(
 
     let (mut parts, body) = std::mem::take(response).into_http().into_parts();
 
+    // an opt-out and an ignored path are answered before the body is read
+    if parts.extensions.get::<SkipMinify>().is_some() || ignored(path, &config.ignore) {
+        *response = rebuilt(parts, body);
+        return Ok(());
+    }
+
     // the size has to be known exactly, and within the limit, before any of the body is read
     if !body
         .size_hint()
@@ -148,19 +159,55 @@ async fn process(
         return Ok(());
     }
 
-    let bytes = match body.collect().await {
-        Ok(collected) => collected.to_bytes(),
-        Err(error) => {
-            return Err(laravel::Error::msg(format!(
-                "the response body couldn't be read: {error}"
-            )));
-        }
+    let mut read = Read {
+        data: Vec::new(),
+        frame: None,
+        rest: Some(body),
     };
 
-    // an empty body, a response that opts out, an ignored path, or not a whole document
-    let opts_out = parts.extensions.get::<SkipMinify>().is_some();
+    while let Some(mut body) = read.rest.take() {
+        let frame = body.frame().await;
+        read.rest = Some(body);
 
-    if bytes.is_empty() || opts_out || ignored(path, &config.ignore) || !document::is_document(&bytes) {
+        match frame {
+            Some(Ok(frame)) => {
+                // a frame that isn't data is a trailer, which a minified body couldn't carry
+                let data = match frame.into_data() {
+                    Ok(data) => data,
+                    Err(frame) => {
+                        read.frame = Some(frame);
+                        break;
+                    }
+                };
+
+                let limit = usize::try_from(config.max_response_bytes).unwrap_or(usize::MAX);
+
+                if read.data.len().saturating_add(data.len()) > limit {
+                    read.frame = Some(Frame::data(data));
+                    break;
+                }
+
+                read.data.extend_from_slice(&data);
+            }
+            Some(Err(_)) => {
+                return Err(laravel::Error::msg("the response body couldn't be read"));
+            }
+            None => {
+                read.rest = None;
+            }
+        }
+    }
+
+    // read to its end: the bytes are the document. Otherwise the body goes back as it was
+    let bytes = (read.rest.is_none() && read.frame.is_none()).then(|| std::mem::take(&mut read.data));
+
+    let Some(bytes) = bytes else {
+        *response = rebuilt(parts, laravel::axum::body::Body::new(read));
+        return Ok(());
+    };
+
+    // an empty body, or not a whole document
+    if bytes.is_empty() || !document::is_document(&bytes) {
         *response = rebuilt(parts, laravel::axum::body::Body::from(bytes));
         return Ok(());
     }
@@ -191,6 +238,40 @@ async fn process(
 /// The response put together again, with another body.
 fn rebuilt(parts: laravel::axum::http::response::Parts, body: laravel::axum::body::Body) -> Response {
     Response::from_http(laravel::axum::http::Response::from_parts(parts, body))
+}
+
+/// A body read for minification, to be put back when the reading stopped before its end: the data
+/// read so far, the frame that stopped the reading, and the rest of the body.
+struct Read {
+    data: Vec<u8>,
+    frame: Option<Frame<laravel::axum::body::Bytes>>,
+    rest: Option<laravel::axum::body::Body>,
+}
+
+impl http_body::Body for Read {
+    type Data = laravel::axum::body::Bytes;
+    type Error = <laravel::axum::body::Body as http_body::Body>::Error;
+
+    fn poll_frame(
+        self: Pin<&mut Self>,
+        cx: &mut Context<'_>,
+    ) -> Poll<Option<Result<Frame<Self::Data>, Self::Error>>> {
+        let this = self.get_mut();
+
+        if !this.data.is_empty() {
+            let data = std::mem::take(&mut this.data);
+            return Poll::Ready(Some(Ok(Frame::data(laravel::axum::body::Bytes::from(data)))));
+        }
+
+        if let Some(frame) = this.frame.take() {
+            return Poll::Ready(Some(Ok(frame)));
+        }
+
+        match this.rest.as_mut() {
+            Some(rest) => Pin::new(rest).poll_frame(cx),
+            None => Poll::Ready(None),
+        }
+    }
 }
 
 /// Whether a path matches a `minify.ignore` pattern, as Laravel's `$request->is()` matches it: the

@@ -21,7 +21,7 @@ use std::borrow::Cow;
 use std::ops::Range;
 
 use crate::css;
-use crate::html::{self, Edit, Kind, Part, Tokens};
+use crate::html::{self, Edit, Kind, Part, Tokens, is_javascript};
 
 /// How the HTML stage decides whitespace between tags.
 pub use crate::html::Policy;
@@ -101,6 +101,7 @@ impl Default for Options {
 
 /// Why a response isn't minified.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Error {
     /// `minify.obfuscate` is on. PHP would pack every script with `eval`; the port doesn't obfuscate
     /// (D20), so the option is refused rather than ignored.
@@ -153,7 +154,7 @@ pub fn is_document(document: &[u8]) -> bool {
         (&b"</head"[..], true),
         (&b"<body"[..], true),
         (&b"</body"[..], true),
-        (&b"</html"[..], false),
+        (&b"</html"[..], true),
     ] {
         let Some(start) = (at..document.len()).find(|&at| starts_with(&document[at..], tag)) else {
             return false;
@@ -171,6 +172,26 @@ pub fn is_document(document: &[u8]) -> bool {
     }
 
     true
+}
+
+/// Whether the page carries a content security policy in a `meta` element that hashes its inline
+/// scripts or styles: minified bytes wouldn't match the hash, so the page goes as it is (D12).
+fn hashes_in_meta(body: &[u8]) -> bool {
+    const HASHES: [&[u8]; 3] = [b"'sha256-", b"'sha384-", b"'sha512-"];
+
+    let tokens = html::tokenize(body);
+
+    tokens.parts.iter().any(|part| {
+        html::attribute(body, &tokens, part, b"http-equiv")
+            .is_some_and(|value| eq(value, b"content-security-policy"))
+            && html::attribute(body, &tokens, part, b"content").is_some_and(|content| {
+                HASHES.iter().any(|hash| {
+                    content
+                        .windows(hash.len())
+                        .any(|window| window.eq_ignore_ascii_case(hash))
+                })
+            })
+    })
 }
 
 /// What the stages did to one response. The middleware of a request share one, as PHP's middleware
@@ -217,7 +238,7 @@ impl Pipeline {
         let mut html = Cow::Borrowed(body);
 
         if !self.started {
-            if !is_document(body) {
+            if !is_document(body) || hashes_in_meta(body) {
                 return Ok(body.to_vec());
             }
 
@@ -325,7 +346,11 @@ fn html_stage(body: &[u8], options: &Options, pipeline: &Pipeline) -> Vec<u8> {
 fn content_stage(body: &[u8], stage: Stage, options: &Options, pipeline: &mut Pipeline) -> Vec<u8> {
     let kind = usize::from(stage == Stage::Javascript);
     let tokens = html::tokenize(body);
-    let ignored = html::ignored_subtrees(body, &tokens);
+    // the marked subtrees by where they start: the elements come in document order, so one walk
+    // over both lists tells which element is inside one
+    let mut ignored = html::ignored_subtrees(body, &tokens);
+    ignored.sort_by_key(|range| range.start);
+    let mut next_ignored = 0;
     let mut edits = Vec::new();
     let mut seen = 0;
 
@@ -335,7 +360,16 @@ fn content_stage(body: &[u8], stage: Stage, options: &Options, pipeline: &mut Pi
         }
 
         // an element inside one marked `ignore--minify` is that element's content, and stays
-        let frozen = ignored.iter().any(|range| range.contains(&part.range.start));
+        while ignored
+            .get(next_ignored)
+            .is_some_and(|range| range.end <= part.range.start)
+        {
+            next_ignored += 1;
+        }
+
+        let frozen = ignored
+            .get(next_ignored)
+            .is_some_and(|range| range.start <= part.range.start);
 
         if let Some((range, text)) = content(&tokens, index, part).and_then(|content| {
             (!frozen)
@@ -429,66 +463,16 @@ fn minified(
     })
 }
 
-/// The MIME types HTML runs as JavaScript.
-const JAVASCRIPT: [&[u8]; 16] = [
-    b"application/ecmascript",
-    b"application/javascript",
-    b"application/x-ecmascript",
-    b"application/x-javascript",
-    b"text/ecmascript",
-    b"text/javascript",
-    b"text/javascript1.0",
-    b"text/javascript1.1",
-    b"text/javascript1.2",
-    b"text/javascript1.3",
-    b"text/javascript1.4",
-    b"text/javascript1.5",
-    b"text/jscript",
-    b"text/livescript",
-    b"text/x-ecmascript",
-    b"text/x-javascript",
-];
-
-/// Whether a `type` is a JavaScript MIME type, the way HTML decides whether to run a script: no
-/// type, `module`, one of the registered types, or a subtype that ends in `+javascript`.
-fn is_javascript(kind: &[u8]) -> bool {
-    let essence = kind.split(|&byte| byte == b';').next().unwrap_or_default();
-    let start = essence
-        .iter()
-        .position(|&byte| !is_ws(byte))
-        .unwrap_or(essence.len());
-    let end = essence
-        .iter()
-        .rposition(|&byte| !is_ws(byte))
-        .map_or(start, |at| at + 1);
-    let essence = &essence[start..end];
-    let subtype = essence
-        .iter()
-        .position(|&byte| byte == b'/')
-        .map_or(&[][..], |at| &essence[at + 1..]);
-
-    essence.is_empty()
-        || eq(essence, b"module")
-        || JAVASCRIPT.iter().any(|known| eq(essence, known))
-        || (subtype.len() >= 11 && subtype[subtype.len() - 11..].eq_ignore_ascii_case(b"+javascript"))
-}
-
 /// `Minifier::replaceDirectives`: from `<body` on, every directive is replaced and every kept one
-/// stays. The port starts at a real start tag and keeps the whole document (D15).
+/// stays. The port starts at the first real `<body` start tag, since the spelling inside a script's
+/// text isn't one, and keeps the whole document (D15). A page whose directives would grow it past
+/// the output budget is returned as it is, before it grows that far.
 fn replace_directives<'a>(html: &'a [u8], directives: &DirectiveReplacement) -> Cow<'a, [u8]> {
     if !directives.enabled || directives.directives.is_empty() {
         return Cow::Borrowed(html);
     }
 
-    // the first `<body` start tag, ASCII case-insensitive
-    let body = (0..html.len()).find(|&at| {
-        starts_with(&html[at..], b"<body")
-            && html
-                .get(at + 5)
-                .is_none_or(|&byte| is_ws(byte) || matches!(byte, b'/' | b'>'))
-    });
-
-    let Some(body) = body else {
+    let Some(body) = html::body_start(html) else {
         return Cow::Borrowed(html);
     };
 
@@ -504,7 +488,8 @@ fn replace_directives<'a>(html: &'a [u8], directives: &DirectiveReplacement) -> 
     let mut text = 0;
 
     for at in 0..source.len() {
-        if let Some(key) = keys.iter().find(|key| starts_with(&source[at..], key)) {
+        // a kept directive is matched as PHP's `str_replace` does, byte for byte
+        if let Some(key) = keys.iter().find(|key| source[at..].starts_with(key)) {
             if text < at {
                 pieces.push((text..at, false));
             }
@@ -518,6 +503,7 @@ fn replace_directives<'a>(html: &'a [u8], directives: &DirectiveReplacement) -> 
         pieces.push((text..source.len(), false));
     }
 
+    let limit = html.len().saturating_mul(OUTPUT_BUDGET);
     let mut out = Vec::with_capacity(html.len());
     out.extend_from_slice(&html[..body]);
 
@@ -525,13 +511,22 @@ fn replace_directives<'a>(html: &'a [u8], directives: &DirectiveReplacement) -> 
         let piece = if kept {
             source[range].to_vec()
         } else {
-            directives
+            let Some(text) = directives
                 .directives
                 .iter()
-                .fold(source[range].to_vec(), |text, (from, to)| {
-                    replace_all(&text, from.as_bytes(), to.as_bytes())
+                .try_fold(source[range].to_vec(), |text, (from, to)| {
+                    replace_all(&text, from.as_bytes(), to.as_bytes(), limit)
                 })
+            else {
+                return Cow::Borrowed(html);
+            };
+
+            text
         };
+
+        if out.len().saturating_add(piece.len()) > limit {
+            return Cow::Borrowed(html);
+        }
 
         out.extend_from_slice(&piece);
     }
@@ -539,13 +534,18 @@ fn replace_directives<'a>(html: &'a [u8], directives: &DirectiveReplacement) -> 
     Cow::Owned(out)
 }
 
-/// Replaces every `from` that doesn't overlap the one before it, as PHP's `str_replace`.
-fn replace_all(text: &[u8], from: &[u8], to: &[u8]) -> Vec<u8> {
+/// Replaces every `from` that doesn't overlap the one before it, as PHP's `str_replace`. `None`
+/// when the result would grow past `limit`.
+fn replace_all(text: &[u8], from: &[u8], to: &[u8], limit: usize) -> Option<Vec<u8>> {
     let mut out = Vec::with_capacity(text.len());
     let mut at = 0;
 
     while at < text.len() {
         if !from.is_empty() && starts_with(&text[at..], from) {
+            if out.len().saturating_add(to.len()) > limit {
+                return None;
+            }
+
             out.extend_from_slice(to);
             at += from.len();
         } else {
@@ -554,7 +554,7 @@ fn replace_all(text: &[u8], from: &[u8], to: &[u8]) -> Vec<u8> {
         }
     }
 
-    out
+    Some(out)
 }
 
 fn is_ws(byte: u8) -> bool {

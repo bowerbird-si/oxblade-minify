@@ -31,6 +31,6 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 - 1008 PHP fixtures, 450 of them seeded random corpora for the differential test of the minifiers and
   the HTML stage.
 - Bounds on the work: a response is minified up to `MINIFY_MAX_RESPONSE_BYTES`, an asset up to
-  `MINIFY_MAX_ASSET_BYTES`, no stage grows its input past four times its size, and a test that
-  compares the time two sizes take keeps every scanner linear on the inputs that once made it start
-  over.
+  `MINIFY_MAX_ASSET_BYTES`, a body is read frame by frame and never past the limit, no stage grows
+  its input past four times its size, and a test that compares the time two sizes take keeps every
+  scanner linear on the inputs that once made it start over.

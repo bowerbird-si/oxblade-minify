@@ -115,3 +115,62 @@ fn show_mismatches() {
         javascript::replace(input, case.flag("insert_semicolon"))
     });
 }
+
+/// Where PHP's expressions stop a script from being one, the port keeps the script: the line
+/// break a statement ends at, the empty statement a construct needs as its body, a quoted key that
+/// would change its value, and the space between a division and what would read as a comment.
+#[test]
+fn the_script_stays_a_script() {
+    for (script, minified) in [
+        (&b"let a = 1\nlet b = 2"[..], &b"let a=1\nlet b=2"[..]),
+        (b"a = b\nnew X()", b"a=b\nnew X()"),
+        (b"a = b\nc", b"a=b\nc"),
+        (b"var a = 1;\nvar b = 2;\n", b"var a=1;var b=2;"),
+        (b"function f(){ return\n42 }", b"function f(){return\n42}"),
+        (b"function f(){ return /* \n */ 42 }", b"function f(){return\n42}"),
+        (b"a / /re/.test(b)", b"a/ /re/.test(b)"),
+        (b"a / *b", b"a/ *b"),
+        (b"x = {'01': 42};", b"x={'01':42};"),
+        (b"x = {'1': 42};", b"x={1:42};"),
+        (b"function f(){ if(false); }", b"function f(){if(false);}"),
+        (b"function f(){ for(;;); }", b"function f(){for(;;);}"),
+        (b"try { g(); }", b"try{g()}"),
+    ] {
+        assert_eq!(
+            javascript::replace(script, false),
+            minified,
+            "{:?}",
+            String::from_utf8_lossy(script)
+        );
+    }
+}
+
+/// The HTML stage's pass over a script the JavaScript stage minified keeps the line breaks a
+/// statement ends at, where PHP's makes a space: `let a = 1\nlet b = 2` would stop being a script.
+#[test]
+fn the_html_stage_keeps_the_line_breaks_a_script_needs() {
+    for (script, collapsed) in [
+        (&b"let a = 1\nlet b = 2"[..], &b"let a = 1\nlet b = 2"[..]),
+        (b"function f(){ return\n42 }", b"function f(){ return\n42 }"),
+        (b"a = b\nnew X()", b"a = b\nnew X()"),
+        (b"a = 1;\n return /* \n */ 2\n", b"a = 1; return /*\n*/ 2"),
+        (b"var a = 1;\n  var b = 2;\n", b"var a = 1; var b = 2;"),
+        (b"var a = 1;\r\n\r\n  var b = 2;\n", b"var a = 1; var b = 2;"),
+        (b"x = `${ 1 +\n 2 }`\n", b"x = `${ 1 + 2}`"),
+    ] {
+        assert_eq!(
+            javascript::collapse_whitespace(script),
+            collapsed,
+            "{:?}",
+            String::from_utf8_lossy(script)
+        );
+    }
+
+    // through the default pipeline
+    let page = b"<html><head></head><body><script>let a = 1\nlet b = 2</script></body></html>";
+
+    assert_eq!(
+        oxblade_minify::document::minify(page, &oxblade_minify::document::Options::default()),
+        Ok(b"<html><head></head><body><script>let a=1\nlet b=2</script></body></html>".to_vec())
+    );
+}

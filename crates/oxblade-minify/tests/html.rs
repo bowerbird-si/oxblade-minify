@@ -407,3 +407,41 @@ fn the_text_of_a_title_and_of_a_frame_stays_as_it_is() {
         );
     }
 }
+
+/// Boundaries the first release gate found to differ from a browser's: an entity a removed
+/// comment would close, a `pre` an end tag of another name would close, a script a `<script` inside
+/// its own comment would end, and a data block the stage would touch.
+#[test]
+fn the_page_keeps_its_boundaries() {
+    for (page, minified) in [
+        (&b"<p>&am<!-- c -->p;</p>"[..], &b"<p>&amp;amp;</p>"[..]),
+        (b"<p></<!-- c -->b>x</p>", b"<p>&lt;/b>x</p>"),
+        (
+            b"<pre>one</listing>    two</pre>",
+            b"<pre>one</listing>    two</pre>",
+        ),
+        (
+            b"<script><!--<script>\n  x\n</script>\n  y\n</script>  z  ",
+            b"<script><!--<script>\n  x\n</script>\n  y\n</script>z",
+        ),
+        (
+            b"<script type=text/plain>   </script>",
+            b"<script type=text/plain>   </script>",
+        ),
+        (
+            b"<script type=text/plain>  a  b  </script>  ",
+            b"<script type=text/plain>  a  b  </script>",
+        ),
+        (
+            b"<script type=application/ld+json>  {\"a\": 1}  </script>",
+            b"<script type=application/ld+json>  {\"a\": 1}  </script>",
+        ),
+    ] {
+        assert_eq!(
+            html::replace(page, &Options::default()),
+            minified,
+            "{:?}",
+            String::from_utf8_lossy(page)
+        );
+    }
+}

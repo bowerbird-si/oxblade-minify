@@ -363,6 +363,8 @@ pub(crate) fn tokenize(html: &[u8]) -> Tokens {
         attributes: Vec::new(),
     };
     let mut cursor = 0;
+    // tags the document ends inside: each one's scan read to the end of the page
+    let mut unfinished = 0;
     // past the last `>` no tag can close, so a `<` there starts text that runs to the end: the
     // page isn't scanned again for a `>` at every `<`
     let last_gt = html.iter().rposition(|&byte| byte == b'>');
@@ -377,6 +379,20 @@ pub(crate) fn tokenize(html: &[u8]) -> Tokens {
         }
 
         if html[cursor] != b'<' || !token(html, cursor, &mut tokens, &mut cursor) {
+            // a second tag the document ends inside read to the end again, and a third one after
+            // it would too: the rest of the page stays as it is
+            if html[cursor] == b'<' {
+                unfinished += 1;
+
+                if unfinished > 1 {
+                    tokens.parts.push(Part {
+                        kind: Kind::Declaration,
+                        range: cursor..html.len(),
+                    });
+                    break;
+                }
+            }
+
             let end = cursor
                 + 1
                 + html[cursor + 1..]
@@ -510,6 +526,7 @@ fn token(html: &[u8], at: usize, tokens: &mut Tokens, cursor: &mut usize) -> boo
             let first_attribute = tokens.attributes.len();
 
             let Some(end) = attributes(html, name_end, tokens) else {
+                tokens.attributes.truncate(first_attribute);
                 return false;
             };
 
@@ -661,6 +678,10 @@ fn attributes(html: &[u8], mut at: usize, tokens: &mut Tokens) -> Option<usize> 
 /// Where the element whose content is raw text or RCDATA ends: the `<` of its end tag, or the end of
 /// the document when there is none.
 fn raw_text_end(html: &[u8], from: usize, name: &[u8]) -> usize {
+    if eq(name, b"script") {
+        return script_end(html, from);
+    }
+
     let mut at = from;
 
     while let Some(offset) = html[at..].iter().position(|&byte| byte == b'<') {
@@ -675,6 +696,67 @@ fn raw_text_end(html: &[u8], from: usize, name: &[u8]) -> usize {
                 .is_none_or(|&byte| is_ws(byte) || matches!(byte, b'/' | b'>'))
         {
             return start;
+        }
+
+        at = start + 1;
+    }
+
+    html.len()
+}
+
+/// Where a `script` element's content ends: the `<` of its end tag, as in a browser. A `<!--`
+/// inside the script changes nothing for `</script`, unless a `<script` inside that comment opened
+/// the element a second time: then `</script` only closes that, and the element runs on to the
+/// next one.
+fn script_end(html: &[u8], from: usize) -> usize {
+    let mut at = from;
+    // whether `<!--` opened a comment, and whether `<script` opened the element again inside it
+    let (mut comment, mut again) = (false, false);
+    let script = |at: usize| {
+        html.get(at..at + 6)
+            .is_some_and(|name| name.eq_ignore_ascii_case(b"script"))
+            && html
+                .get(at + 6)
+                .is_none_or(|&byte| is_ws(byte) || matches!(byte, b'/' | b'>'))
+    };
+
+    while let Some(offset) = html[at..]
+        .iter()
+        .position(|&byte| byte == b'<' || (comment && byte == b'-'))
+    {
+        let start = at + offset;
+
+        if html[start] == b'-' {
+            // `-->` and `--!>` close the comment
+            at = if matches!(html.get(start + 1..start + 3), Some(b"->" | b"!>")) {
+                comment = false;
+                again = false;
+                start + 3
+            } else {
+                start + 1
+            };
+            continue;
+        }
+
+        match html.get(start + 1) {
+            Some(b'/') if script(start + 2) => {
+                if again {
+                    again = false;
+                } else {
+                    return start;
+                }
+            }
+            Some(byte) if byte.is_ascii_alphabetic() => {
+                if comment && script(start + 1) {
+                    again = true;
+                }
+            }
+            Some(b'!') if html.get(start + 2..start + 4).is_some_and(|next| next == b"--") => {
+                comment = true;
+                at = start + 4;
+                continue;
+            }
+            _ => {}
         }
 
         at = start + 1;
@@ -790,15 +872,20 @@ impl<'a> View<'a> {
         // the content of `pre` and `listing` elements, and of an element marked `ignore--minify`,
         // which stays as it is
         let mut preserved: Vec<Range<usize>> = Vec::new();
-        let mut open: Vec<usize> = Vec::new();
+        // the content start of each open one, with its name: an end tag closes the innermost
+        // element of its own name, as in a browser, so `</listing>` leaves a `pre` open
+        let mut open: Vec<(&[u8], usize)> = Vec::new();
 
         for part in &tokens.parts {
             match &part.kind {
                 Kind::Start { name, .. } if is_any(tokens.name(html, name), &PRE_FORMATTED) => {
-                    open.push(part.range.end)
+                    open.push((tokens.name(html, name), part.range.end))
                 }
                 Kind::End { name, .. } if is_any(tokens.name(html, name), &PRE_FORMATTED) => {
-                    if let Some(start) = open.pop() {
+                    let name = tokens.name(html, name);
+                    let innermost = open.iter().rposition(|(open, _)| eq(open, name));
+
+                    if let Some(start) = innermost.map(|index| open.remove(index).1) {
                         preserved.push(start..part.range.start);
                     }
                 }
@@ -807,7 +894,7 @@ impl<'a> View<'a> {
         }
 
         preserved.extend(ignored_subtrees(html, tokens));
-        preserved.extend(open.into_iter().map(|start| start..html.len()));
+        preserved.extend(open.into_iter().map(|(_, start)| start..html.len()));
         preserved.retain(|range: &Range<usize>| !range.is_empty());
         preserved.sort_by_key(|range| range.start);
 
@@ -846,6 +933,16 @@ impl<'a> View<'a> {
                     let bytes = &html[part.range.clone()];
 
                     match content_of.take() {
+                        // a script that isn't JavaScript is a data block, which stays as it is (D19)
+                        Some(element)
+                            if eq(element, b"script")
+                                && !is_javascript(
+                                    start_attribute(html, tokens, index, b"type").unwrap_or_default(),
+                                ) =>
+                        {
+                            self.verbatim[index] = part.range.clone();
+                            Role::Preserved
+                        }
                         // `script` and `style` content: whitespace-only goes, the rest stays
                         Some(element) if eq(element, b"script") || eq(element, b"style") => {
                             self.edits[index] = edits
@@ -1039,6 +1136,108 @@ fn entity(byte: u8) -> &'static [u8] {
     if byte == b'<' { b"&lt;" } else { b"&amp;" }
 }
 
+/// In the text before a comment that went, the `<` or `&` that the text after it would turn into
+/// markup: where it is, to be written as an entity. A `<` opens a tag before a letter, `!`, `/`
+/// or `?`, and a `</` before a letter; an `&` opens an entity before a letter, a digit or `#`,
+/// and `&am` before `p;` makes one too.
+fn markup_start(text: &[u8], next: u8) -> Option<usize> {
+    match text.last()? {
+        b'<' if joins(b'<', next) => return Some(text.len() - 1),
+        b'/' if text.len() >= 2 && text[text.len() - 2] == b'<' && next.is_ascii_alphabetic() => {
+            return Some(text.len() - 2);
+        }
+        _ => {}
+    }
+
+    let run = text
+        .iter()
+        .rev()
+        .take_while(|&&byte| byte.is_ascii_alphanumeric() || byte == b'#')
+        .count();
+    let amp = text.len().checked_sub(run + 1).filter(|&amp| text[amp] == b'&')?;
+
+    (if run == 0 {
+        joins(b'&', next)
+    } else {
+        next.is_ascii_alphanumeric() || next == b';'
+    })
+    .then_some(amp)
+}
+
+/// The value of the attribute named `wanted` of a tag, ASCII case-insensitive.
+pub(crate) fn attribute<'a>(html: &'a [u8], tokens: &Tokens, part: &Part, wanted: &[u8]) -> Option<&'a [u8]> {
+    let attributes = match &part.kind {
+        Kind::Start { attributes, .. } | Kind::End { attributes, .. } => attributes,
+        _ => return None,
+    };
+
+    tokens.attributes[attributes.clone()]
+        .iter()
+        .find(|attribute| html[attribute.name.clone()].eq_ignore_ascii_case(wanted))
+        .and_then(|attribute| attribute.value.clone())
+        .map(|value| &html[value])
+}
+
+/// The value of an attribute of the start tag whose content is the token at `index`.
+fn start_attribute<'a>(html: &'a [u8], tokens: &'a Tokens, index: usize, wanted: &[u8]) -> Option<&'a [u8]> {
+    attribute(html, tokens, tokens.parts.get(index.checked_sub(1)?)?, wanted)
+}
+
+/// Where the first `<body` start tag starts.
+pub(crate) fn body_start(html: &[u8]) -> Option<usize> {
+    let tokens = tokenize(html);
+
+    tokens
+        .parts
+        .iter()
+        .find(|part| matches!(&part.kind, Kind::Start { name, .. } if eq(&html[name.clone()], b"body")))
+        .map(|part| part.range.start)
+}
+
+/// The MIME types a browser runs as JavaScript, besides `module` and the `+javascript` suffix.
+const JAVASCRIPT: [&[u8]; 16] = [
+    b"application/ecmascript",
+    b"application/javascript",
+    b"application/x-ecmascript",
+    b"application/x-javascript",
+    b"text/ecmascript",
+    b"text/javascript",
+    b"text/javascript1.0",
+    b"text/javascript1.1",
+    b"text/javascript1.2",
+    b"text/javascript1.3",
+    b"text/javascript1.4",
+    b"text/javascript1.5",
+    b"text/jscript",
+    b"text/livescript",
+    b"text/x-ecmascript",
+    b"text/x-javascript",
+];
+
+/// Whether a `script` element's `type` is one a browser runs as JavaScript: none, `module`, a
+/// JavaScript MIME type, or one with the `+javascript` suffix.
+pub(crate) fn is_javascript(kind: &[u8]) -> bool {
+    let essence = kind.split(|&byte| byte == b';').next().unwrap_or_default();
+    let start = essence
+        .iter()
+        .position(|&byte| !is_ws(byte))
+        .unwrap_or(essence.len());
+    let end = essence
+        .iter()
+        .rposition(|&byte| !is_ws(byte))
+        .map_or(start, |at| at + 1);
+    let essence = &essence[start..end];
+    let subtype = essence
+        .iter()
+        .position(|&byte| byte == b'/')
+        .map_or(&[][..], |at| &essence[at + 1..]);
+
+    essence.is_empty()
+        || eq(essence, b"module")
+        || JAVASCRIPT.iter().any(|known| eq(essence, known))
+        || (subtype.len() >= 11 && subtype[subtype.len() - 11..].eq_ignore_ascii_case(b"+javascript"))
+}
+
 /// The bytes PHP's `trim()` strips.
 fn trimmed(byte: u8) -> bool {
     matches!(byte, b' ' | b'\t' | b'\n' | b'\r' | 0 | 0x0b)
@@ -1067,10 +1266,10 @@ fn safe(view: &View<'_>) -> Vec<u8> {
     let mut out = Vec::with_capacity(view.html.len());
     // the tokens since the last one that renders, waiting for what comes next
     let mut pending: Vec<usize> = Vec::new();
-    // about the last byte written: whether it is a text's `<` or `&`, which text that follows
-    // directly could turn into markup, and whether it is the run a text ended with, which is the
-    // one space between it and the text that follows
-    let mut bare = false;
+    // the bytes the last text wrote: at their end can be a `<` or `&` that text written directly
+    // after them would turn into markup. Whether the last byte is the run a text ended with,
+    // which is the one space between it and the text that follows.
+    let mut tail: Range<usize> = 0..0;
     let mut spaced = false;
 
     for index in 0..view.tokens.parts.len() {
@@ -1079,17 +1278,16 @@ fn safe(view: &View<'_>) -> Vec<u8> {
             Role::Content | Role::Preserved => {
                 let written = out.len();
                 write_gap(view, &mut out, &mut pending, view.inline_at(index), spaced);
-                bare &= written == out.len();
-                spaced = if written == out.len() {
-                    spaced
-                } else {
-                    out.last() == Some(&b' ')
-                };
+
+                if written != out.len() {
+                    tail = 0..0;
+                    spaced = out.last() == Some(&b' ');
+                }
 
                 if view.roles[index] == Role::Preserved {
                     let preserved = view.verbatim[index].clone();
                     out.extend_from_slice(&view.html[preserved]);
-                    bare = false;
+                    tail = 0..0;
                     spaced = false;
                 } else if view.classes[index] == Class::Text {
                     let range = view.tokens.parts[index].range.clone();
@@ -1097,21 +1295,21 @@ fn safe(view: &View<'_>) -> Vec<u8> {
 
                     // a comment that went was all that separated the texts: as an entity the byte
                     // stays text, and a browser shows the same
-                    if let (true, Some(&left), Some(&next)) =
-                        (bare, out.last(), view.html.get(range.start + span.start))
-                        && span.start < span.end
-                        && joins(left, next)
+                    if let Some(&next) = view.html.get(range.start + span.start)
+                        && let Some(at) = markup_start(&out[tail.clone()], next)
                     {
-                        out.pop();
-                        out.extend_from_slice(entity(left));
+                        let at = tail.start + at;
+                        let byte = out[at];
+                        out.splice(at..at + 1, entity(byte).iter().copied());
                     }
 
+                    tail = out.len()..out.len();
                     view.write_text(&mut out, index, spaced && span.start < span.end);
-                    bare = out.last().is_some_and(|&byte| byte == b'<' || byte == b'&');
+                    tail.end = out.len();
                     spaced = out.last() == Some(&b' ');
                 } else {
                     view.write_token(&mut out, index);
-                    bare = false;
+                    tail = 0..0;
                     spaced = false;
                 }
             }
