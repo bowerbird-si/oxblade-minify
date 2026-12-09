@@ -12,7 +12,8 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
   byte wherever that output is right, and the script or stylesheet intact where PHP's isn't.
 - The HTML stage, `html::replace`: whitespace and comments as PHP's `MinifyHtml::replace` does them,
   byte for byte under `Policy::Php`, and by what renders under the port's default `Policy::Safe`.
-  `pre`, `textarea`, `xmp`, `listing` and `plaintext` content and attribute values stay as they are.
+  `pre`, `textarea`, `xmp`, `listing` and `plaintext` content and attribute values stay as they are,
+  a comment ends where a browser ends it, and a removed comment never turns text into markup.
 - The document pipeline, `document::minify`: the three stages of PHP's middleware over one response,
   in every registration order, with directive replacement. `minify.obfuscate` is refused: JavaScript
   obfuscation isn't ported.
@@ -30,5 +31,6 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 - 1008 PHP fixtures, 450 of them seeded random corpora for the differential test of the minifiers and
   the HTML stage.
 - Bounds on the work: a response is minified up to `MINIFY_MAX_RESPONSE_BYTES`, an asset up to
-  `MINIFY_MAX_ASSET_BYTES`, no stage grows its input past four times its size, and a timing test
-  keeps every scanner linear on the inputs that once made it start over.
+  `MINIFY_MAX_ASSET_BYTES`, no stage grows its input past four times its size, and a test that
+  compares the time two sizes take keeps every scanner linear on the inputs that once made it start
+  over.

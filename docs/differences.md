@@ -1,6 +1,6 @@
 # Differences from PHP
 
-Where the port's output differs from fahlisaputra/laravel-minify, why, and what to do about it. Each difference has a test and a `diverged` row in [`parity.toml`](https://github.com/bowerbird-si/oxblade-minify/blob/main/parity.toml), and a number from D1 to D23 in `design/PLAN.md`.
+Where the port's output differs from fahlisaputra/laravel-minify, why, and what to do about it. Each difference has a test and a `diverged` row in [`parity.toml`](https://github.com/bowerbird-si/oxblade-minify/blob/main/parity.toml), and a number from D1 to D24 in `design/PLAN.md`.
 
 PHP is the oracle: the tests compare the port with fixtures that the PHP package itself generates in a pinned environment. The port matches PHP byte for byte wherever PHP's output is right. It differs on purpose where PHP damages a page, and where Laravel for Rust can't match Composer.
 
@@ -16,10 +16,11 @@ If a page relied on one of those rewrites, make it explicitly: write `&eacute;` 
 
 - `guard.pre-textarea` (D2): PHP collapses whitespace inside `pre`, `textarea`, `xmp`, `listing` and `plaintext`, where it is content. The port copies it.
 - `guard.attribute-values` (D11): PHP collapses whitespace runs inside attribute values. The port never changes one.
-- `guard.comment-glue` (D3): PHP removes the whitespace around a comment with the comment, so `Hello <!-- note --> world` becomes `Helloworld`. The port decides that whitespace by what is on either side of the comment.
+- `guard.comment-glue` (D3): PHP removes the whitespace around a comment with the comment, so `Hello <!-- note --> world` becomes `Helloworld`, and turns text into markup: `<<!-- c -->b>` becomes a `b` element and `&<!-- c -->amp;` the entity `&amp;`. The port decides that whitespace by what is on either side of the comment, and writes a text `<` or `&` that a removed comment separated from the text after it as `&lt;` or `&amp;`, which shows the same.
+- `guard.comment-end` (D24): PHP ends a comment at `-->` only. From a comment that ends at `--!>` its expression runs on to the next `-->` and takes the text between with the comment. The port ends a comment as a browser does.
 - `guard.kept-comments` (D22): PHP's whitespace around a kept comment depends on what precedes it, and a conditional comment loses its inner runs. The port leaves a kept comment as it is.
 
-**Action needed.** `guard.inline-whitespace` (D17): PHP removes whitespace between inline elements and at their inner edges. Two links written on separate lines end up glued, and `<a> Home </a>` between two words loses its spaces. The port keeps one space wherever inline content is separated. If a stylesheet relied on the glued result, put the elements on one line in the template, or wrap them in a flex container. For PHP's bytes from a direct call, use `html::Options { policy: Policy::Php, .. }`.
+**Action needed.** `guard.inline-whitespace` (D17): PHP removes whitespace between inline elements and at their inner edges. Two links written on separate lines end up glued, and `<a> Home </a>` between two words loses its spaces. The port keeps one space wherever inline content is separated. If a stylesheet relied on the glued result, put the elements on one line in the template, or wrap them in a flex container. For PHP's bytes from a direct call, use `html::Options { policy: Policy::Php, .. }`. A page with a vertical tab, which isn't whitespace to a browser, keeps its markup under the default policy, as does the text of a `title`, `iframe`, `noembed` and `noframes` element.
 
 ## Scripts and stylesheets
 

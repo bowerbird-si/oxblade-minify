@@ -190,11 +190,15 @@ fuzz/             separate workspace: libFuzzer targets with committed seed corp
 
 ### 3.4 HTML stage (`html.rs`)
 
-**Tokenizer.** Text; start tag (attribute values may contain `>`); end tag; comment (`<!--` to
-`-->`); doctype and other `<!…>` and `<?…>` constructs; raw text (`script`, `style`, `xmp`,
+**Tokenizer.** Text; start tag (attribute values may contain `>`; a `>` where a value should be
+ends the tag, and an `=` where an attribute starts is part of its name, as in a browser); end tag;
+comment (ended as a
+browser ends it: `<!-->` and `<!--->` are whole comments, any other ends at `-->` or `--!>`);
+doctype and other `<!…>` and `<?…>` constructs; raw text (`script`, `style`, `xmp`,
 `iframe`, `noembed`, `noframes`, until the matching end tag); RCDATA (`title`, `textarea`);
-`plaintext` to the end of the input. Anything the tokenizer can't end (no `>` before the end of
-the input) is copied unchanged. An element with the attribute `ignore--minify` keeps its whole
+`plaintext` to the end of the input. A construct the tokenizer can't end (no `>` before the end
+of the input) is text, as it is to a browser, which shows none of it. An element with the
+attribute `ignore--minify` keeps its whole
 subtree as it is, whatever the element (an addition: PHP honours the attribute on `script` and
 `style` only), which is the way out for `white-space: pre` content. The content runs to the end
 tag that closes the element, or to the end of the page; at most 64 marked elements are open at
@@ -220,20 +224,33 @@ stylesheet's block and inline model, and collapses to one space everywhere else.
 keeps one space and `<a> x </a>` keeps its spaces, where PHP removes them (D17), and
 `</div>\n<div>`, `<p>\n text` and `text\n</p>` lose their whitespace as in PHP.
 
+The text of a `title`, `iframe`, `noembed` and `noframes` element stays as it is under the safe
+policy. Inside `svg` and `math` a browser reads a `title` as markup, whose attribute values must
+not change, and the tokenizer can't tell that `title` from the HTML one; the text of the other three
+a browser shows to none. PHP's policy collapses the whitespace there, as PHP does.
+
 *PHP.* The rules of section 2.6, including the `/` rule for start tags and the `img` and `input`
 dummy end tags. `Policy::Php` selects it. It is what the differential corpus
 and the `html.json` fixtures test, and it is available to anyone who wants PHP's exact bytes.
 
 **Comments.** With `remove_comments` (the default) a comment is transparent: the runs on its two
 sides are decided as one run between its neighbours, and that never glues two inline parts (D3) in
-either policy. Conditional comments (`<!--[if …`) and, when `remove_comments` is false, all comments
+either policy. A removed comment never makes text into markup either: a text `<` or `&` that it
+separated from the text after it is written as `&lt;` or `&amp;`, which shows the same, where PHP
+would turn `<<!-- c -->b>` into a `b` element and `&<!-- c -->amp;` into `&`. Conditional comments
+(`<!--[if …`) and, when `remove_comments` is false, all comments
 are kept. The safe policy treats them as invisible tokens decided by their neighbours and leaves
 them as they are; PHP's policy gives PHP's result (D22).
 
 **Other rules, both policies.** Whitespace runs inside a start tag collapse to one space outside
 quoted values (D11); `&nbsp;&nbsp;` followed by neither whitespace nor `<` becomes `&nbsp; ` in
-text; the document is trimmed. The safe policy never applies a rule to a `<` or `>` that is text;
-PHP's policy follows the expressions there too.
+text under PHP's policy; the document is trimmed, never inside the content of an element it stops
+in. The safe policy never applies a rule to a `<` or
+`>` that is text; PHP's policy follows the expressions there too. Whitespace is what PHP's
+expressions read, the six characters PCRE's `\s` matches. The vertical tab among them is not
+whitespace to a browser, which reads `<p\x0bclass=x>` as an element named `p\x0bclass` and closes a
+`head` at it: under the safe policy a page that contains one keeps its markup as it is, with only
+the CSS and JavaScript stages' changes; PHP's policy reads it as whitespace, as PHP does.
 
 ### 3.5 Document pipeline (`document.rs`)
 
@@ -382,7 +399,7 @@ Each is a `diverged` row in `parity.toml` and a line in the README's "Difference
 | --- | --- | --- |
 | D1 | Parses and serializes with libxml2 (2.3) | Copies every byte it doesn't minify; byte parity only for documents that round-trip through that DOM unchanged |
 | D2 | Collapses whitespace in `pre`, `textarea`, `xmp`, `plaintext`, `listing` | Their text is copied byte for byte |
-| D3 | Comment removal glues inline parts: `Helloworld` | A removed comment is transparent and never costs a space between inline parts |
+| D3 | Comment removal glues inline parts: `Helloworld`, and turns text into markup: `<<!-- c -->b>` becomes a `b` element | A removed comment is transparent: it never costs a space between inline parts and never makes text into markup |
 | D4 | Collapses whitespace inside skipped LD+JSON scripts (Laravel 11+ order) | LD+JSON scripts are never touched, matched ASCII case-insensitively |
 | D5 | Rewrites literals in already-minified scripts and styles: `'a  b'` becomes `'a b'` | Whitespace collapses outside literals only |
 | D6 | Restores an ignored script only when an ignored style exists | `ignore--minify` scripts are kept byte for byte |
@@ -403,6 +420,7 @@ Each is a `diverged` row in `parity.toml` and a line in the README's "Difference
 | D21 | Platform: Composer discovery; `minify.assets` route name; bare `/_minify` is a 500; `minify()` checks existence only; a read failure sends an empty 200; `@` and `+` stay literal in generated URLs; a dot segment stays `..` in a URL | Explicit provider; URLs from the handler; bare prefix is a 404; `minify()` checks that the route would serve the file; a file that can't be opened is a 404 and one that fails while it is read a 500; URLs use the framework's escaping, which writes a dot segment as `%2E%2E` |
 | D22 | Whitespace around kept comments depends on what precedes them; conditional comments lose their inner runs | Safe policy: comments are invisible tokens decided by their neighbours and left as they are; PHP policy: PHP's rules |
 | D23 | The view data `ignore_minify => true` makes every middleware skip the response | A `SkipMinify` response extension does. Laravel for Rust gives a package no way to read a response's view data: `RenderedView` isn't re-exported, and `laravel-rust-http` can't be a dependency because its library is named `laravel`. The marker is present or absent, where PHP's flag is a strict boolean |
+| D24 | Ends a comment at `-->` only: from `<!-- a --!>` its expression runs on to the next `-->` and takes the text between with the comment | A comment ends where a browser ends it, at `-->` or at `--!>`, under both policies |
 
 Not differences: the order dependence of the three middleware (kept), the asset route's status
 codes and headers, the helper's URL shape, `insert_semicolon` for served files.

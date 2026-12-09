@@ -125,7 +125,7 @@ fn a_marked_element_keeps_its_subtree() {
     );
     assert_eq!(
         html::replace(b"<p> a  b </p><div ignore--minify>  c  d  ", &Options::default()),
-        b"<p>a b</p><div ignore--minify>  c  d"
+        b"<p>a b</p><div ignore--minify>  c  d  "
     );
 
     // an element that never has an end tag has no content to keep
@@ -211,4 +211,199 @@ fn inputs_that_stop_inside_a_construct_are_minified() {
 #[ignore = "prints, doesn't check"]
 fn show_mismatches() {
     common::print_mismatches("html", "html", |case, input| html::replace(input, &options(case)));
+}
+
+/// `guard.comment-glue` (D3), the other side of a removed comment: PHP's removal makes text into
+/// markup. It turns `<<!-- c -->b>` into a `b` element and `&<!-- c -->amp;` into the entity
+/// `&amp;`, where a browser showed the text of the original. Under both policies the port writes the
+/// byte as an entity, which shows the same. One space stays where the comment separated text,
+/// whichever side of the comment it was on.
+#[test]
+fn a_removed_comment_never_makes_text_into_markup() {
+    for (page, minified) in [
+        (&b"<p><<!-- c -->b>x</p>"[..], &b"<p>&lt;b>x</p>"[..]),
+        (b"<p><<!-- c -->/b>x</p>", b"<p>&lt;/b>x</p>"),
+        (b"<p><<!-- c -->!x></p>", b"<p>&lt;!x></p>"),
+        (b"<p><<!-- c -->?x></p>", b"<p>&lt;?x></p>"),
+        (b"<p>&<!-- c -->amp;x</p>", b"<p>&amp;amp;x</p>"),
+        (b"<p>&<!-- c -->#65;x</p>", b"<p>&amp;#65;x</p>"),
+        // the text after it can't open a tag; an `&` before text is always written as an entity,
+        // since the text could have made one
+        (b"<p><<!-- c --><x</p>", b"<p><<x</p>"),
+        (b"<p>&<!-- c -->x</p>", b"<p>&amp;x</p>"),
+        // a space separated them: one stays
+        (b"<p>a <  <!-- c -->  b</p>", b"<p>a < b</p>"),
+        (b"<p>a & <!-- c --> amp; b</p>", b"<p>a & amp; b</p>"),
+        (b"<p>a <!-- c --><!-- d --> b</p>", b"<p>a b</p>"),
+        (b"<p>a<!-- c --> <!-- d -->b</p>", b"<p>a b</p>"),
+        (b"<p>a<!-- c -->\n<b>x</b></p>", b"<p>a <b>x</b></p>"),
+        // none did, and none appears
+        (b"<p>a<!-- c -->b</p>", b"<p>ab</p>"),
+        (b"<p>a</p>\n<!-- c -->\n<p>b</p>", b"<p>a</p><p>b</p>"),
+    ] {
+        for policy in [Policy::Safe, Policy::Php] {
+            assert_eq!(
+                html::replace(
+                    page,
+                    &Options {
+                        policy,
+                        remove_comments: true
+                    }
+                ),
+                minified,
+                "{policy:?}: {:?}",
+                String::from_utf8_lossy(page)
+            );
+        }
+    }
+
+    // a comment that stays separates them as before
+    assert_eq!(
+        html::replace(
+            b"<p><<!-- c -->b>x</p>",
+            &Options {
+                remove_comments: false,
+                ..Options::default()
+            }
+        ),
+        b"<p><<!-- c -->b>x</p>"
+    );
+}
+
+/// `guard.comment-end` (D24): PHP's expression ends a comment at `-->` only, so from a comment a
+/// browser ends at `--!>` it runs on to the next `-->` and takes the text between with the comment.
+/// The port ends a comment as a browser does, under both policies: the text stays.
+#[test]
+fn a_comment_ends_where_a_browser_ends_it() {
+    for policy in [Policy::Safe, Policy::Php] {
+        let options = Options {
+            policy,
+            remove_comments: true,
+        };
+
+        // PHP: the two comments and ` kept ` go
+        assert_eq!(
+            html::replace(b"<p><!-- a --!> kept <!-- b --></p>", &options),
+            if policy == Policy::Safe {
+                &b"<p>kept</p>"[..]
+            } else {
+                &b"<p><!-- a --!>kept</p>"[..]
+            },
+            "{policy:?}"
+        );
+        // under PHP's policy the comment stays, as PHP leaves it
+        assert_eq!(
+            html::replace(b"<p><!-- a --!>x</p>", &options),
+            if policy == Policy::Safe {
+                &b"<p>x</p>"[..]
+            } else {
+                &b"<p><!-- a --!>x</p>"[..]
+            },
+            "{policy:?}"
+        );
+        // `<!-->` and `<!--->` are whole comments, for PHP as for a browser
+        assert_eq!(
+            html::replace(b"<p><!-->a<!----->b</p>", &options),
+            b"<p>ab</p>",
+            "{policy:?}"
+        );
+    }
+}
+
+/// The content a page stops in is content to the end: the page isn't trimmed inside a `pre`, a
+/// `textarea` or a script. PHP trims it (D2).
+#[test]
+fn the_content_a_page_stops_in_is_trimmed_nowhere() {
+    for policy in [Policy::Safe, Policy::Php] {
+        let options = Options {
+            policy,
+            remove_comments: true,
+        };
+
+        for (page, minified) in [
+            (&b"<pre>  a  "[..], &b"<pre>  a  "[..]),
+            (b"<textarea>  a  ", b"<textarea>  a  "),
+            (b"<script>var a;  ", b"<script>var a;  "),
+            // a page that ends as pages do is trimmed
+            (b"<p>  a  </p>  \n", b"<p>a</p>"),
+        ] {
+            assert_eq!(
+                html::replace(page, &options),
+                minified,
+                "{policy:?}: {:?}",
+                String::from_utf8_lossy(page)
+            );
+        }
+    }
+}
+
+/// A vertical tab is whitespace to PHP's expressions and not to a browser, which reads
+/// `<p\x0bclass=x>` as an element named `p\x0bclass`. The safe policy decides whitespace by what a
+/// browser shows, so a page that has one keeps its markup; PHP's policy reads it as PHP does.
+#[test]
+fn a_vertical_tab_leaves_the_markup_as_it_is() {
+    let page = b"<p>a\x0bb</p>\n<p\x0bclass=x>c</p>\n";
+
+    assert_eq!(html::replace(page, &Options::default()), page);
+    assert_eq!(
+        html::replace(
+            page,
+            &Options {
+                policy: Policy::Php,
+                ..Options::default()
+            }
+        ),
+        &b"<p>a b</p><p class=x>c</p>"[..]
+    );
+
+    // the other stages still run
+    let document = b"<!DOCTYPE html><html><head><style>a {\n  color: red\n}</style></head><body><p>a\x0bb</p><script>var  a  =  1;</script></body></html>";
+
+    assert_eq!(
+        oxblade_minify::document::minify(document, &oxblade_minify::document::Options::default()),
+        Ok(b"<!DOCTYPE html><html><head><style>a{color:red}</style></head><body><p>a\x0bb</p><script>var a=1;</script></body></html>".to_vec())
+    );
+}
+
+/// Under the default policy the text of a `title`, an `iframe`, a `noembed` and a `noframes` element
+/// stays as it is: inside `svg` and `math` a browser reads a `title` as markup, whose attribute
+/// values must not change, and it shows the text of the other three to none. PHP's policy collapses
+/// the whitespace there, as PHP does.
+#[test]
+fn the_text_of_a_title_and_of_a_frame_stays_as_it_is() {
+    for page in [
+        &b"<title>  a  b  </title>"[..],
+        b"<iframe>  a  b  </iframe>",
+        b"<noembed>  a  b  </noembed>",
+        b"<noframes>  a  b  </noframes>",
+        b"<svg><title>  a  <b href=\"x  y\">  </b>  </title></svg>",
+        b"<math><title>a &amp; b</titlex>",
+    ] {
+        assert_eq!(
+            html::replace(page, &Options::default()),
+            page,
+            "{:?}",
+            String::from_utf8_lossy(page)
+        );
+    }
+
+    for (page, minified) in [
+        (&b"<title>  a  b  </title>"[..], &b"<title>a b</title>"[..]),
+        (b"<iframe>  a  b  </iframe>", b"<iframe>a b</iframe>"),
+        (b"<noembed>  a  b  </noembed>", b"<noembed>a b</noembed>"),
+        (b"<noframes>  a  b  </noframes>", b"<noframes>a b</noframes>"),
+    ] {
+        assert_eq!(
+            html::replace(
+                page,
+                &Options {
+                    policy: Policy::Php,
+                    ..Options::default()
+                }
+            ),
+            minified,
+            "{:?}",
+            String::from_utf8_lossy(page)
+        );
+    }
 }

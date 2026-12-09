@@ -34,7 +34,7 @@ level = "full"
 verified = 2026-12-09
 
 # One row per upstream ability. The plan is design/PLAN.md: its section 4 lists the deliberate
-# differences D1 to D23, the rows whose id starts with `guard.` are those guards, and the rows
+# differences D1 to D24, the rows whose id starts with `guard.` are those guards, and the rows
 # marked D20 are the obfuscation the port leaves out (decision 0005).
 
 # ---- Middleware ----------------------------------------------------------------------------------
@@ -644,14 +644,24 @@ core = true
 id = "guard.comment-glue"
 upstream = "MinifyHtml::removeComment removes the whitespace around a comment"
 status = "diverged"
-reason = "A removed comment is transparent: the whitespace around it is decided by what is on either side, and never glues two inline parts into one word (D3)."
+reason = "A removed comment is transparent: the whitespace around it is decided by what is on either side, it never glues two inline parts into one word, and it never makes text into markup: a text < or & it separated from the text after it is written as an entity (D3)."
 tests = [
   "crates/oxblade-minify/tests/html.rs::guards_hold",
+  "crates/oxblade-minify/tests/html.rs::a_removed_comment_never_makes_text_into_markup",
   "crates/oxblade-minify/tests/document.rs::guards_hold",
   "conformance/fixtures/html.json#comment-inline",
   "conformance/fixtures/document.json#guard-comment-glue",
 ]
 core = true
+
+[[ability]]
+id = "guard.comment-end"
+upstream = "MinifyHtml::removeComment ends a comment at --> only"
+status = "diverged"
+reason = "A comment ends where a browser ends it, at --> or at --!>. PHP's expression runs from a --!> on to the next --> and takes the text between with the comment (D24)."
+tests = [
+  "crates/oxblade-minify/tests/html.rs::a_comment_ends_where_a_browser_ends_it",
+]
 
 [[ability]]
 id = "guard.ld-json"
@@ -775,10 +785,12 @@ tests = [
 id = "guard.inline-whitespace"
 upstream = "MinifyHtml::replace removes whitespace between inline elements and at the inner edges of inline elements"
 status = "diverged"
-reason = "Under the default policy a run between two inline parts stays as one space, so </a> <a> keeps its space and <a> x </a> keeps its text. HtmlOptions::php_whitespace() gives PHP's bytes (D17)."
+reason = "Under the default policy a run between two inline parts stays as one space, so </a> <a> keeps its space and <a> x </a> keeps its text, and a page with a vertical tab, which isn't whitespace to a browser, keeps its markup, as does the text of a title, iframe, noembed and noframes element. HtmlOptions::php_whitespace() gives PHP's bytes (D17)."
 tests = [
   "crates/oxblade-minify/tests/html.rs::guards_hold",
   "crates/oxblade-minify/tests/html.rs::the_safe_policy_trims_a_blocks_text_at_its_edges",
+  "crates/oxblade-minify/tests/html.rs::a_vertical_tab_leaves_the_markup_as_it_is",
+  "crates/oxblade-minify/tests/html.rs::the_text_of_a_title_and_of_a_frame_stays_as_it_is",
   "crates/oxblade-minify/tests/document.rs::guards_hold",
   "conformance/fixtures/html.json#guard-inline-space",
 ]

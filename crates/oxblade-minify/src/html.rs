@@ -11,11 +11,13 @@
 //!
 //! Both leave what PHP damages alone (`design/PLAN.md`, section 4):
 //!
-//! - the content of `pre`, `listing`, `textarea`, `xmp` and `plaintext`, and attribute values (D2, D11);
+//! - the content of `pre`, `listing`, `textarea`, `xmp` and `plaintext`, and attribute values (D2, D11),
+//!   to the end of a page that stops inside the element;
 //! - the content of `script` and `style` elements: only whitespace-only content goes (D4, D5, D6, D19).
 //!   [`crate::document`] hands the stage what the CSS and JavaScript stages made of it;
-//! - a removed comment never glues two words or two inline elements (D3), and the whitespace around a
-//!   kept one is decided as if the comment weren't there (D22).
+//! - a removed comment never glues two words or two inline elements and never turns the text next
+//!   to it into markup (D3), a comment ends where a browser ends it (D24), and the whitespace
+//!   around a kept one is decided as if the comment weren't there (D22).
 //! - the content of an element marked `ignore--minify`, whatever the element: its whole subtree stays
 //!   as it is, to the end tag that closes it or to the end of the page. PHP honours the attribute on
 //!   `script` and `style` only.
@@ -29,6 +31,8 @@ use std::ops::Range;
 pub enum Policy {
     /// The port's rule. Whitespace stays as one space where it separates inline content: around text,
     /// around inline elements and at their inner edges. It goes everywhere else, whatever its length.
+    /// The text of a `title`, `iframe`, `noembed` and `noframes` element stays as it is, and so does
+    /// the markup of a page that contains a vertical tab, which isn't whitespace to a browser.
     #[default]
     Safe,
     /// PHP's ten expressions, expression by expression.
@@ -93,12 +97,40 @@ pub(crate) fn run(html: &[u8], options: &Options, tokens: &Tokens, edits: &[Edit
     let mut edits = edits.iter().collect::<Vec<_>>();
     edits.sort_by_key(|edit| edit.range.start);
 
-    let view = View::new(html, tokens, &edits, options.remove_comments);
+    // a browser doesn't read a vertical tab as whitespace, as PHP's expressions do: under the port's
+    // policy a page that has one keeps its markup, and only the other stages' content changes
+    if options.policy == Policy::Safe && html.contains(&0x0b) {
+        return splice(html, edits);
+    }
+
+    let view = View::new(
+        html,
+        tokens,
+        &edits,
+        options.remove_comments,
+        options.policy == Policy::Safe,
+    );
 
     match options.policy {
         Policy::Safe => safe(&view),
         Policy::Php => php(&view, options.remove_comments),
     }
+}
+
+/// `html` with each range replaced by its edit's text.
+pub(crate) fn splice<'a>(html: &[u8], edits: impl IntoIterator<Item = &'a Edit>) -> Vec<u8> {
+    let mut out = Vec::with_capacity(html.len());
+    let mut at = 0;
+
+    for edit in edits {
+        out.extend_from_slice(&html[at..edit.range.start]);
+        out.extend_from_slice(&edit.text);
+        at = edit.range.end;
+    }
+
+    out.extend_from_slice(&html[at..]);
+
+    out
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -107,7 +139,7 @@ pub(crate) fn run(html: &[u8], options: &Options, tokens: &Tokens, edits: &[Edit
 const RAW_TEXT: [&[u8]; 6] = [b"script", b"style", b"xmp", b"iframe", b"noembed", b"noframes"];
 const RCDATA: [&[u8]; 2] = [b"title", b"textarea"];
 
-/// Elements whose content is character data that stays as it is.
+/// Elements whose content is character data that stays as it is, under both policies.
 const PRESERVED: [&[u8]; 3] = [b"textarea", b"xmp", b"plaintext"];
 
 /// Elements whose markup content stays as it is.
@@ -435,21 +467,23 @@ pub(crate) fn ignored_subtrees(html: &[u8], tokens: &Tokens) -> Vec<Range<usize>
 fn token(html: &[u8], at: usize, tokens: &mut Tokens, cursor: &mut usize) -> bool {
     match html.get(at + 1) {
         Some(b'!') if html.get(at + 2) == Some(&b'-') && html.get(at + 3) == Some(&b'-') => {
-            let close = html[at + 4..]
-                .windows(3)
-                .position(|window| window == b"-->")
-                .map(|offset| at + 4 + offset);
-            let data = &html[at + 4..close.unwrap_or(html.len())];
-            let end = close.map_or(html.len(), |close| close + 3);
+            // as in a browser: `<!-->` and `<!--->` are whole comments, and any other ends at
+            // `-->`, at `--!>`, or at the end of the document
+            let (start, end) = match html.get(at + 4) {
+                Some(b'>') => (at + 4, Some(at + 5)),
+                Some(b'-') if html.get(at + 5) == Some(&b'>') => (at + 4, Some(at + 6)),
+                _ => (at + 4, comment_close(html, at + 4)),
+            };
+            let data = &html[start..end.unwrap_or(html.len())];
 
             tokens.parts.push(Part {
                 kind: Kind::Comment {
                     conditional: data.starts_with(b"[if") && data.get(3).is_some_and(|&byte| is_ws(byte)),
-                    closed: close.is_some(),
+                    closed: end.is_some(),
                 },
-                range: at..end,
+                range: at..end.unwrap_or(html.len()),
             });
-            *cursor = end;
+            *cursor = end.unwrap_or(html.len());
         }
         Some(b'!') | Some(b'?') => {
             let end = html[at + 2..]
@@ -521,6 +555,27 @@ fn token(html: &[u8], at: usize, tokens: &mut Tokens, cursor: &mut usize) -> boo
     true
 }
 
+/// Where the comment whose data starts at `from` ends, past its `-->` or its `--!>`: `None` when the
+/// document ends first.
+fn comment_close(html: &[u8], from: usize) -> Option<usize> {
+    let mut at = from;
+
+    while let Some(offset) = html[at..].iter().position(|&byte| byte == b'-') {
+        let dashes = at + offset;
+        let run = dashes + html[dashes..].iter().take_while(|&&byte| byte == b'-').count();
+        let bang = html.get(run) == Some(&b'!') && html.get(run + 1) == Some(&b'>');
+
+        // two dashes at least close a comment; one is content
+        if run - dashes >= 2 && (bang || html.get(run) == Some(&b'>')) {
+            return Some(run + 1 + usize::from(bang));
+        }
+
+        at = run;
+    }
+
+    None
+}
+
 /// Where the attributes of the tag whose name ends at `at` end: the position after its `>`. `None`
 /// when the document ends inside the tag.
 fn attributes(html: &[u8], mut at: usize, tokens: &mut Tokens) -> Option<usize> {
@@ -541,6 +596,10 @@ fn attributes(html: &[u8], mut at: usize, tokens: &mut Tokens) -> Option<usize> 
             None => return None,
             Some(_) => {
                 let start = at;
+
+                // an `=` where an attribute starts is the first character of its name, as in a
+                // browser: a `'` after it doesn't open a value
+                at += usize::from(html.get(at) == Some(&b'='));
 
                 while html
                     .get(at)
@@ -576,7 +635,9 @@ fn attributes(html: &[u8], mut at: usize, tokens: &mut Tokens) -> Option<usize> 
                             at += 1;
                             Some(start..at - 1)
                         }
-                        Some(b'>') | None => None,
+                        // a `>` where a value should be ends the tag, as in a browser
+                        Some(b'>') => return Some(at + 1),
+                        None => None,
                         Some(_) => {
                             let start = at;
 
@@ -668,10 +729,21 @@ struct View<'a> {
     /// Whether inline content starts after each token: at the next token that renders, or nowhere
     /// when the page ends first.
     followed_by_inline: Vec<bool>,
+    /// Whether the text of a `title`, `iframe`, `noembed` and `noframes` element stays as it is,
+    /// under the port's policy. Inside `svg` and `math` a browser reads a `title` as markup, whose
+    /// attribute values must not change, and the tokenizer can't tell the two apart; the text of
+    /// the other three a browser shows to none. PHP's policy reads them as PHP does.
+    keep_text: bool,
 }
 
 impl<'a> View<'a> {
-    fn new(html: &'a [u8], tokens: &'a Tokens, edits: &'a [&'a Edit], remove_comments: bool) -> Self {
+    fn new(
+        html: &'a [u8],
+        tokens: &'a Tokens,
+        edits: &'a [&'a Edit],
+        remove_comments: bool,
+        keep_text: bool,
+    ) -> Self {
         let count = tokens.parts.len();
         let mut view = View {
             html,
@@ -683,6 +755,7 @@ impl<'a> View<'a> {
             inline_before: vec![false; count],
             inline_after: vec![false; count],
             followed_by_inline: vec![false; count],
+            keep_text,
         };
 
         view.find_roles(edits, remove_comments);
@@ -789,7 +862,11 @@ impl<'a> View<'a> {
                                 Role::Opaque
                             }
                         }
-                        Some(element) if is_any(element, &PRESERVED) => {
+                        Some(element)
+                            if is_any(element, &PRESERVED)
+                                || (self.keep_text
+                                    && (eq(element, b"title") || is_any(element, &RAW_TEXT))) =>
+                        {
                             self.verbatim[index] = part.range.clone();
                             Role::Preserved
                         }
@@ -912,10 +989,10 @@ impl<'a> View<'a> {
         }
     }
 
-    /// Writes text with its whitespace runs folded. The run at its start goes when no inline content
-    /// precedes it and the one at its end when no inline content follows: the text starts or ends
-    /// a block, where a browser shows neither.
-    fn write_text(&self, out: &mut Vec<u8>, index: usize) {
+    /// The bytes [`Self::write_text`] writes, within the text's range: the text without the run at
+    /// its start when no inline content precedes it and without the one at its end when no inline
+    /// content follows. The text then starts or ends a block, where a browser shows neither.
+    fn span(&self, index: usize) -> Range<usize> {
         let text = &self.html[self.tokens.parts[index].range.clone()];
         let start = usize::from(!self.inline_before[index]) * ws_run(text, 0);
         let mut end = text.len();
@@ -926,9 +1003,16 @@ impl<'a> View<'a> {
             }
         }
 
-        let mut at = start;
+        start..end
+    }
 
-        while at < end {
+    /// Writes text with its whitespace runs folded, without the run it starts with when `skip_lead`.
+    fn write_text(&self, out: &mut Vec<u8>, index: usize, skip_lead: bool) {
+        let text = &self.html[self.tokens.parts[index].range.clone()];
+        let span = self.span(index);
+        let mut at = span.start + usize::from(skip_lead) * ws_run(text, span.start);
+
+        while at < span.end {
             if is_ws(text[at]) {
                 out.push(b' ');
                 at += ws_run(text, at);
@@ -940,17 +1024,33 @@ impl<'a> View<'a> {
     }
 }
 
+/// Whether a text `<` or `&` followed directly by `next` would read as a tag, a comment or an
+/// entity.
+fn joins(left: u8, next: u8) -> bool {
+    match left {
+        b'<' => next.is_ascii_alphanumeric() || matches!(next, b'!' | b'/' | b'?'),
+        b'&' => next.is_ascii_alphanumeric() || next == b'#',
+        _ => false,
+    }
+}
+
+/// The entity that shows what a text `<` or `&` shows.
+fn entity(byte: u8) -> &'static [u8] {
+    if byte == b'<' { b"&lt;" } else { b"&amp;" }
+}
+
 /// The bytes PHP's `trim()` strips.
 fn trimmed(byte: u8) -> bool {
     matches!(byte, b' ' | b'\t' | b'\n' | b'\r' | 0 | 0x0b)
 }
 
-/// PHP's `trim()`, in place.
-fn trim(mut text: Vec<u8>) -> Vec<u8> {
+/// PHP's `trim()`, in place. The last `protected` bytes stay: they are content the page stops in,
+/// such as a `pre` or a script.
+fn trim(mut text: Vec<u8>, protected: usize) -> Vec<u8> {
     let start = text.iter().position(|&byte| !trimmed(byte)).unwrap_or(text.len());
     text.drain(..start);
 
-    while text.last().is_some_and(|&byte| trimmed(byte)) {
+    while protected == 0 && text.last().is_some_and(|&byte| trimmed(byte)) {
         text.pop();
     }
 
@@ -967,34 +1067,69 @@ fn safe(view: &View<'_>) -> Vec<u8> {
     let mut out = Vec::with_capacity(view.html.len());
     // the tokens since the last one that renders, waiting for what comes next
     let mut pending: Vec<usize> = Vec::new();
+    // about the last byte written: whether it is a text's `<` or `&`, which text that follows
+    // directly could turn into markup, and whether it is the run a text ended with, which is the
+    // one space between it and the text that follows
+    let mut bare = false;
+    let mut spaced = false;
 
     for index in 0..view.tokens.parts.len() {
         match view.roles[index] {
             Role::Covered => {}
             Role::Content | Role::Preserved => {
-                write_gap(view, &mut out, &mut pending, view.inline_at(index));
+                let written = out.len();
+                write_gap(view, &mut out, &mut pending, view.inline_at(index), spaced);
+                bare &= written == out.len();
+                spaced = if written == out.len() {
+                    spaced
+                } else {
+                    out.last() == Some(&b' ')
+                };
 
                 if view.roles[index] == Role::Preserved {
                     let preserved = view.verbatim[index].clone();
                     out.extend_from_slice(&view.html[preserved]);
+                    bare = false;
+                    spaced = false;
                 } else if view.classes[index] == Class::Text {
-                    view.write_text(&mut out, index);
+                    let range = view.tokens.parts[index].range.clone();
+                    let span = view.span(index);
+
+                    // a comment that went was all that separated the texts: as an entity the byte
+                    // stays text, and a browser shows the same
+                    if let (true, Some(&left), Some(&next)) =
+                        (bare, out.last(), view.html.get(range.start + span.start))
+                        && span.start < span.end
+                        && joins(left, next)
+                    {
+                        out.pop();
+                        out.extend_from_slice(entity(left));
+                    }
+
+                    view.write_text(&mut out, index, spaced && span.start < span.end);
+                    bare = out.last().is_some_and(|&byte| byte == b'<' || byte == b'&');
+                    spaced = out.last() == Some(&b' ');
                 } else {
                     view.write_token(&mut out, index);
+                    bare = false;
+                    spaced = false;
                 }
             }
             _ => pending.push(index),
         }
     }
 
-    write_gap(view, &mut out, &mut pending, false);
+    // nothing follows the last tokens, so their whitespace goes; a text's own last run went with
+    // `write_text`, and the content of a `pre` or of a script stays as it is to the end
+    write_gap(view, &mut out, &mut pending, false, false);
 
-    trim(out)
+    out
 }
 
 /// Writes the tokens waited for since the last one that renders, with one space where the first
-/// whitespace was when `keep`. A comment that stays gets a space on each side of it.
-fn write_gap(view: &View<'_>, out: &mut Vec<u8>, pending: &mut Vec<usize>, keep: bool) {
+/// whitespace was when `keep`, unless the text before ended with its run (`after_run`). A comment
+/// that stays gets a space on each side of it.
+fn write_gap(view: &View<'_>, out: &mut Vec<u8>, pending: &mut Vec<usize>, keep: bool, after_run: bool) {
     let comment = |index: usize| matches!(view.tokens.parts[index].kind, Kind::Comment { .. });
     let kept = pending
         .iter()
@@ -1006,7 +1141,7 @@ fn write_gap(view: &View<'_>, out: &mut Vec<u8>, pending: &mut Vec<usize>, keep:
 
         match view.roles[index] {
             Role::Whitespace => {
-                if keep && (!spaced || kept) {
+                if keep && (!spaced || kept) && !(after_run && !kept) {
                     out.push(b' ');
                     spaced = true;
                 }
@@ -1031,17 +1166,20 @@ fn write_gap(view: &View<'_>, out: &mut Vec<u8>, pending: &mut Vec<usize>, keep:
 fn php(view: &View<'_>, remove_comments: bool) -> Vec<u8> {
     let text = wrap(&source(view));
     let text = line_breaks(&text);
-    let text = edges(&text);
-    let text = pairs(&text);
+    let text = edges(&text, remove_comments);
+    let text = pairs(&text, remove_comments);
     let text = empty_elements(&text);
     let text = unwrap(&text);
     let text = entities(&text);
     let text = spaces(&text);
 
+    // PHP trims the page; the protected content it may end in stays
+    let protected = text.live.iter().rev().take_while(|live| !*live).count();
+
     if remove_comments {
-        trim(comments(&text, view))
+        trim(comments(&text, view), protected)
     } else {
-        trim(text.bytes)
+        trim(text.bytes, protected)
     }
 }
 
@@ -1204,13 +1342,37 @@ fn conditional(text: &Buffer, at: usize) -> bool {
     text.starts_with(at + 4, b"[if") && text.is_space(at + 7)
 }
 
-/// Where the comment that starts at `at` ends, exclusive.
+/// For each position: whether it is the `<` or the `>` of a comment that goes. The expressions leave
+/// the whitespace next to such a comment to the comment removal, which decides it by what is on
+/// either side (D3); around a comment that stays, and when none goes, they follow PHP.
+fn removed_comments(text: &Buffer, remove_comments: bool) -> Vec<bool> {
+    let mut marks = vec![false; text.bytes.len()];
+    let mut closes = Search::new(stop_at_comment_end);
+    let mut at = 0;
+
+    while remove_comments && at < text.bytes.len() {
+        match comment_end(text, at, &mut closes) {
+            Some(end) if !conditional(text, at) => {
+                marks[at] = true;
+                marks[end - 1] = true;
+                at = end;
+            }
+            Some(end) => at = end,
+            None => at += 1,
+        }
+    }
+
+    marks
+}
+
+/// Where the comment that starts at `at` ends, exclusive. As for PHP's lazy expression, the text
+/// of the comment may be empty: `<!-->` and `<!--->` are whole comments.
 fn comment_end(text: &Buffer, at: usize, closes: &mut Search) -> Option<usize> {
     if !text.starts_with(at, b"<!--") {
         return None;
     }
 
-    closes.find(text, at + 4).map(|close| close + 3)
+    closes.find(text, at + 2).map(|close| close + 3)
 }
 
 /// The quoted values of a tag's attributes.
@@ -1263,12 +1425,27 @@ fn source(view: &View<'_>) -> Buffer {
                 let values = quoted_values(html, &tokens.attributes[attributes.clone()]);
                 write_part(&mut out, html, part.range.clone(), values);
             }
+            (Kind::Comment { .. }, Role::Removed) if hidden_from_php(view, index) => {
+                let range = part.range.clone();
+                out.push(html[range.start], false);
+                out.copy(html, range.start + 1..range.end, true);
+            }
             _ => out.copy(html, part.range.clone(), true),
         }
     }
 
     out
 }
+
+/// Whether PHP's comment expression can't end the comment at `index`: the tokenizer ended it at
+/// `--!>`, where PHP's expression runs on to the next `-->` and takes the text between. Its opener
+/// is hidden from the expression, so it stays with that text (D24).
+fn hidden_from_php(view: &View<'_>, index: usize) -> bool {
+    let range = view.tokens.parts[index].range.clone();
+
+    !view.html[range.end - 3..range.end].eq(b"-->")
+}
+
 /// `<(img|input)(>| .*?)`: an `img` or `input` tag gets a dummy end tag, so that the whitespace after
 /// it is decided like the whitespace after an end tag.
 fn wrap(text: &Buffer) -> Buffer {
@@ -1434,12 +1611,14 @@ fn last_gt(text: &Buffer) -> Option<usize> {
 
 /// `(?<!\>)\s+(<\/.*?>)|(<[^\/]*?>)\s+(?!\<)`: whitespace before an end tag goes when no tag precedes
 /// it, and whitespace after an opening tag goes when no `<` follows it.
-fn edges(text: &Buffer) -> Buffer {
+fn edges(text: &Buffer, remove_comments: bool) -> Buffer {
     let mut out = Buffer::default();
     let mut closes = Search::new(stop_at_comment_end);
     let mut ends = Search::new(stop_at_gt);
+    let removed = removed_comments(text, remove_comments);
     let spans = Ends::new(text, |text, at| {
-        text.is_space(at + 1) && text.at(at + 1 + text.ws_run(at + 1)) != b'<'
+        // the whitespace after a comment that goes is for the comment removal to decide (D3)
+        !removed[at] && text.is_space(at + 1) && text.at(at + 1 + text.ws_run(at + 1)) != b'<'
     });
     let mut at = 0;
 
@@ -1484,20 +1663,29 @@ fn edges(text: &Buffer) -> Buffer {
 
 /// `(<[^\/]*?>)\s+(<[^\/]*?>)|(<\/.*?>)\s+(<\/.*?>)`: whitespace between two opening tags goes, and
 /// between two end tags.
-fn pairs(text: &Buffer) -> Buffer {
+fn pairs(text: &Buffer, remove_comments: bool) -> Buffer {
     let mut out = Buffer::default();
     let mut closes = Search::new(stop_at_comment_end);
     let mut ends = Search::new(stop_at_gt);
     let mut opens = Search::new(stop_at_open_end);
     let last_gt = last_gt(text);
-    // a `>` that whitespace and the second tag follow
+    let removed = removed_comments(text, remove_comments);
+    // a `>` that whitespace and the second tag follow. A comment that goes is neither the first nor
+    // the second tag: the whitespace next to it is for the comment removal to decide (D3).
     let openings = Ends::new(text, |text, at| {
         let next = at + 1 + text.ws_run(at + 1);
-        text.is_space(at + 1) && text.at(next) == b'<' && opening_exists(text, next)
+        !removed[at]
+            && text.is_space(at + 1)
+            && text.at(next) == b'<'
+            && !removed[next]
+            && opening_exists(text, next)
     });
     let end_tags = Ends::new(text, |text, at| {
         let next = at + 1 + text.ws_run(at + 1);
-        text.is_space(at + 1) && text.starts_with(next, b"</") && last_gt.is_some_and(|last| next + 2 <= last)
+        !removed[at]
+            && text.is_space(at + 1)
+            && text.starts_with(next, b"</")
+            && last_gt.is_some_and(|last| next + 2 <= last)
     });
     let mut at = 0;
 
@@ -1670,6 +1858,8 @@ fn comments(text: &Buffer, view: &View<'_>) -> Vec<u8> {
         .filter(|&index| {
             view.roles[index] == Role::Removed
                 && matches!(view.tokens.parts[index].kind, Kind::Comment { .. })
+                // one hidden from the expression is never found, so it takes no flag
+                && !hidden_from_php(view, index)
         })
         .map(|index| view.inline_before[index] && view.inline_after.get(index + 1).copied().unwrap_or(false));
     let mut at = 0;
@@ -1685,12 +1875,16 @@ fn comments(text: &Buffer, view: &View<'_>) -> Vec<u8> {
         let before = at > 0 && text.is_space(at - 1);
         let inline_here = inline.next().unwrap_or(false);
 
-        // a comment that follows with a space between goes with this one
+        // a comment that follows with a space between goes with this one: the space between two
+        // separated text too, as does the one after the last
+        let mut inner = false;
+
         loop {
             let next = last + usize::from(text.is_space(last));
             match comment_end(text, next, &mut closes).filter(|_| !conditional(text, next)) {
                 Some(end) => {
                     inline.next();
+                    inner |= next != last;
                     last = end;
                 }
                 None => break,
@@ -1698,12 +1892,24 @@ fn comments(text: &Buffer, view: &View<'_>) -> Vec<u8> {
         }
 
         let after = text.is_space(last);
+        let spaced = inline_here && !before && (after || inner);
 
         if !inline_here && before {
             out.pop();
         }
 
-        if inline_here && !before && after {
+        // a text `<` or `&` that the comment separated from what follows stays text: as an entity
+        // it shows the same. The byte before it is text when the expressions can read it
+        let left = out.last().copied().unwrap_or_default();
+        let from = at.checked_sub(1 + usize::from(before && !inline_here));
+        let next = text.at(last + usize::from(after));
+
+        if !spaced && from.is_some_and(|from| text.at(from) == left) && joins(left, next) {
+            out.pop();
+            out.extend_from_slice(entity(left));
+        }
+
+        if spaced {
             out.push(b' ');
         }
 

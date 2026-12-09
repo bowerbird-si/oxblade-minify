@@ -350,7 +350,7 @@ fn content_stage(body: &[u8], stage: Stage, options: &Options, pipeline: &mut Pi
         seen += 1;
     }
 
-    let mut out = splice(body, &edits);
+    let mut out = html::splice(body, &edits);
 
     // a stage that handles the response after the HTML stage returns PHP's serialization untrimmed
     if pipeline.ran[0] && !out.ends_with(b"\n") {
@@ -471,22 +471,6 @@ fn is_javascript(kind: &[u8]) -> bool {
         || eq(essence, b"module")
         || JAVASCRIPT.iter().any(|known| eq(essence, known))
         || (subtype.len() >= 11 && subtype[subtype.len() - 11..].eq_ignore_ascii_case(b"+javascript"))
-}
-
-/// `html` with each range replaced by its edit's text.
-fn splice(html: &[u8], edits: &[Edit]) -> Vec<u8> {
-    let mut out = Vec::with_capacity(html.len());
-    let mut at = 0;
-
-    for edit in edits {
-        out.extend_from_slice(&html[at..edit.range.start]);
-        out.extend_from_slice(&edit.text);
-        at = edit.range.end;
-    }
-
-    out.extend_from_slice(&html[at..]);
-
-    out
 }
 
 /// `Minifier::replaceDirectives`: from `<body` on, every directive is replaced and every kept one
