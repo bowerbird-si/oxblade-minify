@@ -20,7 +20,9 @@
 use std::borrow::Cow;
 use std::ops::Range;
 
-use crate::html::{self, Edit, Kind, Policy, Tokens};
+use crate::css;
+use crate::html::{self, Edit, Kind, Part, Policy, Tokens};
+use crate::javascript;
 
 /// One of the three middleware.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -125,61 +127,21 @@ impl core::error::Error for Error {}
 /// assert_eq!(oxblade_minify::document::minify(b"<div>a fragment</div>", &Options::default()).unwrap(), b"<div>a fragment</div>");
 /// ```
 pub fn minify(html: &[u8], options: &Options) -> Result<Vec<u8>, Error> {
-    if !options.enabled {
-        return Ok(html.to_vec());
+    let mut pipeline = Pipeline::default();
+    let mut body = html.to_vec();
+
+    // the middleware registered last handles the response first
+    for stage in options.stages.iter().rev() {
+        body = pipeline.run(*stage, &body, options)?;
     }
 
-    if options.obfuscate {
-        return Err(Error::Obfuscation);
-    }
-
-    // `Minifier::REGEX_VALID_HTML`: only a whole document is minified
-    if !is_document(html) {
-        return Ok(html.to_vec());
-    }
-
-    let html = replace_directives(html, &options.directives);
-    let tokens = html::tokenize(&html);
-    let (edits, ignored_style) = contents(&html, &tokens, options);
-
-    let Some(html_stage) = options.stages.iter().position(|stage| *stage == Stage::Html) else {
-        return Ok(splice(&html, &edits));
-    };
-
-    let mut out = html::run(
-        &html,
-        &html::Options {
-            policy: options.policy,
-            remove_comments: options.remove_comments,
-        },
-        &tokens,
-        &edits,
-    );
-
-    // PHP loads its DOM again from the minified page unless both other stages handled the response
-    // before the HTML stage and no `style` has `ignore--minify`: libxml2 then writes a line break
-    // after the doctype. A stage that handles the response after the HTML stage returns that
-    // serialization untrimmed, with a line break after the root element.
-    let before = &options.stages[html_stage..];
-    let both = before.contains(&Stage::Css) && before.contains(&Stage::Javascript);
-
-    if (!both || ignored_style)
-        && starts_with(&out, b"<!doctype")
-        && let Some(end) = out.iter().position(|&byte| byte == b'>')
-    {
-        out.insert(end + 1, b'\n');
-    }
-
-    if html_stage > 0 {
-        out.push(b'\n');
-    }
-
-    Ok(out)
+    Ok(body)
 }
 
-/// `Minifier::REGEX_VALID_HTML`: `<html[^>]*>.*<head[^>]*>.*<\/head[^>]*>.*<body[^>]*>.*<\/body[^>]*>.*<\/html[^>]*>`,
-/// each after the one before.
-fn is_document(document: &[u8]) -> bool {
+/// Whether a body is a whole document, as PHP's `Minifier::REGEX_VALID_HTML` decides:
+/// `<html[^>]*>.*<head[^>]*>.*<\/head[^>]*>.*<body[^>]*>.*<\/body[^>]*>.*<\/html[^>]*>`, each after
+/// the one before. Only a whole document is minified.
+pub fn is_document(document: &[u8]) -> bool {
     let mut at = 0;
 
     for (tag, closed) in [
@@ -208,81 +170,233 @@ fn is_document(document: &[u8]) -> bool {
     true
 }
 
-/// The content of each `style` and `script` element after the stage that is registered for it ran,
-/// and whether a `style` with `ignore--minify` has content.
-fn contents(html: &[u8], tokens: &Tokens, options: &Options) -> (Vec<Edit>, bool) {
+/// What the stages did to one response. The middleware of a request share one, as PHP's middleware
+/// share their DOM, so that each stage knows which elements an earlier stage minified.
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub struct Pipeline {
+    /// Whether the response went past PHP's checks and had its directives replaced.
+    started: bool,
+    /// Whether each stage handled the response.
+    ran: [bool; 3],
+    /// The `style` and the `script` elements whose stage minified them, each by its position among
+    /// the start tags of its kind.
+    minified: [Vec<usize>; 2],
+}
+
+impl Pipeline {
+    /// Runs one stage over the body, as its middleware does when its turn on the response comes.
+    ///
+    /// The first stage to run decides whether the body is minified at all (it has to be a whole
+    /// document) and replaces the directives once. A stage that comes after the HTML stage writes
+    /// the line break PHP's DOM ends its serialization with.
+    ///
+    /// ```
+    /// use oxblade_minify::document::{Options, Pipeline, Stage};
+    ///
+    /// let mut pipeline = Pipeline::default();
+    /// let options = Options::default();
+    /// let page = b"<html><head><style>\n  a { color: red }\n</style></head><body>\n  <p>Text</p>\n</body></html>\n";
+    /// let body = pipeline.run(Stage::Css, page, &options).unwrap();
+    /// let body = pipeline.run(Stage::Html, &body, &options).unwrap();
+    /// assert_eq!(body, b"<html><head><style>a{color:red}</style></head><body><p>Text</p></body></html>");
+    /// ```
+    pub fn run(&mut self, stage: Stage, body: &[u8], options: &Options) -> Result<Vec<u8>, Error> {
+        if !options.enabled {
+            return Ok(body.to_vec());
+        }
+
+        if options.obfuscate {
+            return Err(Error::Obfuscation);
+        }
+
+        let mut html = Cow::Borrowed(body);
+
+        if !self.started {
+            if !is_document(body) {
+                return Ok(body.to_vec());
+            }
+
+            html = replace_directives(body, &options.directives);
+            self.started = true;
+        }
+
+        self.ran[match stage {
+            Stage::Html => 0,
+            Stage::Css => 1,
+            Stage::Javascript => 2,
+        }] = true;
+
+        Ok(match stage {
+            Stage::Html => html_stage(&html, options, self),
+            Stage::Css | Stage::Javascript => content_stage(&html, stage, options, self),
+        })
+    }
+}
+
+/// A `style` element.
+const STYLE: usize = 0;
+/// A `script` element.
+const SCRIPT: usize = 1;
+
+/// The HTML stage: the whitespace of the page, and the whitespace runs of the `style` and `script`
+/// elements an earlier stage minified, collapsed outside literals (D5).
+fn html_stage(body: &[u8], options: &Options, pipeline: &Pipeline) -> Vec<u8> {
+    let tokens = html::tokenize(body);
     let mut edits = Vec::new();
     let mut ignored_style = false;
-    let html_stage = options.stages.iter().position(|stage| *stage == Stage::Html);
+    let mut seen = [0; 2];
 
     for (index, part) in tokens.parts.iter().enumerate() {
-        let Kind::Start { name, attributes } = &part.kind else {
+        let Some(kind) = element_kind(body, &tokens, part) else {
             continue;
         };
 
-        let element = tokens.name(html, name);
-        let stage = if eq(element, b"style") {
-            Stage::Css
-        } else if eq(element, b"script") {
-            Stage::Javascript
-        } else {
-            continue;
-        };
+        let content = content(&tokens, index, part);
+        let blank = content.is_none_or(|content| body[content.range.clone()].iter().all(|&byte| is_ws(byte)));
+        let ignored = tokens.has_attribute(body, attributes(part), b"ignore--minify");
 
-        // the token after the start tag is the element's content
-        let Some(range) = tokens
-            .parts
-            .get(index + 1)
-            .filter(|content| content.range.start == part.range.end)
-            .map(|content| content.range.clone())
-        else {
-            continue;
-        };
+        ignored_style |= kind == STYLE && ignored && !blank;
 
-        // PHP's `getByTag`: whitespace-only content and `ignore--minify` elements are left alone
-        let source = &html[range.clone()];
-        let blank = source.iter().all(|&byte| is_ws(byte));
-        let ignored = tokens.has_attribute(html, attributes, b"ignore--minify");
+        if let Some(content) = content.filter(|_| pipeline.minified[kind].contains(&seen[kind])) {
+            let source = &body[content.range.clone()];
+            let text = if kind == STYLE {
+                css::collapse_whitespace(source)
+            } else {
+                javascript::collapse_whitespace(source)
+            };
 
-        if blank || ignored || !options.stages.contains(&stage) {
-            ignored_style |= stage == Stage::Css && ignored && !blank;
-            continue;
+            edits.push(Edit {
+                range: content.range.clone(),
+                text,
+            });
         }
 
-        let kind = tokens.attribute(html, attributes, b"type");
-
-        // PHP's `isLdJsonScript`: an LD+JSON script is left alone when `skip_ld_json` is on, and
-        // minified as JavaScript otherwise
-        let ld_json = stage == Stage::Javascript && kind.is_some_and(|kind| eq(kind, b"application/ld+json"));
-
-        if ld_json && options.skip_ld_json {
-            continue;
-        }
-
-        // the port's guard: only a script that is JavaScript, or LD+JSON that PHP minifies, is (D19)
-        if stage == Stage::Javascript && !ld_json && !kind.is_none_or(is_javascript) {
-            continue;
-        }
-
-        let text = match stage {
-            Stage::Css => crate::css::replace(source, options.insert_semicolon_css),
-            _ => crate::javascript::replace(source, options.insert_semicolon_js),
-        };
-
-        // the HTML stage collapses what a stage that handled the response before it minified
-        let text = match (
-            stage,
-            html_stage.is_some_and(|at| options.stages[at..].contains(&stage)),
-        ) {
-            (Stage::Css, true) => crate::css::collapse_whitespace(&text),
-            (_, true) => crate::javascript::collapse_whitespace(&text),
-            _ => text,
-        };
-
-        edits.push(Edit { range, text });
+        seen[kind] += 1;
     }
 
-    (edits, ignored_style)
+    let mut out = html::run(
+        body,
+        &html::Options {
+            policy: options.policy,
+            remove_comments: options.remove_comments,
+        },
+        &tokens,
+        &edits,
+    );
+
+    // PHP loads its DOM again from the minified page unless both other stages handled the response
+    // before the HTML stage and no `style` has `ignore--minify`: libxml2 then writes a line break
+    // after the doctype.
+    if (!(pipeline.ran[1] && pipeline.ran[2]) || ignored_style)
+        && starts_with(&out, b"<!doctype")
+        && let Some(end) = out.iter().position(|&byte| byte == b'>')
+    {
+        out.insert(end + 1, b'\n');
+    }
+
+    out
+}
+
+/// The CSS and the JavaScript stage: the content of each element the stage minifies.
+fn content_stage(body: &[u8], stage: Stage, options: &Options, pipeline: &mut Pipeline) -> Vec<u8> {
+    let kind = usize::from(stage == Stage::Javascript);
+    let tokens = html::tokenize(body);
+    let mut edits = Vec::new();
+    let mut seen = 0;
+
+    for (index, part) in tokens.parts.iter().enumerate() {
+        if element_kind(body, &tokens, part) != Some(kind) {
+            continue;
+        }
+
+        if let Some((range, text)) = content(&tokens, index, part).and_then(|content| {
+            minified(&body[content.range.clone()], body, &tokens, part, stage, options)
+                .map(|text| (content.range.clone(), text))
+        }) {
+            edits.push(Edit { range, text });
+            pipeline.minified[kind].push(seen);
+        }
+
+        seen += 1;
+    }
+
+    let mut out = splice(body, &edits);
+
+    // a stage that handles the response after the HTML stage returns PHP's serialization untrimmed
+    if pipeline.ran[0] && !out.ends_with(b"\n") {
+        out.push(b'\n');
+    }
+
+    out
+}
+
+/// Whether a token starts a `style` or a `script` element.
+fn element_kind<'a>(body: &'a [u8], tokens: &Tokens, part: &'a Part) -> Option<usize> {
+    match &part.kind {
+        Kind::Start { name, .. } => {
+            let element = tokens.name(body, name);
+            if eq(element, b"style") {
+                Some(STYLE)
+            } else if eq(element, b"script") {
+                Some(SCRIPT)
+            } else {
+                None
+            }
+        }
+        _ => None,
+    }
+}
+
+fn attributes(part: &Part) -> &Range<usize> {
+    match &part.kind {
+        Kind::Start { attributes, .. } => attributes,
+        _ => unreachable!("only a start tag has a kind"),
+    }
+}
+
+/// The token after a `script` or `style` start tag: the element's content.
+fn content<'a>(tokens: &'a Tokens, index: usize, part: &Part) -> Option<&'a Part> {
+    tokens
+        .parts
+        .get(index + 1)
+        .filter(|content| content.range.start == part.range.end)
+}
+
+/// What a stage makes of an element's content; `None` when it leaves it alone.
+fn minified(
+    source: &[u8],
+    body: &[u8],
+    tokens: &Tokens,
+    part: &Part,
+    stage: Stage,
+    options: &Options,
+) -> Option<Vec<u8>> {
+    // PHP's `getByTag`: whitespace-only content and `ignore--minify` elements are left alone
+    if source.iter().all(|&byte| is_ws(byte))
+        || tokens.has_attribute(body, attributes(part), b"ignore--minify")
+    {
+        return None;
+    }
+
+    let kind = tokens.attribute(body, attributes(part), b"type");
+
+    // PHP's `isLdJsonScript`: an LD+JSON script is left alone when `skip_ld_json` is on, and
+    // minified as JavaScript otherwise
+    let ld_json = stage == Stage::Javascript && kind.is_some_and(|kind| eq(kind, b"application/ld+json"));
+
+    if ld_json && options.skip_ld_json {
+        return None;
+    }
+
+    // the port's guard: only a script that is JavaScript, or LD+JSON that PHP minifies, is (D19)
+    if stage == Stage::Javascript && !ld_json && !kind.is_none_or(is_javascript) {
+        return None;
+    }
+
+    Some(match stage {
+        Stage::Css => css::replace(source, options.insert_semicolon_css),
+        _ => javascript::replace(source, options.insert_semicolon_js),
+    })
 }
 
 /// The MIME types HTML runs as JavaScript.
