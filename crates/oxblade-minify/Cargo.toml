@@ -16,10 +16,13 @@ authors.workspace = true
 
 [features]
 default = ["laravel"]
+# the file logic of the asset route, without the framework
+assets = ["dep:cap-std"]
+
 # the middleware, the service provider, the asset route and the `minify()` helper, for Laravel for Rust
 laravel = [
+    "assets",
     "dep:laravel-rust",
-    "dep:cap-std",
     "dep:http-body",
     "dep:http-body-util",
     "dep:tokio",

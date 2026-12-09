@@ -33,6 +33,7 @@ use laravel::http::{Middleware, Next, Request, Response};
 
 use crate::document::{self, Pipeline, Stage};
 use crate::laravel::MinifyConfig;
+use crate::response::eligible;
 
 /// The minification state of one request, shared by its minify middleware through the request's
 /// extensions.
@@ -131,7 +132,7 @@ async fn process(
     config: &MinifyConfig,
     path: &str,
 ) -> laravel::Result<()> {
-    if !config.enabled || !eligible(response) {
+    if !config.enabled || !eligible(response.status().as_u16(), response.headers()) {
         return Ok(());
     }
 
@@ -190,65 +191,6 @@ async fn process(
 /// The response put together again, with another body.
 fn rebuilt(parts: laravel::axum::http::response::Parts, body: laravel::axum::body::Body) -> Response {
     Response::from_http(laravel::axum::http::Response::from_parts(parts, body))
-}
-
-/// Whether a response may be minified as far as its status and headers go.
-fn eligible(response: &Response) -> bool {
-    use laravel::http::StatusCode;
-
-    let status = response.status();
-
-    if status.is_informational()
-        || matches!(
-            status,
-            StatusCode::NO_CONTENT | StatusCode::PARTIAL_CONTENT | StatusCode::NOT_MODIFIED
-        )
-    {
-        return false;
-    }
-
-    let headers = response.headers();
-
-    for name in [
-        "content-disposition",
-        "content-range",
-        "trailer",
-        "transfer-encoding",
-        "etag",
-        "content-md5",
-        "content-digest",
-        "repr-digest",
-        "digest",
-    ] {
-        if headers.contains_key(name) {
-            return false;
-        }
-    }
-
-    let encoding = headers
-        .get("content-encoding")
-        .and_then(|value| value.to_str().ok());
-
-    if encoding.is_some_and(|encoding| !encoding.eq_ignore_ascii_case("identity")) {
-        return false;
-    }
-
-    let policy = headers
-        .get("content-security-policy")
-        .and_then(|value| value.to_str().ok());
-
-    if policy.is_some_and(|policy| {
-        ["'sha256-", "'sha384-", "'sha512-"]
-            .iter()
-            .any(|hash| policy.contains(hash))
-    }) {
-        return false;
-    }
-
-    // PHP's cases are JSON and downloads; any other type than HTML is left alone too
-    let content_type = headers.get("content-type").and_then(|value| value.to_str().ok());
-
-    !content_type.is_some_and(|content_type| !content_type.to_ascii_lowercase().starts_with("text/html"))
 }
 
 /// Whether a path matches a `minify.ignore` pattern, as Laravel's `$request->is()` matches it: the

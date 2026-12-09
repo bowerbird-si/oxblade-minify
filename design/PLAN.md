@@ -151,7 +151,8 @@ the maintainers approved `oxblade-<thing>` for ports of the Blade ecosystem pack
 
 | Feature | Adds | Default |
 | --- | --- | --- |
-| `laravel` | `laravel-rust = { version = "0.2", default-features = false }`, `http-body = "1"`, `http-body-util = "0.1"`, `cap-std = "4"`, `tokio = { version = "1", default-features = false, features = ["fs"] }`, `tokio-util = { version = "0.7", default-features = false, features = ["io"] }`: middleware, provider, asset route handler, `minify`, `MinifyConfig` | yes |
+| `assets` | `cap-std = "4"`: the asset route's work on a file, `assets::serve`, without the framework | no |
+| `laravel` | `assets`, `laravel-rust = { version = "0.2", default-features = false }`, `http-body = "1"`, `http-body-util = "0.1"`, `tokio = { version = "1", default-features = false, features = ["fs"] }`, `tokio-util = { version = "0.7", default-features = false, features = ["io"] }`: middleware, provider, asset route handler, `minify`, `MinifyConfig` | yes |
 | `blade` | `laravel`, `oxblade = "0.5"`, `oxblade-laravel = "0.5"`: the `minify()` function for oxblade templates | no |
 
 All of them are already in the framework's dependency graph.
@@ -163,11 +164,12 @@ crates/oxblade-minify/src/
   javascript.rs   Javascript::replace: lexer, token rewrite, semicolon inserter
   html.rs         tokenizer, whitespace policies, comment rules
   document.rs     the whole-document pipeline the middleware share, one stage at a time
+  response.rs     which statuses and headers a response may carry and still be minified
+  assets.rs       the asset route's work on a file, without the framework (feature `assets`)
   blade.rs        the minify() function for oxblade templates (feature `blade`)
   laravel/        MinifyHtml, MinifyCss, MinifyJavascript, MinifyServiceProvider, MinifyConfig,
                   the assets handler, minify()
-fuzz/             separate workspace: libFuzzer targets with committed corpora
-```
+fuzz/             separate workspace: libFuzzer targets with committed seed corpora
 
 ### 3.3 Public API (names go to the Opus pass)
 
@@ -180,6 +182,8 @@ fuzz/             separate workspace: libFuzzer targets with committed corpora
 | `MinifyHtml`, `MinifyCss`, `MinifyJavascript` | `oxblade_minify::laravel::{MinifyHtml, MinifyCss, MinifyJavascript}` |
 | `MinifyServiceProvider` | `laravel::MinifyServiceProvider` |
 | `HttpConnectionHandler` | `laravel::assets(Params(file): Params<String>, Section<MinifyConfig>, Section<App>)` |
+| the status and header checks of `Minifier::shouldProcessMinify` | `oxblade_minify::response::eligible(status, headers) -> bool`, without the framework |
+| `HttpConnectionHandler`'s work on the file | `assets::serve(base, file, &AssetSettings) -> Result<Served, Refused>`, without the framework (feature `assets`) |
 | `minify($file)` | `laravel::minify(file) -> Result<String, MinifyError>`; in Blade `{{ minify("css/app.css") }}` (feature `blade`) |
 | `ignore_minify => true` in the view data | a `laravel::SkipMinify` response extension (D23) |
 | `config('minify.*')` | `MinifyConfig`, a typed section; `MinifyConfig::options(stages)` are its `document::Options` |
@@ -260,10 +264,11 @@ the HTML stage returns that serialization untrimmed, with a line break after the
 
 Each middleware has the same steps:
 
-1. Before `next.run(request)`: put the shared state (`Arc<Mutex<PipelineState>>`: the stage flags,
-   `directives_done`) into the request extensions when it isn't there yet, keep a clone, and keep
-   the request path. Rust middleware no longer own the request on the way back.
-2. After `next.run`: decide whether to process (below). If not, return the response as it is.
+1. Before `next.run(request)`: put the shared state (`SharedPipeline`, an `Arc<Mutex<Pipeline>>`)
+   into the request extensions when it isn't there yet, keep a clone, and keep the request path.
+   Rust middleware no longer own the request on the way back.
+2. After `next.run`: decide whether to process (below): `response::eligible` for the status and the
+   headers, then the size, the marker, the path and the body. If not, return the response as it is.
 3. Read the body, run the pipeline with this stage enabled (directive replacement once per
    response, before the first stage that processes it), set the flag, rebuild the body.
 
@@ -308,8 +313,8 @@ also answers `HEAD`). The bare prefix has no route and is a 404 (D21). `assets_r
 the route URI; `assets_storage` is joined under the application's base path after its leading
 slashes are trimmed, as `join_paths` does in PHP, so it can never name an absolute directory.
 
-The handler does open, validation and reading as one operation, confined to the storage
-directory:
+`assets::serve` does open, validation and reading as one operation, confined to the storage
+directory; the handler only turns its answer into a response:
 
 1. A NUL byte in the parameter: 404. The parameter is used as the framework decoded it; it isn't
    decoded again.
@@ -325,7 +330,8 @@ directory:
    other file the route won't serve; one that fails while it is read is the framework's error, a
    500. Neither names the path (D21).
 
-Every rejection is `laravel::abort(404)`: no path in the message, as in PHP 1.2.1 and later.
+Every `Refused::NotFound` is `laravel::abort(404)`: no path in the message, as in PHP 1.2.1 and
+later. `Refused::Unreadable` is the framework's error, and names no path either.
 
 ### 3.8 Helper
 
@@ -457,18 +463,20 @@ Budgets:
   consumed or a file read past the limit.
 - Output: minification never grows its input by more than a constant, measured per stage and
   asserted in tests (`background-position:0` to `0 0`, the semicolon inserter, directive
-  replacement, which is bounded by `directives.len()` applications over the body). The document
-  stage stops and returns the input unchanged when its output would pass four times the input
-  size.
+  replacement, which is bounded by `directives.len()` applications over the body). A page whose
+  directive replacement would grow it past four times its size goes as it is from every stage.
 - Memory: per request at most the body (input limit) and one output buffer per stage; files are
   read from one handle and streamed above the limit.
 - Time: every scanner is one pass; nesting (template literals, `pre`) has a depth cap of 64,
   after which the rest of the element is left as it is.
 
-Fuzz targets in the separate `fuzz` workspace, with committed corpora: `html`, `css`,
-`javascript`, `document` (the pipeline), `middleware_frame` (the skip rules on built responses),
-`asset_path` (`resolve()` never answers a path outside the root). Properties: no panic, output at
-most the budget, the asset path never escapes.
+Fuzz targets in the separate `fuzz` workspace (`fuzz/README.md`), with seed corpora committed and
+written from the conformance cases: `html`, `css`, `javascript`, `document` (the pipeline, with the
+settings an input's first byte picks), `middleware_frame` (`response::eligible` on a status and on
+headers) and `asset_path` (`assets::serve` on a request path, over a directory tree with a file
+outside the storage directory and symlinks that leave it, loop and dangle). Properties: no panic,
+output at most the budget, and the asset path serves nothing but a `.css` or `.js` file inside the
+storage directory.
 
 ## 7. Build order
 
@@ -532,3 +540,6 @@ Revision 3, written while the plan was built:
 19. The output budget (6) is one rule: a page whose directive replacement would grow it past four
     times its size goes as it is from every stage.
 20. An empty `minify.assets_route` stops the application instead of registering a route of slashes.
+21. The asset route's work on a file and the skip rule's status and header checks moved out of the
+    Laravel adapter (`assets::serve`, `response::eligible`), so both run without the framework:
+    in the fuzz targets `asset_path` and `middleware_frame` (6).
