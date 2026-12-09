@@ -1,8 +1,9 @@
 //! The budgets: every minifier does work proportional to its input, on pages built to make a scan
 //! start over at every byte, and no stage grows its input past four times its size.
 //!
-//! A scan that reads the page again at every byte takes far too long for 64 KiB. The bound is
-//! generous, so a busy machine doesn't fail the test, and a fraction of what such a scan needs.
+//! No time is compared with the clock. Work is compared between two sizes, eight times apart: the
+//! larger input may take at most thirty-two times the time, four times what linear work needs, so a
+//! busy machine slows every scan alike and fails nothing.
 
 #![allow(
     clippy::unwrap_used,
@@ -15,16 +16,22 @@ use std::time::{Duration, Instant};
 use oxblade_minify::document::{self, DirectiveReplacement, Options as DocumentOptions, Stage};
 use oxblade_minify::html::{self, Options as HtmlOptions, Policy};
 
-/// The size every input is grown to.
-const SIZE: usize = 64 * 1024;
+/// The size the smaller input starts at, and how many times larger the other one is.
+const SMALL: usize = 8 * 1024;
+const GROWTH: usize = 8;
 
-/// What one scanner may take for an input of `SIZE`, in a debug build on a shared machine. A scan
-/// that starts over at every byte needs many seconds for 64 KiB.
-const CEILING: Duration = Duration::from_secs(2);
+/// A time too short to compare another one with. A scan that takes less is timed again on an input
+/// twice the size, until it takes longer or the input reaches `LARGEST`: a release build is checked
+/// like a debug one.
+const MEASURABLE: Duration = Duration::from_micros(100);
+const LARGEST: usize = 256 * 1024;
 
-/// The inputs, each repeated to `SIZE`. Every shape that ever made a scan start over is here, next
-/// to the ordinary ones: long tokens, runs of whitespace, unterminated strings and comments, tags
-/// that never close, many small elements.
+/// Eight times the input takes at most thirty-two times the time.
+const MARGIN: u32 = 32;
+
+/// The inputs, each repeated to the size a test times it at. Every shape that ever made a scan start
+/// over is here, next to the ordinary ones: long tokens, runs of whitespace, unterminated strings and
+/// comments, tags that never close, many small elements.
 fn units() -> Vec<(&'static str, &'static str)> {
     vec![
         ("css strings in a row", "\"a\" "),
@@ -95,6 +102,22 @@ fn units() -> Vec<(&'static str, &'static str)> {
         ("html attribute values with a tag sign", "<a title=\"a>b\">"),
         ("html slashes", "</"),
         ("html whitespace in tags", "<a  "),
+        ("css unterminated block comments", "/* "),
+        ("css blank lines", "\n"),
+        ("css unterminated single-quoted strings", "'\\"),
+        ("js unterminated block comments", "/* "),
+        ("js unterminated regular expressions", "(/[a"),
+        ("js unterminated double-quoted strings", "\"\\"),
+        ("js blank lines", "\n"),
+        ("js unterminated templates", "`${a "),
+        ("html empty comments", "<!-->"),
+        ("html comments that end at a bang", "<!-- a --!>"),
+        ("html tags with a missing value", "<p a=>"),
+        ("html tags with an equals before a quote", "<p a'='>"),
+        ("html titles", "<title>  a  </title>"),
+        ("html iframes", "<iframe>  a  </iframe>"),
+        ("html vertical tabs", "<p>\x0b</p>"),
+        ("html text and comments", "a<!-- c -->"),
     ]
 }
 
@@ -115,6 +138,11 @@ fn page(body: &[u8]) -> Vec<u8> {
     page.extend_from_slice(b"\n</body>\n</html>\n");
 
     page
+}
+
+/// The input as a test's shape has it: alone, or inside a page.
+fn shaped(input: &[u8], in_page: bool) -> Vec<u8> {
+    if in_page { page(input) } else { input.to_vec() }
 }
 
 type Scan = fn(&[u8]) -> Vec<u8>;
@@ -179,29 +207,45 @@ fn fastest(input: &[u8], scan: Scan) -> (Duration, usize) {
     (elapsed, out)
 }
 
-/// Every scanner over every input of 64 KiB, and over the same input inside a page: none may
-/// approach the time a scan that starts over at every byte needs.
+/// Every scanner over every input, at two sizes eight times apart, and over the same input inside a
+/// page: the larger one takes at most thirty-two times the time of the smaller. The smaller grows
+/// until its scan takes long enough to compare, `MEASURABLE`; past `LARGEST` the scan is so fast
+/// that nothing is compared.
 #[test]
 fn every_scanner_stays_linear() {
     for (scanner, scan) in scanners() {
         for (unit, text) in units() {
-            let input = filled(text, SIZE);
+            for (shape, in_page) in [("as it is", false), ("in a page", true)] {
+                let mut small = SMALL;
 
-            for (shape, input) in [("as it is", input.clone()), ("in a page", page(&input))] {
-                let (elapsed, _) = fastest(&input, scan);
+                loop {
+                    let input = filled(text, small);
+                    let large = filled(text, small * GROWTH);
+                    let (short, _) = fastest(&shaped(&input, in_page), scan);
+                    let (long, _) = fastest(&shaped(&large, in_page), scan);
 
-                assert!(
-                    elapsed < CEILING,
-                    "{scanner} took {elapsed:?} for {} KiB of {unit}, {shape}: a scan starts over",
-                    input.len() / 1024
-                );
+                    if short >= MEASURABLE {
+                        assert!(
+                            long <= short * MARGIN,
+                            "{scanner} on {unit}, {shape}: {} KiB took {long:?} where {} KiB took {short:?}: the work grows faster than the input",
+                            large.len() / 1024,
+                            input.len() / 1024
+                        );
+                    }
+
+                    if short >= MEASURABLE || small * GROWTH >= LARGEST {
+                        break;
+                    }
+
+                    small *= 2;
+                }
             }
         }
     }
 }
 
-/// The inputs that made a scan start over, measured at two sizes: eight times the input takes at
-/// most twenty-four times the time. The times are compared only where the smaller one is long
+/// The inputs that made a scan start over, measured at two sizes, eight times apart: the larger
+/// takes at most thirty-two times the time. The times are compared only where the smaller one is long
 /// enough to be measured.
 #[test]
 fn work_grows_no_faster_than_the_input() {
@@ -216,6 +260,14 @@ fn work_grows_no_faster_than_the_input() {
         ("html::replace, PHP policy", "html body without a close"),
         ("html::replace, safe policy", "html scripts"),
         ("document::minify", "html scripts"),
+        ("javascript::replace", "js unterminated strings"),
+        ("javascript::replace", "js unterminated block comments"),
+        ("css::replace with the semicolon inserter", "css blank lines"),
+        ("javascript::replace", "js unterminated regular expressions"),
+        (
+            "javascript::replace with the semicolon inserter",
+            "js blank lines",
+        ),
     ];
 
     for (name, unit) in regressions {
@@ -235,10 +287,12 @@ fn work_grows_no_faster_than_the_input() {
         let (short, _) = fastest(&small, scan);
         let (long, _) = fastest(&large, scan);
 
-        if short >= Duration::from_micros(100) {
+        if short >= MEASURABLE {
             assert!(
-                long <= short * 24,
-                "{name} on {unit}: 64 KiB took {long:?} where 8 KiB took {short:?}: the work grows faster than the input"
+                long <= short * MARGIN,
+                "{name} on {unit}: {} KiB took {long:?} where {} KiB took {short:?}: the work grows faster than the input",
+                large.len() / 1024,
+                small.len() / 1024
             );
         }
     }

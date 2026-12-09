@@ -281,12 +281,20 @@ fn insert_semicolons(css: &[u8]) -> Vec<u8> {
     // `^([A-Za-z\s\-]+):(.+)[;]$(\n+|\s+){`: the semicolon goes again when the line ends with it and
     // whitespace and `{` follow.
     let mut kept = Vec::with_capacity(out.len());
+    // for each position, the first byte at or after it that isn't whitespace: the whitespace that
+    // follows a line isn't skipped again for every line
+    let mut text_at = vec![out.len(); out.len() + 1];
+
+    for at in (0..out.len()).rev() {
+        text_at[at] = if is_ws(out[at]) { text_at[at + 1] } else { at };
+    }
+
     start = 0;
 
     while start < out.len() {
         let end = line_end(&out, start);
         let line = &out[start..end];
-        let opens_block = end < out.len() && out.get(skip_ws(&out, end)) == Some(&b'{');
+        let opens_block = end < out.len() && out.get(text_at[end]) == Some(&b'{');
         let closes_declaration = line.last() == Some(&b';')
             && declaration_line(&line[..line.len() - 1]).is_some_and(|colon| colon + 1 < line.len() - 1);
 

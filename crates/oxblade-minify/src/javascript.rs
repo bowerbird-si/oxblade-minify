@@ -286,8 +286,73 @@ fn starts_expression(previous: Option<u8>) -> bool {
     !previous.is_some_and(|byte| is_word(byte) || matches!(byte, b')' | b']'))
 }
 
+/// Where a scan that starts at a position of a script ends: the next closing quote of each kind,
+/// the next `*/`, and the next `/` outside a character class, for a scan that starts inside a class
+/// and for one that doesn't. With these a scan that fails doesn't start again at every byte: a
+/// script made of unterminated strings, comments or regular expressions takes linear time.
+struct Next {
+    quote: [Vec<usize>; 2],
+    block: Vec<usize>,
+    class: [Vec<usize>; 2],
+}
+
+/// No end from this position on.
+const NONE: usize = usize::MAX;
+
+fn next(text: &[u8]) -> Next {
+    let len = text.len();
+    let mut next = Next {
+        quote: [vec![NONE; len + 1], vec![NONE; len + 1]],
+        block: vec![NONE; len + 1],
+        class: [vec![NONE; len + 1], vec![NONE; len + 1]],
+    };
+    // whether a backslash skips each character: a skipped one is neither a quote, a class sign nor
+    // a line break
+    let mut escaped = vec![false; len];
+    // the backslashes that end right before each character
+    let mut backslashes = 0;
+
+    for (at, &byte) in text.iter().enumerate() {
+        escaped[at] = backslashes % 2 == 1;
+        backslashes = if byte == b'\\' { backslashes + 1 } else { 0 };
+    }
+
+    for at in (0..len).rev() {
+        let Next { quote, block, class } = &mut next;
+        quote[0][at] = quote[0][at + 1];
+        quote[1][at] = quote[1][at + 1];
+        block[at] = block[at + 1];
+        class[0][at] = class[0][at + 1];
+        class[1][at] = class[1][at + 1];
+
+        if text[at] == b'*' && text.get(at + 1) == Some(&b'/') {
+            block[at] = at + 2;
+        }
+
+        if escaped[at] {
+            continue;
+        }
+
+        match text[at] {
+            b'\'' => quote[0][at] = at + 1,
+            b'"' => quote[1][at] = at + 1,
+            b'[' => class[0][at] = class[1][at + 1],
+            b']' => class[1][at] = class[0][at + 1],
+            b'/' => class[0][at] = at,
+            byte if is_line_terminator(byte) => {
+                class[0][at] = NONE;
+                class[1][at] = NONE;
+            }
+            _ => {}
+        }
+    }
+
+    next
+}
+
 /// Splits a script into tokens.
 fn lex(source: &[u8], depth: u8) -> Vec<Tok<'_>> {
+    let next = next(source);
     let mut tokens = Vec::new();
     let mut cursor = 0;
     // for each open parenthesis whether `if`, `while`, `for` or `with` precedes it, and the same for
@@ -308,29 +373,37 @@ fn lex(source: &[u8], depth: u8) -> Vec<Tok<'_>> {
                         .take_while(|&&next| !is_line_terminator(next))
                         .count(),
             ),
-            b'/' if source.get(cursor + 1) == Some(&b'*') => match block_comment_end(source, cursor) {
-                Some(end) => (
+            // a construct that never closes is read as code, as PHP's expressions read it
+            b'/' if source.get(cursor + 1) == Some(&b'*') => match next.block[cursor + 2] {
+                NONE => (Kind::Punct, cursor + 1),
+                end => (
                     comment(
                         source[cursor + 2] == b'!' || source[cursor + 2..].starts_with(b"@cc_on"),
                         false,
                     ),
                     end,
                 ),
-                // never closed: PHP's expressions read it as code
-                None => (Kind::Punct, cursor + 1),
             },
-            _ if is_quote(byte) => match string_end(source, cursor) {
-                Some(end) => (Kind::Str, end),
-                // never closed: PHP's expressions read it as code
-                None => (Kind::Other, cursor + 1),
+            _ if is_quote(byte) => match next.quote[usize::from(byte == b'"')][cursor + 1] {
+                NONE => (Kind::Other, cursor + 1),
+                end => (Kind::Str, end),
             },
             b'`' => match template_end(source, cursor, depth) {
                 Some(end) => (Kind::Template, end),
                 None => (Kind::Other, cursor + 1),
             },
-            b'/' if regex_allowed(&tokens, closed) => match regex_end(source, cursor) {
-                Some(end) => (Kind::Regex, end),
-                None => (Kind::Punct, cursor + 1),
+            b'/' if regex_allowed(&tokens, closed) => match next.class[0][cursor + 1] {
+                NONE => (Kind::Punct, cursor + 1),
+                at => {
+                    // the regular expression's flags, and whether a word follows them: a division
+                    let flags = at + 1 + run(source, at + 1, |byte| byte.is_ascii_alphabetic());
+
+                    if source.get(flags).is_some_and(|&byte| is_word(byte)) {
+                        (Kind::Punct, cursor + 1)
+                    } else {
+                        (Kind::Regex, flags)
+                    }
+                }
             },
             _ if is_word(byte) => (Kind::Word, cursor + run(source, cursor, is_word)),
             _ if PUNCT.contains(&byte) => {
@@ -826,27 +899,33 @@ fn insert_semicolons(js: &[u8]) -> Vec<u8> {
             || statement.ends_with(b"=>")
     };
     let mut out = Vec::with_capacity(text.len() + lines.len());
+    // the first statement after each line that isn't blank, found once: a script of blank lines
+    // must not look for it again from every line
+    let mut following: Vec<Option<&[u8]>> = vec![None; lines.len() + 1];
+
+    for index in (0..lines.len()).rev() {
+        let current = statement(&lines[index]);
+
+        following[index] = if current.is_empty() {
+            following[index + 1]
+        } else {
+            Some(current)
+        };
+    }
 
     for (index, line) in lines.iter().enumerate() {
         let current = statement(line);
         let mut insert = !(continues(current) || current.is_empty() || is_any(current, &[b"do", b"else"]));
 
-        if insert {
-            let next = lines[index + 1..]
-                .iter()
-                .map(statement)
-                .find(|line| !line.is_empty());
+        if insert && let Some(next) = following[index + 1] {
+            let continues_next = next
+                .first()
+                .is_some_and(|&byte| matches!(byte, b'?' | b':' | b',' | b'.' | b'{' | b'}' | b')' | b']'));
+            let after_block =
+                current.ends_with(b"}") && (next.starts_with(b"else") || next.starts_with(b"catch"));
 
-            if let Some(next) = next {
-                let continues_next = next.first().is_some_and(|&byte| {
-                    matches!(byte, b'?' | b':' | b',' | b'.' | b'{' | b'}' | b')' | b']')
-                });
-                let after_block =
-                    current.ends_with(b"}") && (next.starts_with(b"else") || next.starts_with(b"catch"));
-
-                if continues_next || after_block {
-                    insert = false;
-                }
+            if continues_next || after_block {
+                insert = false;
             }
         }
 
