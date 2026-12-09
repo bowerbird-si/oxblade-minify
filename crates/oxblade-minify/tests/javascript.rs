@@ -174,3 +174,49 @@ fn the_html_stage_keeps_the_line_breaks_a_script_needs() {
         Ok(b"<html><head></head><body><script>let a=1\nlet b=2</script></body></html>".to_vec())
     );
 }
+
+/// The neighbours the recheck of the release gate found: a comment's line break before `[`, an
+/// object literal or a function expression before the next statement, a labelled empty statement,
+/// `for await`, a kept comment after a division, and the `}` of a block, which needs no line break.
+#[test]
+fn a_line_break_stays_where_a_statement_ends() {
+    for (script, minified) in [
+        (
+            &b"function f(){ return /*\n*/[42] }"[..],
+            &b"function f(){return\n[42]}"[..],
+        ),
+        (b"x = {a: 1}\nlet y = 2", b"x={a:1}\nlet y=2"),
+        (
+            b"const f = (a) => {\n  a();\n}\nlet y = 2",
+            b"const f=(a)=>{a()}\nlet y=2",
+        ),
+        (
+            b"var f = function () {\n  a();\n}\nlet y = 2",
+            b"var f=function(){a()}\nlet y=2",
+        ),
+        (b"function f(){}\nvar a = 1;", b"function f(){}var a=1;"),
+        (b"class A {\n  m() {}\n}\nlet y = 2", b"class A{m(){}}let y=2"),
+        (b"while (x) { label: ; }", b"while(x){label:;}"),
+        (b"for await (x of y) ;", b"for await(x of y);"),
+        (b"a / /*! c */ b", b"a/ /*! c */ b"),
+    ] {
+        assert_eq!(
+            javascript::replace(script, false),
+            minified,
+            "{:?}",
+            String::from_utf8_lossy(script)
+        );
+    }
+
+    for (script, collapsed) in [
+        (&b"x = {a: 1}\nlet y = 2"[..], &b"x = {a: 1}\nlet y = 2"[..]),
+        (b"function f(){}\nvar a = 1;", b"function f(){} var a = 1;"),
+    ] {
+        assert_eq!(
+            javascript::collapse_whitespace(script),
+            collapsed,
+            "{:?}",
+            String::from_utf8_lossy(script)
+        );
+    }
+}

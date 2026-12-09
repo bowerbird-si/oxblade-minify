@@ -12,7 +12,6 @@ fn a_page_is_minified() {
         [(b"content-type", &b"text/html; charset=UTF-8"[..])]
     ));
     assert!(eligible(302, [(b"content-type", &b"TEXT/HTML"[..])]));
-    assert!(eligible(200, [(b"content-type", &b""[..])]));
     assert!(eligible(200, [(b"content-encoding", &b"identity"[..])]));
     assert!(eligible(
         200,
@@ -40,6 +39,8 @@ fn what_the_headers_refuse_is_refused() {
         (b"content-type", b"application/json"),
         (b"content-type", b"text/htmlish"),
         (b"content-type", b"text/xhtml"),
+        (b"content-type", b""),
+        (b"content-type", b" \t"),
     ] {
         assert!(
             !eligible(200, [(name, value)]),

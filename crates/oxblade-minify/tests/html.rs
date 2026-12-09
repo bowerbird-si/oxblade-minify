@@ -231,6 +231,12 @@ fn a_removed_comment_never_makes_text_into_markup() {
         // since the text could have made one
         (b"<p><<!-- c --><x</p>", b"<p><<x</p>"),
         (b"<p>&<!-- c -->x</p>", b"<p>&amp;x</p>"),
+        // a name the text after it would complete into a reference is an entity too
+        (b"<p>&am<!-- c -->p;x</p>", b"<p>&amp;amp;x</p>"),
+        // one a browser reads without `;` shows the same as it is, and an empty comment keeps the
+        // text after it from completing a longer one
+        (b"<p>&copy<!-- c -->cat</p>", b"<p>&copy<!---->cat</p>"),
+        (&b"<p>&not<!-- c -->in;</p>"[..], &b"<p>&not<!---->in;</p>"[..]),
         // a space separated them: one stays
         (b"<p>a <  <!-- c -->  b</p>", b"<p>a < b</p>"),
         (b"<p>a & <!-- c --> amp; b</p>", b"<p>a & amp; b</p>"),
@@ -435,6 +441,31 @@ fn the_page_keeps_its_boundaries() {
         (
             b"<script type=application/ld+json>  {\"a\": 1}  </script>",
             b"<script type=application/ld+json>  {\"a\": 1}  </script>",
+        ),
+    ] {
+        assert_eq!(
+            html::replace(page, &Options::default()),
+            minified,
+            "{:?}",
+            String::from_utf8_lossy(page)
+        );
+    }
+}
+
+/// The neighbours the recheck of the release gate found: a `<` that is text isn't a tag the
+/// document ends inside, `-!>` inside a script's comment closes nothing, and a page whose inline
+/// text starts with a letter loses no line break after it.
+#[test]
+fn the_page_keeps_its_boundaries_next_door() {
+    for (page, minified) in [
+        (&b"<p>x < y < z</p>"[..], &b"<p>x < y < z</p>"[..]),
+        (
+            &b"<h1>Title</h1>\n<p>First</p>\n<p>Second</p>\n</div>"[..],
+            &b"<h1>Title</h1><p>First</p><p>Second</p></div>"[..],
+        ),
+        (
+            &b"<script type=text/plain><!--<script>x-!>y   z</script>"[..],
+            &b"<script type=text/plain><!--<script>x-!>y   z</script>"[..],
         ),
     ] {
         assert_eq!(

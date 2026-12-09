@@ -177,13 +177,14 @@ pub fn is_document(document: &[u8]) -> bool {
 /// Whether the page carries a content security policy in a `meta` element that hashes its inline
 /// scripts or styles: minified bytes wouldn't match the hash, so the page goes as it is (D12).
 fn hashes_in_meta(body: &[u8]) -> bool {
-    const HASHES: [&[u8]; 3] = [b"'sha256-", b"'sha384-", b"'sha512-"];
+    const HASHES: [&[u8]; 3] = [b"sha256-", b"sha384-", b"sha512-"];
 
     let tokens = html::tokenize(body);
 
     tokens.parts.iter().any(|part| {
-        html::attribute(body, &tokens, part, b"http-equiv")
-            .is_some_and(|value| eq(value, b"content-security-policy"))
+        matches!(&part.kind, Kind::Start { name, .. } if eq(&body[name.clone()], b"meta"))
+            && html::attribute(body, &tokens, part, b"http-equiv")
+                .is_some_and(|value| eq(value, b"content-security-policy"))
             && html::attribute(body, &tokens, part, b"content").is_some_and(|content| {
                 HASHES.iter().any(|hash| {
                     content
@@ -242,7 +243,14 @@ impl Pipeline {
                 return Ok(body.to_vec());
             }
 
-            html = replace_directives(body, &options.directives);
+            // a page whose directives would grow it past the output budget goes as it is, from
+            // every stage
+            let Some(replaced) = replace_directives(body, &options.directives) else {
+                self.skipped = true;
+                return Ok(body.to_vec());
+            };
+
+            html = replaced;
             self.started = true;
         }
 
@@ -465,15 +473,15 @@ fn minified(
 
 /// `Minifier::replaceDirectives`: from `<body` on, every directive is replaced and every kept one
 /// stays. The port starts at the first real `<body` start tag, since the spelling inside a script's
-/// text isn't one, and keeps the whole document (D15). A page whose directives would grow it past
-/// the output budget is returned as it is, before it grows that far.
-fn replace_directives<'a>(html: &'a [u8], directives: &DirectiveReplacement) -> Cow<'a, [u8]> {
+/// text isn't one, and keeps the whole document (D15). `None` for a page whose directives would
+/// grow it past the output budget: that page goes as it is, and is never built that far.
+fn replace_directives<'a>(html: &'a [u8], directives: &DirectiveReplacement) -> Option<Cow<'a, [u8]>> {
     if !directives.enabled || directives.directives.is_empty() {
-        return Cow::Borrowed(html);
+        return Some(Cow::Borrowed(html));
     }
 
     let Some(body) = html::body_start(html) else {
-        return Cow::Borrowed(html);
+        return Some(Cow::Borrowed(html));
     };
 
     // the body in pieces: the directives that stay, and the text between them
@@ -486,16 +494,21 @@ fn replace_directives<'a>(html: &'a [u8], directives: &DirectiveReplacement) -> 
     let source = &html[body..];
     let mut pieces: Vec<(Range<usize>, bool)> = Vec::new();
     let mut text = 0;
+    let mut at = 0;
 
-    for at in 0..source.len() {
-        // a kept directive is matched as PHP's `str_replace` does, byte for byte
+    while at < source.len() {
+        // a kept directive is matched as PHP's `str_replace` does, byte for byte, and none
+        // overlaps the one before it
         if let Some(key) = keys.iter().find(|key| source[at..].starts_with(key)) {
             if text < at {
                 pieces.push((text..at, false));
             }
 
             pieces.push((at..at + key.len(), true));
-            text = at + key.len();
+            at += key.len();
+            text = at;
+        } else {
+            at += 1;
         }
     }
 
@@ -511,27 +524,22 @@ fn replace_directives<'a>(html: &'a [u8], directives: &DirectiveReplacement) -> 
         let piece = if kept {
             source[range].to_vec()
         } else {
-            let Some(text) = directives
+            directives
                 .directives
                 .iter()
                 .try_fold(source[range].to_vec(), |text, (from, to)| {
                     replace_all(&text, from.as_bytes(), to.as_bytes(), limit)
-                })
-            else {
-                return Cow::Borrowed(html);
-            };
-
-            text
+                })?
         };
 
         if out.len().saturating_add(piece.len()) > limit {
-            return Cow::Borrowed(html);
+            return None;
         }
 
         out.extend_from_slice(&piece);
     }
 
-    Cow::Owned(out)
+    Some(Cow::Owned(out))
 }
 
 /// Replaces every `from` that doesn't overlap the one before it, as PHP's `str_replace`. `None`
@@ -549,6 +557,10 @@ fn replace_all(text: &[u8], from: &[u8], to: &[u8], limit: usize) -> Option<Vec<
             out.extend_from_slice(to);
             at += from.len();
         } else {
+            if out.len() >= limit {
+                return None;
+            }
+
             out.push(text[at]);
             at += 1;
         }

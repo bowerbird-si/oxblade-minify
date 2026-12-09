@@ -379,9 +379,15 @@ pub(crate) fn tokenize(html: &[u8]) -> Tokens {
         }
 
         if html[cursor] != b'<' || !token(html, cursor, &mut tokens, &mut cursor) {
-            // a second tag the document ends inside read to the end again, and a third one after
-            // it would too: the rest of the page stays as it is
-            if html[cursor] == b'<' {
+            // a tag the document ends inside read to the end of the page, and a second one would
+            // read to it again, and a third after it: then the rest of the page stays as it is
+            let tag = html[cursor] == b'<'
+                && html.get(cursor + 1).is_some_and(|byte| {
+                    byte.is_ascii_alphabetic()
+                        || (*byte == b'/' && html.get(cursor + 2).is_some_and(u8::is_ascii_alphabetic))
+                });
+
+            if tag {
                 unfinished += 1;
 
                 if unfinished > 1 {
@@ -727,14 +733,15 @@ fn script_end(html: &[u8], from: usize) -> usize {
         let start = at + offset;
 
         if html[start] == b'-' {
-            // `-->` and `--!>` close the comment
-            at = if matches!(html.get(start + 1..start + 3), Some(b"->" | b"!>")) {
+            // `-->` closes the comment, a second dash before `>`: `-!>`, `--!>` and `->` don't
+            let closed = start > from && html[start - 1] == b'-' && html.get(start + 1) == Some(&b'>');
+
+            if closed {
                 comment = false;
                 again = false;
-                start + 3
-            } else {
-                start + 1
-            };
+            }
+
+            at = if closed { start + 2 } else { start + 1 };
             continue;
         }
 
@@ -752,7 +759,8 @@ fn script_end(html: &[u8], from: usize) -> usize {
                 }
             }
             Some(b'!') if html.get(start + 2..start + 4).is_some_and(|next| next == b"--") => {
-                comment = true;
+                // `<!-->` is closed as soon as it opens
+                comment = html.get(start + 4) != Some(&b'>');
                 at = start + 4;
                 continue;
             }
@@ -872,29 +880,35 @@ impl<'a> View<'a> {
         // the content of `pre` and `listing` elements, and of an element marked `ignore--minify`,
         // which stays as it is
         let mut preserved: Vec<Range<usize>> = Vec::new();
-        // the content start of each open one, with its name: an end tag closes the innermost
-        // element of its own name, as in a browser, so `</listing>` leaves a `pre` open
-        let mut open: Vec<(&[u8], usize)> = Vec::new();
+        // the content start of each open `pre` and of each open `listing`: an end tag closes the
+        // innermost element of its own name, as in a browser, so `</listing>` leaves a `pre` open
+        let (mut pres, mut listings): (Vec<usize>, Vec<usize>) = (Vec::new(), Vec::new());
 
         for part in &tokens.parts {
-            match &part.kind {
-                Kind::Start { name, .. } if is_any(tokens.name(html, name), &PRE_FORMATTED) => {
-                    open.push((tokens.name(html, name), part.range.end))
-                }
-                Kind::End { name, .. } if is_any(tokens.name(html, name), &PRE_FORMATTED) => {
-                    let name = tokens.name(html, name);
-                    let innermost = open.iter().rposition(|(open, _)| eq(open, name));
+            let name = match &part.kind {
+                Kind::Start { name, .. } | Kind::End { name, .. } => Some(tokens.name(html, name)),
+                _ => None,
+            };
+            let name = name.filter(|name| is_any(name, &PRE_FORMATTED));
 
-                    if let Some(start) = innermost.map(|index| open.remove(index).1) {
+            match (&part.kind, name) {
+                (Kind::Start { .. }, Some(name)) if eq(name, b"pre") => pres.push(part.range.end),
+                (Kind::Start { .. }, Some(_)) => listings.push(part.range.end),
+                (Kind::End { .. }, Some(name)) if eq(name, b"pre") => {
+                    if let Some(start) = pres.pop() {
+                        preserved.push(start..part.range.start);
+                    }
+                }
+                (Kind::End { .. }, Some(_)) => {
+                    if let Some(start) = listings.pop() {
                         preserved.push(start..part.range.start);
                     }
                 }
                 _ => {}
             }
         }
-
         preserved.extend(ignored_subtrees(html, tokens));
-        preserved.extend(open.into_iter().map(|(_, start)| start..html.len()));
+        preserved.extend(pres.into_iter().chain(listings).map(|start| start..html.len()));
         preserved.retain(|range: &Range<usize>| !range.is_empty());
         preserved.sort_by_key(|range| range.start);
 
@@ -1137,14 +1151,14 @@ fn entity(byte: u8) -> &'static [u8] {
 }
 
 /// In the text before a comment that went, the `<` or `&` that the text after it would turn into
-/// markup: where it is, to be written as an entity. A `<` opens a tag before a letter, `!`, `/`
-/// or `?`, and a `</` before a letter; an `&` opens an entity before a letter, a digit or `#`,
-/// and `&am` before `p;` makes one too.
-fn markup_start(text: &[u8], next: u8) -> Option<usize> {
+/// markup, and whether a browser already reads it as a reference. A `<` opens a tag before a
+/// letter, `!`, `/` or `?`, and a `</` before a letter; an `&` opens an entity before a letter, a
+/// digit or `#`, and `&am` before `p;` makes one too.
+fn markup_start(text: &[u8], next: u8) -> Option<(usize, bool)> {
     match text.last()? {
-        b'<' if joins(b'<', next) => return Some(text.len() - 1),
+        b'<' if joins(b'<', next) => return Some((text.len() - 1, false)),
         b'/' if text.len() >= 2 && text[text.len() - 2] == b'<' && next.is_ascii_alphabetic() => {
-            return Some(text.len() - 2);
+            return Some((text.len() - 2, false));
         }
         _ => {}
     }
@@ -1156,13 +1170,30 @@ fn markup_start(text: &[u8], next: u8) -> Option<usize> {
         .count();
     let amp = text.len().checked_sub(run + 1).filter(|&amp| text[amp] == b'&')?;
 
-    (if run == 0 {
-        joins(b'&', next)
-    } else {
-        next.is_ascii_alphanumeric() || next == b';'
-    })
-    .then_some(amp)
+    // an `&` that text would complete into a reference is written as an entity; `&copy` and the
+    // other names a browser reads without `;` show the same already and stay
+    if run == 0 {
+        return joins(b'&', next).then_some((amp, false));
+    }
+
+    (next.is_ascii_alphanumeric() || next == b';').then_some((amp, is_any(&text[amp + 1..], &LEGACY)))
 }
+
+/// The character references a browser reads in text without `;` after them. A text that ends
+/// with one of their names shows the same whether or not text follows it.
+const LEGACY: [&[u8]; 106] = [
+    b"AElig", b"AMP", b"Aacute", b"Acirc", b"Agrave", b"Aring", b"Atilde", b"Auml", b"COPY", b"Ccedil",
+    b"ETH", b"Eacute", b"Ecirc", b"Egrave", b"Euml", b"GT", b"Iacute", b"Icirc", b"Igrave", b"Iuml", b"LT",
+    b"Ntilde", b"Oacute", b"Ocirc", b"Ograve", b"Oslash", b"Otilde", b"Ouml", b"QUOT", b"REG", b"THORN",
+    b"Uacute", b"Ucirc", b"Ugrave", b"Uuml", b"Yacute", b"aacute", b"acirc", b"acute", b"aelig", b"agrave",
+    b"amp", b"aring", b"atilde", b"auml", b"brvbar", b"ccedil", b"cedil", b"cent", b"copy", b"curren",
+    b"deg", b"divide", b"eacute", b"ecirc", b"egrave", b"eth", b"euml", b"frac12", b"frac14", b"frac34",
+    b"gt", b"iacute", b"icirc", b"iexcl", b"igrave", b"iquest", b"iuml", b"laquo", b"lt", b"macr", b"micro",
+    b"middot", b"nbsp", b"not", b"ntilde", b"oacute", b"ocirc", b"ograve", b"ordf", b"ordm", b"oslash",
+    b"otilde", b"ouml", b"para", b"plusmn", b"pound", b"quot", b"raquo", b"reg", b"sect", b"shy", b"sup1",
+    b"sup2", b"sup3", b"szlig", b"thorn", b"times", b"uacute", b"ucirc", b"ugrave", b"uml", b"uuml",
+    b"yacute", b"yen", b"yuml",
+];
 
 /// The value of the attribute named `wanted` of a tag, ASCII case-insensitive.
 pub(crate) fn attribute<'a>(html: &'a [u8], tokens: &Tokens, part: &Part, wanted: &[u8]) -> Option<&'a [u8]> {
@@ -1293,14 +1324,19 @@ fn safe(view: &View<'_>) -> Vec<u8> {
                     let range = view.tokens.parts[index].range.clone();
                     let span = view.span(index);
 
-                    // a comment that went was all that separated the texts: as an entity the byte
-                    // stays text, and a browser shows the same
+                    // a comment that went was all that separated the texts: the byte stays text
+                    // and a browser shows the same
                     if let Some(&next) = view.html.get(range.start + span.start)
-                        && let Some(at) = markup_start(&out[tail.clone()], next)
+                        && let Some((at, legacy)) = markup_start(&out[tail.clone()], next)
                     {
-                        let at = tail.start + at;
-                        let byte = out[at];
-                        out.splice(at..at + 1, entity(byte).iter().copied());
+                        if legacy {
+                            // an empty comment keeps what follows from completing a longer reference
+                            out.extend_from_slice(b"<!---->");
+                        } else {
+                            let at = tail.start + at;
+                            let byte = out[at];
+                            out.splice(at..at + 1, entity(byte).iter().copied());
+                        }
                     }
 
                     tail = out.len()..out.len();
@@ -2097,14 +2133,16 @@ fn comments(text: &Buffer, view: &View<'_>) -> Vec<u8> {
         }
 
         // a text `<` or `&` that the comment separated from what follows stays text: as an entity
-        // it shows the same. The byte before it is text when the expressions can read it
-        let left = out.last().copied().unwrap_or_default();
-        let from = at.checked_sub(1 + usize::from(before && !inline_here));
+        // it shows the same, and a reference a browser reads without `;` stays apart from it
         let next = text.at(last + usize::from(after));
 
-        if !spaced && from.is_some_and(|from| text.at(from) == left) && joins(left, next) {
-            out.pop();
-            out.extend_from_slice(entity(left));
+        if !spaced && let Some((at, legacy)) = markup_start(&out, next) {
+            if legacy {
+                out.extend_from_slice(b"<!---->");
+            } else {
+                let byte = out[at];
+                out.splice(at..at + 1, entity(byte).iter().copied());
+            }
         }
 
         if spaced {

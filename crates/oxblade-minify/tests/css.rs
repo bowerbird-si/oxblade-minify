@@ -158,3 +158,32 @@ fn the_stylesheet_keeps_its_meaning() {
         );
     }
 }
+
+/// The neighbours the recheck of the release gate found: a `;` inside a selector's string, a
+/// keyword quoted as an animation name, and four zeros in a property that takes two.
+#[test]
+fn the_stylesheet_keeps_its_meaning_next_door() {
+    for (sheet, minified) in [
+        (
+            &b"@media{a:is(#ff0000, #aabbcc)[title=';']{color:red}}"[..],
+            &b"@media{a:is(#ff0000,#aabbcc)[title=';']{color:red}}"[..],
+        ),
+        (b".a{animation:1s 'reverse'}", b".a{animation:1s 'reverse'}"),
+        (
+            b".a{transition:margin-right 2s 'ease-in'}",
+            b".a{transition:margin-right 2s 'ease-in'}",
+        ),
+        (
+            b".a{border-spacing:8px;border-spacing:0 0 0 0}",
+            b".a{border-spacing:8px;border-spacing:0 0 0 0}",
+        ),
+        (b".a{margin:0 0 0 0}", b".a{margin:0}"),
+    ] {
+        assert_eq!(
+            css::replace(sheet, false),
+            minified,
+            "{:?}",
+            String::from_utf8_lossy(sheet)
+        );
+    }
+}

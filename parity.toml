@@ -644,11 +644,12 @@ core = true
 id = "guard.comment-glue"
 upstream = "MinifyHtml::removeComment removes the whitespace around a comment"
 status = "diverged"
-reason = "A removed comment is transparent: the whitespace around it is decided by what is on either side, it never glues two inline parts into one word, and it never makes text into markup: a text < or & it separated from the text after it is written as an entity (D3)."
+reason = "A removed comment is transparent: the whitespace around it is decided by what is on either side, it never glues two inline parts into one word, and it never makes text into markup: a text < or & it separated from the text after it is written as an entity, unless a browser already reads it as a reference, and then an empty comment keeps the text after it apart (D3)."
 tests = [
   "crates/oxblade-minify/tests/html.rs::guards_hold",
   "crates/oxblade-minify/tests/html.rs::a_removed_comment_never_makes_text_into_markup",
   "crates/oxblade-minify/tests/html.rs::the_page_keeps_its_boundaries",
+  "crates/oxblade-minify/tests/html.rs::the_page_keeps_its_boundaries_next_door",
   "crates/oxblade-minify/tests/document.rs::guards_hold",
   "conformance/fixtures/html.json#comment-inline",
   "conformance/fixtures/document.json#guard-comment-glue",
@@ -704,6 +705,7 @@ tests = [
   "crates/oxblade-minify/tests/javascript.rs::guards_keep_the_script_running",
   "crates/oxblade-minify/tests/javascript.rs::the_script_stays_a_script",
   "crates/oxblade-minify/tests/javascript.rs::the_html_stage_keeps_the_line_breaks_a_script_needs",
+  "crates/oxblade-minify/tests/javascript.rs::a_line_break_stays_where_a_statement_ends",
   "conformance/fixtures/javascript.json#minus-minus",
 ]
 core = true
@@ -734,10 +736,11 @@ tests = [
 id = "guard.css-strings"
 upstream = "CSS::replace rewrites strings and comments, unquotes url() and @charset values, and rewrites custom properties"
 status = "diverged"
-reason = "Strings, comments and custom property values are left as they are, url() loses its quotes only when the result is a valid URL token, the quotes stay after @charset, in grid-template-areas and around a keyword, a colour is shortened in the value of a declaration only, and zeros merge only in properties whose zeros are one (D10)."
+reason = "Strings, comments and custom property values are left as they are, url() loses its quotes only when the result is a valid URL token, the quotes stay after @charset, in grid-template-areas and around a keyword, a colour is shortened in the value of a declaration only, and zeros merge only in properties whose zeros are one, four of them only where four values mean the same as one (D10)."
 tests = [
   "crates/oxblade-minify/tests/css.rs::guards_keep_the_stylesheet_intact",
   "crates/oxblade-minify/tests/css.rs::the_stylesheet_keeps_its_meaning",
+  "crates/oxblade-minify/tests/css.rs::the_stylesheet_keeps_its_meaning_next_door",
   "conformance/fixtures/css.json#escaped-quote",
 ]
 core = true
@@ -765,6 +768,7 @@ tests = [
   "crates/oxblade-minify/tests/response.rs::what_the_status_refuses_is_refused",
   "conformance/fixtures/http.json#header-etag",
   "conformance/fixtures/http.json#header-content-type-plain",
+  "crates/oxblade-minify/tests/document.rs::directives_and_a_meta_policy",
 ]
 
 [[ability]]
@@ -776,6 +780,7 @@ tests = [
   "crates/oxblade-minify/tests/laravel.rs::a_body_over_the_limit_is_sent_as_it_is",
   "crates/oxblade-minify/tests/laravel.rs::a_body_is_read_only_as_far_as_the_limit_and_never_for_a_marked_response",
   "crates/oxblade-minify/tests/laravel.rs::an_asset_over_the_limit_is_sent_as_it_is",
+  "crates/oxblade-minify/tests/document.rs::directives_and_a_meta_policy",
 ]
 
 [[ability]]

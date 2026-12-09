@@ -493,10 +493,14 @@ fn regex_allowed(tokens: &[Tok<'_>], closed: bool) -> bool {
 /// nesting the list sits in.
 fn rewrite(tokens: &[Tok<'_>], depth: u8) -> Vec<u8> {
     let headers = header_ends(tokens);
+    let braces = value_braces(tokens);
     let mut out = Vec::new();
     let mut cursor = 0;
     let mut last: Option<Tok<'_>> = None;
     let mut before_last: Option<Tok<'_>> = None;
+    // where `last` and `before_last` are in `tokens`
+    let mut last_at = 0;
+    let mut before_last_at = 0;
 
     while cursor < tokens.len() {
         let gap_start = cursor;
@@ -519,7 +523,21 @@ fn rewrite(tokens: &[Tok<'_>], depth: u8) -> Vec<u8> {
             continue;
         }
 
-        separator(&mut out, last, before_last, token, &tokens[gap_start..cursor]);
+        // a kept comment is transparent to the guards, which look at the token before it
+        let before_at = if matches!(last, Some(last) if matches!(last.kind, Kind::Comment { .. })) {
+            before_last_at
+        } else {
+            last_at
+        };
+
+        separator(
+            &mut out,
+            last,
+            before_last,
+            token,
+            &tokens[gap_start..cursor],
+            value_brace_at(tokens, &braces, before_at),
+        );
 
         match token.kind {
             // `([\{,])(')(\d+|[a-z_][a-z0-9_]*)\2(?=\:)`: a quoted key after `{` or `,` loses its quotes
@@ -549,7 +567,9 @@ fn rewrite(tokens: &[Tok<'_>], depth: u8) -> Vec<u8> {
                 out.push(b'.');
                 out.extend_from_slice(unquoted_member(string.text).unwrap_or_default());
                 before_last = Some(string);
+                before_last_at = string_at;
                 last = Some(after);
+                last_at = after_at;
                 cursor = after_at + 1;
                 continue;
             }
@@ -558,7 +578,9 @@ fn rewrite(tokens: &[Tok<'_>], depth: u8) -> Vec<u8> {
         }
 
         before_last = last;
+        before_last_at = last_at;
         last = Some(token);
+        last_at = cursor;
         cursor += 1;
     }
 
@@ -652,6 +674,7 @@ fn separator(
     before_last: Option<Tok<'_>>,
     token: Tok<'_>,
     gap: &[Tok<'_>],
+    brace: bool,
 ) {
     // `^\s*`: nothing before the first token
     let Some(last) = last else {
@@ -709,7 +732,7 @@ fn separator(
     // a line break that only a removed comment held is the one a statement ends at
     let kept_break = line_break.is_some()
         && whitespace.is_some_and(|run| first_line_terminator(run).is_none())
-        && asi_hazard(before, token, true);
+        && asi_hazard(before, token, true, brace);
 
     if kept_break {
         out.extend_from_slice(line_break.unwrap_or(b" "));
@@ -719,7 +742,7 @@ fn separator(
         let glue = needs_separator(before, token) || number_dot_glue(before, token);
         let line_break = line_break.or_else(|| first_line_terminator(run));
 
-        if glue || asi_hazard(before, token, line_break.is_some()) {
+        if glue || asi_hazard(before, token, line_break.is_some(), brace) {
             if let Some(line_break) = line_break {
                 out.extend_from_slice(line_break);
             } else if glue {
@@ -728,15 +751,20 @@ fn separator(
         }
     }
 
-    // the port's guard: a removed comment never joins two tokens
-    if whitespace.is_none() && removed && needs_separator(before, token) {
+    // the port's guard: a removed comment never joins two tokens, nor hides the line break a
+    // statement ends at
+    if whitespace.is_none()
+        && removed
+        && (needs_separator(before, token)
+            || (line_break.is_some() && asi_hazard(before, token, true, brace)))
+    {
         out.extend_from_slice(line_break.unwrap_or(b" "));
     }
 }
 
 /// Whether whitespace between two tokens has to stay because PHP's expressions would change the
 /// script: automatic semicolon insertion needs the line break.
-fn asi_hazard(before: Option<Tok<'_>>, token: Tok<'_>, line_break: bool) -> bool {
+fn asi_hazard(before: Option<Tok<'_>>, token: Tok<'_>, line_break: bool, brace: bool) -> bool {
     let Some(before) = before else {
         return false;
     };
@@ -754,7 +782,7 @@ fn asi_hazard(before: Option<Tok<'_>>, token: Tok<'_>, line_break: bool) -> bool
 
     // a statement that ends at the line break before another one starts: made a space of,
     // `let a = 1\nlet b = 2` stops being a script
-    if line_break && ends_statement(before) && starts_statement(token) {
+    if line_break && ends_statement(before, brace) && starts_statement(token) {
         return true;
     }
 
@@ -774,12 +802,13 @@ fn asi_hazard(before: Option<Tok<'_>>, token: Tok<'_>, line_break: bool) -> bool
 }
 
 /// Whether a token can end a statement that a line break ends: a literal, an identifier or a
-/// keyword that isn't waiting for an operand, or the end of a call or an index.
-fn ends_statement(token: Tok<'_>) -> bool {
+/// keyword that isn't waiting for an operand, the end of a call or an index, or the `}` of an
+/// expression (`brace`), which is that of an object literal or of a function expression.
+fn ends_statement(token: Tok<'_>, brace: bool) -> bool {
     match token.kind {
         Kind::Str | Kind::Template | Kind::Regex => true,
         Kind::Word => !is_any(token.text, &CONTINUATION_KEYWORDS),
-        Kind::Punct => is_any(token.text, &[b")", b"]"]),
+        Kind::Punct => is_any(token.text, &[b")", b"]"]) || (same(token.text, b"}") && brace),
         _ => false,
     }
 }
@@ -819,19 +848,12 @@ fn needs_separator(before: Option<Tok<'_>>, token: Tok<'_>) -> bool {
                 .iter()
                 .any(|(left, right)| same(before.text, &left[..]) && same(token.text, &right[..])));
     // a `/` before a regular expression, a `/` or a `*` would open a comment
-    let comment =
-        is_punct(&before, &[b"/"]) && (token.kind == Kind::Regex || is_punct(&token, &[b"/", b"*"]));
+    let comment = is_punct(&before, &[b"/"])
+        && (token.kind == Kind::Regex
+            || matches!(token.kind, Kind::Comment { .. })
+            || is_punct(&token, &[b"/", b"*"]));
 
     words || number_and_dot || puncts || comment
-}
-
-/// The significant token before `last`: `last` itself, or the one before it when `last` is a kept
-/// comment, which the guards look through.
-fn significant_before<'a>(last: Option<Tok<'a>>, before_last: Option<Tok<'a>>) -> Option<Tok<'a>> {
-    match last {
-        Some(last) if matches!(last.kind, Kind::Comment { .. }) => before_last,
-        other => other,
-    }
 }
 
 /// The words whose parenthesised condition a `)` can close, and those whose body an empty
@@ -850,7 +872,7 @@ fn header_ends(tokens: &[Tok<'_>]) -> Vec<bool> {
         }
 
         if same(token.text, b"(") {
-            conditions.push(previous_word(&tokens[..at]).is_some_and(|word| is_any(word, &HEADS)));
+            conditions.push(statement_head(&tokens[..at]));
         } else if same(token.text, b")") {
             ends[at] = conditions.pop().unwrap_or(false);
         }
@@ -874,6 +896,135 @@ fn empty_statement(tokens: &[Tok<'_>], at: usize, headers: &[bool]) -> bool {
 
     (before.kind == Kind::Word && is_any(before.text, &BODIES))
         || (headers[index] && is_punct(&before, &[b")"]))
+        // `label: ;` is the labelled statement itself
+        || is_punct(&before, &[b":"])
+}
+
+/// Whether the token before the end of `tokens` ends the head of `if`, `for`, `while`, `with`,
+/// `switch`, `catch` or `for await`. The walk back stops after 256 tokens, so that a page of
+/// tokens that are neither words nor gaps costs no more than a page.
+fn statement_head(tokens: &[Tok<'_>]) -> bool {
+    let mut words = tokens[tokens.len().saturating_sub(256)..]
+        .iter()
+        .rev()
+        .filter(|token| !is_gap(token) && !matches!(token.kind, Kind::Comment { .. }))
+        .filter_map(|token| (token.kind == Kind::Word).then_some(token.text));
+    let first = words.next();
+    let second = words.next();
+
+    first.is_some_and(|word| is_any(word, &HEADS))
+        || (first.is_some_and(|word| same(word, b"await")) && second.is_some_and(|word| same(word, b"for")))
+}
+
+/// The last token before `at` that is neither whitespace nor a comment.
+fn significant_index(tokens: &[Tok<'_>], at: usize) -> Option<usize> {
+    (0..at)
+        .rev()
+        .find(|&index| !is_gap(&tokens[index]) && !matches!(tokens[index].kind, Kind::Comment { .. }))
+}
+
+/// The `(` that the `)` at `close` closes, when it is among the 256 tokens before it.
+fn paren_open(tokens: &[Tok<'_>], close: usize) -> Option<usize> {
+    let mut depth = 0;
+
+    for at in (close.saturating_sub(256)..close).rev() {
+        if tokens[at].kind != Kind::Punct {
+        } else if same(tokens[at].text, b")") {
+            depth += 1;
+        } else if same(tokens[at].text, b"(") {
+            if depth == 0 {
+                return Some(at);
+            }
+
+            depth -= 1;
+        }
+    }
+
+    None
+}
+
+/// Whether the function or class whose keyword is the token at `at`, or the one just before it
+/// (its name), is declared at the start of a statement rather than used as a value.
+fn declared(tokens: &[Tok<'_>], at: usize) -> bool {
+    let is_keyword = |index: usize| {
+        tokens
+            .get(index)
+            .is_some_and(|token| token.kind == Kind::Word && is_any(token.text, &[b"function", b"class"]))
+    };
+    // the keyword itself, or the keyword just before the name
+    let Some(keyword) = is_keyword(at)
+        .then_some(at)
+        .or_else(|| significant_index(tokens, at).filter(|&index| is_keyword(index)))
+    else {
+        return false;
+    };
+
+    // what comes before the keyword: a statement starts there, or the function is a value
+    match significant_index(tokens, keyword).map(|index| tokens[index]) {
+        None => true,
+        Some(token) => {
+            (token.kind == Kind::Punct && is_any(token.text, &[b";", b"{", b"}"]))
+                || (token.kind == Kind::Word && is_any(token.text, &[b"else", b"do", b"try", b"finally"]))
+        }
+    }
+}
+
+/// For each token: whether a `}` there closes an expression, an object literal or the body of a
+/// function expression or of an arrow function, so that a statement can end at a line break after
+/// it. The `}` of a block, of a control construct or of a declaration can be followed by anything.
+fn value_braces(tokens: &[Tok<'_>]) -> Vec<bool> {
+    let mut values = vec![false; tokens.len()];
+    // the `{` of each brace that is open, in order
+    let mut opens: Vec<usize> = Vec::new();
+
+    for (at, token) in tokens.iter().enumerate() {
+        if token.kind != Kind::Punct {
+            continue;
+        }
+
+        if same(token.text, b"{") {
+            opens.push(at);
+        } else if same(token.text, b"}")
+            && let Some(open) = opens.pop()
+        {
+            values[at] = value_brace(tokens, open);
+        }
+    }
+
+    values
+}
+
+/// Whether the token at `at` is a `}` that closes an expression.
+fn value_brace_at(tokens: &[Tok<'_>], braces: &[bool], at: usize) -> bool {
+    tokens.get(at).is_some_and(|token| is_punct(token, &[b"}"])) && braces.get(at).is_some_and(|&value| value)
+}
+
+/// Whether the block that starts at the `{` at `at` is the value of an expression: `x = {`,
+/// `return {`, `=> {`, `( {` and `, {` open one, where `else {`, `; {` and `if (a) {` open a block.
+fn value_brace(tokens: &[Tok<'_>], at: usize) -> bool {
+    let Some(before) = significant_index(tokens, at) else {
+        return false;
+    };
+    let token = tokens[before];
+
+    match token.kind {
+        Kind::Word => !is_any(token.text, &[b"else", b"do", b"try", b"finally"]) && !declared(tokens, before),
+        Kind::Punct => match token.text {
+            b")" => match paren_open(tokens, before) {
+                // `if (a) {` and `for (;;) {` open a block
+                Some(open) if statement_head(&tokens[..open]) => false,
+                // and so does the body of a function or class declared at the start of a statement
+                Some(open) => match significant_index(tokens, open) {
+                    Some(head) => !declared(tokens, head),
+                    None => false,
+                },
+                None => false,
+            },
+            b";" | b"{" | b"}" => false,
+            _ => true,
+        },
+        _ => true,
+    }
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -885,24 +1036,39 @@ fn collapsed(run: &[u8]) -> &'static [u8] {
 }
 
 fn collapse(tokens: &[Tok<'_>], depth: u8) -> Vec<u8> {
+    let braces = value_braces(tokens);
     let mut out = Vec::new();
-    let mut last: Option<Tok<'_>> = None;
-    let mut before_last: Option<Tok<'_>> = None;
+    // the last token that isn't whitespace, and the one before it
+    let mut last: Option<usize> = None;
+    let mut before_last: Option<usize> = None;
     // the whitespace run that waits for the token after it
     let mut run: Option<&[u8]> = None;
 
-    for token in tokens {
+    for (at, token) in tokens.iter().enumerate() {
         if token.kind == Kind::Whitespace {
             run.get_or_insert(token.text);
             continue;
         }
 
-        let before = significant_before(last, before_last);
+        // a comment is transparent to the guards
+        let before = match last {
+            Some(last) if matches!(tokens[last].kind, Kind::Comment { .. }) => before_last,
+            other => other,
+        };
 
         if let Some(run) = run.take() {
             // a line break stays where automatic semicolon insertion needs it (D7): made a space
             // of, `let a = 1\nlet b = 2` stops being a script
-            match first_line_terminator(run).filter(|_| asi_hazard(before, *token, true)) {
+            let hazard = before.is_some_and(|before| {
+                asi_hazard(
+                    Some(tokens[before]),
+                    *token,
+                    true,
+                    value_brace_at(tokens, &braces, before),
+                )
+            });
+
+            match first_line_terminator(run).filter(|_| hazard) {
                 Some(line_break) => out.extend_from_slice(line_break),
                 None => out.push(b' '),
             }
@@ -915,7 +1081,7 @@ fn collapse(tokens: &[Tok<'_>], depth: u8) -> Vec<u8> {
         }
 
         before_last = last;
-        last = Some(*token);
+        last = Some(at);
     }
 
     out

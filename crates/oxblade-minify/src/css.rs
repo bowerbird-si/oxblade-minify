@@ -567,6 +567,8 @@ fn declaration_values(text: &[u8], open: &mut Open) -> Vec<bool> {
     // whether what came since the last `;`, `{` or `}` can still be a property's name
     let mut name = true;
     let mut in_value = false;
+    // whether whitespace came after the first character of what could still be a name
+    let mut spaced = false;
 
     while cursor < text.len() {
         if let Some(end) = open.unit_end(text, cursor) {
@@ -598,13 +600,17 @@ fn declaration_values(text: &[u8], open: &mut Open) -> Vec<bool> {
                 b'{' => {
                     depth += 1;
                     name = true;
+                    spaced = false;
                 }
                 b'}' | b';' => {
                     depth = depth.saturating_sub(usize::from(byte == b'}'));
                     name = true;
+                    spaced = false;
                 }
-                b':' if depth >= 1 && name && declaration_ends(text, cursor) => in_value = true,
-                _ if !is_ws(byte) && !is_ident(byte) => name = false,
+                // a property's name is one word: `a b:` is a selector's
+                b':' if depth >= 1 && name && !spaced && declaration_ends(text, cursor) => in_value = true,
+                _ if is_ws(byte) => spaced |= name,
+                _ if !is_ident(byte) => name = false,
                 _ => {}
             }
         }
@@ -615,12 +621,38 @@ fn declaration_values(text: &[u8], open: &mut Open) -> Vec<bool> {
     values
 }
 
-/// Whether the declaration whose colon is at `colon` ends before the next block opens.
+/// Whether the declaration whose colon is at `colon` ends before the next block opens. A string
+/// and a comment are passed over: a `;` or a `{` inside either isn't a delimiter.
 fn declaration_ends(text: &[u8], colon: usize) -> bool {
-    text[colon + 1..]
-        .iter()
-        .find(|&&byte| matches!(byte, b';' | b'}' | b'{'))
-        .is_none_or(|&byte| byte != b'{')
+    let mut at = colon + 1;
+
+    while at < text.len() {
+        match text[at] {
+            quote if is_quote(quote) => {
+                at += 1;
+
+                while at < text.len() && text[at] != quote {
+                    at += if text[at] == b'\\' { 2 } else { 1 };
+                }
+
+                at += 1;
+            }
+            b'/' if text.get(at + 1) == Some(&b'*') => {
+                at += 2;
+
+                while at < text.len() && !text[at..].starts_with(b"*/") {
+                    at += 1;
+                }
+
+                at += 2;
+            }
+            b';' | b'}' => return true,
+            b'{' => return false,
+            _ => at += 1,
+        }
+    }
+
+    true
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -687,14 +719,15 @@ fn pass_zero_shorthand(text: &[u8]) -> Vec<u8> {
     let declarations = declaration_values(text, &mut open);
 
     edit_text(text, Some(&values), &mut open, move |text, at, out| {
-        if text[at] != b':' || !zero_shorthand(text, at, &declarations) {
+        if text[at] != b':' || !zero_shorthand(text, at, &declarations, false) {
             return None;
         }
 
         let two = zero_then_zero(text, at + 1)?;
         let four = zero_then_zero(text, skip_ws(text, two));
         let end = match four {
-            Some(four) if shorthand_ends(text, four) => four,
+            // four zeros are one only in a property that takes four values
+            Some(four) if shorthand_ends(text, four) && zero_shorthand(text, at, &declarations, true) => four,
             _ if shorthand_ends(text, two) => two,
             _ => return None,
         };
@@ -704,8 +737,10 @@ fn pass_zero_shorthand(text: &[u8]) -> Vec<u8> {
     })
 }
 
-/// Whether the colon at `colon` starts the value of a property whose zeros are one.
-fn zero_shorthand(text: &[u8], colon: usize, declarations: &[bool]) -> bool {
+/// Whether the colon at `colon` starts the value of a property whose zeros are one: two of them
+/// always, four of them when `four` and the property takes four values, as `margin` does and
+/// `border-spacing` doesn't.
+fn zero_shorthand(text: &[u8], colon: usize, declarations: &[bool], four: bool) -> bool {
     if !declarations.get(colon + 1).is_some_and(|&inside| inside) {
         return false;
     }
@@ -724,6 +759,7 @@ fn zero_shorthand(text: &[u8], colon: usize, declarations: &[bool]) -> bool {
 
     ZERO_SHORTHANDS
         .iter()
+        .filter(|property| !four || FOUR_VALUES.iter().any(|takes_four| eq_ci(property, takes_four)))
         .any(|property| eq_ci(&text[start..end], property))
 }
 
@@ -822,9 +858,73 @@ fn is_quoted_word(word: &[u8]) -> bool {
     QUOTED_WORDS.iter().any(|known| eq_ci(word, known))
 }
 
+/// The properties of `ZERO_SHORTHANDS` that take four values.
+const FOUR_VALUES: [&[u8]; 6] = [
+    b"margin",
+    b"padding",
+    b"border-width",
+    b"inset",
+    b"scroll-margin",
+    b"scroll-padding",
+];
+
+/// The properties whose quoted names can read as keywords without the quotes: an animation name
+/// that reads as a direction or a timing function, a transition property that reads as a keyword.
+const QUOTED_PROPERTIES: [&[u8]; 4] = [
+    b"animation",
+    b"animation-name",
+    b"transition",
+    b"transition-property",
+];
+
+/// The keywords those quotes protect a name from.
+const SHORTHAND_KEYWORDS: [&[u8]; 20] = [
+    b"normal",
+    b"reverse",
+    b"alternate",
+    b"alternate-reverse",
+    b"none",
+    b"forwards",
+    b"backwards",
+    b"both",
+    b"linear",
+    b"ease",
+    b"ease-in",
+    b"ease-out",
+    b"ease-in-out",
+    b"step-start",
+    b"step-end",
+    b"running",
+    b"paused",
+    b"infinite",
+    b"all",
+    b"left",
+];
+
+/// The name of the property whose value the string at `start` is in, when its colon is among the
+/// 256 bytes before it.
+fn property_of(text: &[u8], start: usize) -> Option<&[u8]> {
+    let mut at = start;
+
+    while at > start.saturating_sub(256) && !matches!(text[at - 1], b':' | b';' | b'{' | b'}') {
+        at -= 1;
+    }
+
+    (at > 0 && text[at - 1] == b':').then(|| {
+        let end = at - 1;
+        let mut from = end;
+
+        while from > 0 && is_ident(text[from - 1]) {
+            from -= 1;
+        }
+
+        &text[from..end]
+    })
+}
+
 /// `(?<!content\:)(['"])([a-z_][a-z0-9\-_]*?)\2(?=[\s\{\}\];,])`: an identifier in quotes loses them,
-/// except after `content:` and, in the port, after `@charset`, in a `grid-template-areas` value and
-/// inside a custom property.
+/// except after `content:` and, in the port, after `@charset`, in `grid-template-areas`, in the
+/// value of a property whose keywords mean something else unquoted, and inside a custom property.
 fn pass_unquote_strings(text: &[u8]) -> Vec<u8> {
     let mut open = Open::default();
     let values = custom_property_values(text, &mut open);
@@ -881,6 +981,19 @@ fn keeps_quotes(text: &[u8], start: usize, kept: &mut [Option<bool>]) -> bool {
     // every string start whose answer is the one this walk gives
     let mut starts = vec![start];
     let mut at = start;
+    // a name quoted in the value of a property where it would read as a keyword
+    let end = text[start + 1..]
+        .iter()
+        .position(|&byte| byte == text[start])
+        .map_or(text.len(), |offset| start + 1 + offset);
+
+    if property_of(text, start).is_some_and(|name| QUOTED_PROPERTIES.iter().any(|known| eq_ci(name, known)))
+        && SHORTHAND_KEYWORDS
+            .iter()
+            .any(|keyword| eq_ci(&text[start + 1..end], keyword))
+    {
+        return true;
+    }
 
     let answer = loop {
         if let Some(known) = kept[at] {

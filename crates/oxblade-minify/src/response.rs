@@ -57,7 +57,7 @@ pub fn eligible(
             if HASHES.iter().any(|hash| contains(value, hash)) {
                 return false;
             }
-        } else if eq(name, b"content-type") && !trimmed(value).is_empty() && !is_html(value) {
+        } else if eq(name, b"content-type") && !is_html(value) {
             return false;
         }
     }

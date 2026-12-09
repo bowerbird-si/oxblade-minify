@@ -35,7 +35,7 @@ The middleware send a response as it is when:
 - `minify.enabled` is off;
 - its status is `1xx`, `204`, `205`, `206` or `304`;
 - it carries `Content-Disposition`, `Content-Range`, `Trailer`, `Transfer-Encoding`, a `Content-Encoding` other than `identity`, one of `ETag`, `Last-Modified`, `Content-MD5`, `Content-Digest`, `Repr-Digest`, `Digest`, or a `Content-Security-Policy` with a `'sha256-'`, `'sha384-'` or `'sha512-'` hash, in a header or in a `<meta>` element. Minified bytes would no longer match what a validator or a hash was computed over;
-- its `Content-Type` is set and isn't `text/html`: JSON, a download, anything else;
+- its `Content-Type` is set and isn't `text/html`: JSON, a download, anything else, or a value that is empty or only whitespace;
 - the size of its body isn't known exactly, as for a streamed body or a file the framework sends later, or it is above `minify.max_response_bytes`;
 - its body is empty, whitespace-only, or not a whole document. As in PHP, the document needs an `<html>`, a `<head>` and a `<body>` tag, in that order;
 - it is marked [`SkipMinify`](#keep-one-response-as-it-is);

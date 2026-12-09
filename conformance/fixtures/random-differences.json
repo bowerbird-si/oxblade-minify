@@ -1133,7 +1133,7 @@
     "why": "PHP removes a line break that automatic semicolon insertion needs",
     "input": "var C = /[/]/;\n  [1, 2, 3].join(\"\") arr.map(function (x) { return x * 2; })\r\n/* c */obj[\"k2\"]\r\nd\n++e;\n\n",
     "php": "var C=/[/]/;[1,2,3].join(\"\")arr.map(function(x){return x*2})obj.k2d++e;",
-    "rust": "var C=/[/]/;[1,2,3].join(\"\")arr.map(function(x){return x*2})obj.k2\r\nd\n++e;"
+    "rust": "var C=/[/]/;[1,2,3].join(\"\")arr.map(function(x){return x*2})\r\nobj.k2\r\nd\n++e;"
   },
   {
     "group": "random-javascript",
@@ -1205,7 +1205,7 @@
     "why": "PHP removes a line break that automatic semicolon insertion needs",
     "input": "/* block */\nb\n\"c\"\n/* c */n[0]['x']\n// between\n/*@cc_on x @*/\n",
     "php": "b\"c\"n[0].x/*@cc_on x @*/",
-    "rust": "b\n\"c\"n[0].x\n/*@cc_on x @*/"
+    "rust": "b\n\"c\"\nn[0].x\n/*@cc_on x @*/"
   },
   {
     "group": "random-javascript",
@@ -1520,7 +1520,7 @@
     "why": "PHP rewrites the inside of a string",
     "input": "/* c */async () => { await p; }\r\nvar L = 'a\\\\b';;\r\nvar D = \"a;}b\";\r\narr.map(function (x) { return x * 2; });\n\n",
     "php": "async()=>{await p}var L='a\\\\b';;var D=\"a}b\";arr.map(function(x){return x*2});",
-    "rust": "async()=>{await p}var L='a\\\\b';;var D=\"a;}b\";arr.map(function(x){return x*2});"
+    "rust": "async()=>{await p}\r\nvar L='a\\\\b';;var D=\"a;}b\";arr.map(function(x){return x*2});"
   },
   {
     "group": "random-javascript",
@@ -1637,7 +1637,7 @@
     "why": "PHP removes a line break that automatic semicolon insertion needs",
     "input": "d\n++e\n// between\n/* c */async () => { await p; }\n  if (a) {}\n(function () {})();\n\n",
     "php": "d++easync()=>{await p}if(a){}(function(){})();",
-    "rust": "d\n++e\nasync()=>{await p}if(a){}\n(function(){})();"
+    "rust": "d\n++e\nasync()=>{await p}\nif(a){}\n(function(){})();"
   },
   {
     "group": "random-javascript",

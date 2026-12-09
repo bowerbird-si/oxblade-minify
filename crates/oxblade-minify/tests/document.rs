@@ -215,3 +215,51 @@ fn show_mismatches() {
 fn show_guards() {
     common::print_guards("document", "html", minify);
 }
+
+/// The neighbours the recheck of the release gate found: a page whose directives would grow it
+/// past the budget goes as it is from every stage, a kept directive doesn't duplicate the text
+/// before it, a policy in a `meta` element is found with encoded quotes, and the same attributes
+/// on another element change nothing.
+#[test]
+fn directives_and_a_meta_policy() {
+    let over = Options {
+        directives: DirectiveReplacement {
+            enabled: true,
+            directives: vec![("@".to_owned(), "x".repeat(5000))],
+            keep: Vec::new(),
+        },
+        ..Options::default()
+    };
+    let page = b"<html><head></head><body><p>   @   </p></body></html>";
+
+    assert_eq!(
+        document::minify(page, &over),
+        Ok(page.to_vec()),
+        "over the budget: as it is"
+    );
+
+    let keep = Options {
+        directives: DirectiveReplacement {
+            enabled: true,
+            directives: vec![("@".to_owned(), "Z".to_owned())],
+            keep: vec!["aa".to_owned()],
+        },
+        ..Options::default()
+    };
+
+    assert_eq!(
+        document::minify(b"<html><head></head><body>aaa @</body></html>", &keep),
+        Ok(b"<html><head></head><body>aaa Z</body></html>".to_vec())
+    );
+
+    let policy = b"<html><head><meta http-equiv=\"Content-Security-Policy\" content=\"script-src &#39;sha256-abc&#39;\"></head><body><script>let answer = 42;</script></body></html>";
+
+    assert_eq!(document::minify(policy, &Options::default()), Ok(policy.to_vec()));
+
+    let other = b"<html><head></head><body><div http-equiv=\"Content-Security-Policy\" content=\"script-src &#39;sha256-abc&#39;\"><p>   a   </p></div></body></html>";
+
+    assert_eq!(
+        document::minify(other, &Options::default()),
+        Ok(b"<html><head></head><body><div http-equiv=\"Content-Security-Policy\" content=\"script-src &#39;sha256-abc&#39;\"><p>a</p></div></body></html>".to_vec())
+    );
+}
