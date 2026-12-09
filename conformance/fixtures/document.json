@@ -1,7 +1,7 @@
 {
     "generated_by": {
         "generator": "conformance/php/generate.php",
-        "php": "8.5.12",
+        "php": "8.4.27",
         "packages": {
             "brick/math": "1.0.0",
             "carbonphp/carbon-doctrine-types": "3.2.1",
@@ -84,7 +84,7 @@
             "voku/portable-ascii": "2.1.1"
         },
         "libxml2": "2.9.14",
-        "pcre2": "10.45 2025-02-05"
+        "pcre2": "10.44 2024-06-07"
     },
     "group": "document",
     "description": "The middleware over whole responses: every documented registration order, every subset, the options and the guards.",
