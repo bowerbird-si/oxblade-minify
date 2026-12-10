@@ -21,7 +21,11 @@ To see which one applies, send the response without the middleware and compare h
 The port removes whitespace only where a browser with default styling shows none of it, and keeps one space wherever inline content is separated. When a page still looks different:
 
 - **Text lost its indentation or line breaks.** Whitespace inside ordinary elements collapses to single spaces, as in every HTML minifier. For preformatted text use `pre`, `textarea`, `xmp` or `plaintext`, whose content is always kept, or mark the element `ignore--minify`.
-- **CSS makes whitespace significant.** `white-space: pre` or `pre-wrap` on an element that isn't `pre` needs `ignore--minify` on that element.
+- **CSS makes whitespace significant.** `white-space: pre` or `pre-wrap` on an element that isn't `pre` needs `ignore--minify` on that element:
+
+```html
+<div class="code-line" ignore--minify>    keep leading spaces</div>
+```
 - **A script or stylesheet behaves differently.** The port keeps what PHP damaged: a line break where automatic semicolon insertion needs one, two `+` or `-` signs apart, the contents of strings and templates. Code that worked by accident with PHP's output, such as `return` on one line and `{` on the next meaning `return {…}`, now does what it is written to do.
 
 ## A script or style isn't minified

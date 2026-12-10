@@ -1,6 +1,8 @@
 # Differences from PHP
 
-Where the port's output differs from fahlisaputra/laravel-minify, why, and what to do about it. Each difference has a test and a `diverged` row in [`parity.toml`](https://github.com/bowerbird-si/oxblade-minify/blob/main/parity.toml), and a number from D1 to D24 in `design/PLAN.md`.
+Where oxblade-minify intentionally differs from `fahlisaputra/laravel-minify`, why, and what to adjust.
+
+Each difference has a test, a `diverged` row in [`parity.toml`](https://github.com/bowerbird-si/oxblade-minify/blob/main/parity.toml), and an entry from D1 to D24 in `design/PLAN.md`.
 
 PHP is the oracle: the tests compare the port with fixtures that the PHP package itself generates in a pinned environment. The port matches PHP byte for byte wherever PHP's output is right. It differs on purpose where PHP damages a page, and where Laravel for Rust can't match Composer.
 

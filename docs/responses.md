@@ -1,6 +1,6 @@
 # Responses
 
-Three middleware shrink every HTML response. This page says what each one changes, which responses are sent as they are, and how to keep a response, a path or one element out.
+How `MinifyHtml`, `MinifyCss` and `MinifyJavascript` transform HTML responses and when responses are skipped.
 
 ## The three middleware
 

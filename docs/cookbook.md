@@ -1,6 +1,8 @@
 # Cookbook
 
-Worked recipes for the jobs an application does with oxblade-minify. Each one is tested in [`crates/oxblade-minify/tests/cookbook.rs`](https://github.com/bowerbird-si/oxblade-minify/blob/main/crates/oxblade-minify/tests/cookbook.rs).
+Tested oxblade-minify recipes for HTML/CSS/JS middleware, skipping routes, asset URLs and error handling.
+
+Each recipe is tested in [`crates/oxblade-minify/tests/cookbook.rs`](https://github.com/bowerbird-si/oxblade-minify/blob/main/crates/oxblade-minify/tests/cookbook.rs).
 
 They assume the setup of [Getting started](getting-started.md): the provider, and `MinifyHtml`, `MinifyCss` and `MinifyJavascript` in the `web` group.
 
