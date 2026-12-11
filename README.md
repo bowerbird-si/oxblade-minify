@@ -13,7 +13,7 @@ that PHP itself generates.
 
 ```toml
 [dependencies]
-oxblade-minify = "0.1"
+oxblade-minify = "0.2"
 ```
 
 ```rust
@@ -165,7 +165,7 @@ For oxblade templates, the `blade` feature adds `minify()` as a function of the 
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `oxblade-minify` | `laravel-rust` 0.2 | 0.2.0 | 0.2.0 | 1.99 |
+| `oxblade-minify` | `laravel-rust` 0.3 | 0.3.0 | 0.3.0 | 1.99 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->

@@ -2,7 +2,7 @@
 
 minify HTML responses, inline CSS and inline JS, and serve minified CSS and JS assets.
 
-This package follows the bowerbird-si [package standards](https://github.com/bowerbird-si/package-kit/blob/da328b9971d74365c58e68d57d2918d750ba0f5a/STANDARDS.md)
+This package follows the bowerbird-si [package standards](https://github.com/bowerbird-si/package-kit/blob/23086d6ac61598f9590b1d93d0cfd0ee86e18a1d/STANDARDS.md)
 at the kit commit pinned in `kit.toml`. The skills in `.agents/skills/` teach the workflows; read the
 matching one before you start:
 

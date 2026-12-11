@@ -88,7 +88,7 @@ With the `blade` feature and `oxblade_laravel::BladeServiceProvider` in the appl
 
 ```toml
 [dependencies]
-oxblade-minify = { git = "https://github.com/bowerbird-si/oxblade-minify", features = ["blade"] }
+oxblade-minify = { version = "0.2", features = ["blade"] }
 ```
 
 ```html

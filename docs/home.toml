@@ -1,6 +1,6 @@
-tagline = "HTML, inline CSS and inline JS minification for every response, and minified CSS and JS assets, for Laravel for Rust"
+tagline = "HTML, inline CSS and inline JS minification for every response, and minified CSS and JS assets, for Laravel for Rust 0.3"
 lead = "A Rust port of `fahlisaputra/laravel-minify`, tested against fixtures that the PHP package itself generates. Three middleware shrink each HTML response, and one route serves the stylesheets and scripts of a directory minified. Where PHP's minifier damages a page, the port keeps the page intact."
-install = "cargo add oxblade-minify"
+install = "cargo add oxblade-minify@0.2"
 
 [[feature]]
 title = "The same bytes as PHP"
@@ -60,7 +60,7 @@ fn stylesheet() -> String {
 
 [[example]]
 title = "Use it in an oxblade template"
-text = "With the `blade` feature and `oxblade_laravel::BladeServiceProvider`, `minify()` is a function of the template, as it is in PHP."
+text = "With the `blade` feature, oxblade 0.6 and `oxblade_laravel::BladeServiceProvider`, `minify()` is a function of the template, as it is in PHP."
 lang = "blade"
 code = '''
 <link rel="stylesheet" href="{{ minify('css/app.css') }}">

@@ -6,6 +6,36 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-11
+
+Requires `laravel-rust` 0.3 (for the default `laravel` feature) and `oxblade` 0.6 / `oxblade-laravel` 0.6 (for the `blade` feature).
+
+### Changed
+
+- **Breaking:** requires `laravel-rust` 0.3 (was 0.2), `oxblade` 0.6 (was 0.5) and `oxblade-laravel` 0.6 (was 0.5). Standalone minifiers without default features still have no framework dependency.
+
+### Migration from 0.1
+
+Update `laravel-rust` (and `oxblade` / `oxblade-laravel` when using the `blade` feature) together with `oxblade-minify`. No changes are needed to middleware registration, configuration or templates.
+
+Before:
+
+```toml
+[dependencies]
+laravel-rust = "0.2"
+oxblade-minify = "0.1"
+```
+
+After:
+
+```toml
+[dependencies]
+laravel-rust = "0.3"
+oxblade-minify = "0.2"
+```
+
+If you enable the `blade` feature, update `oxblade` and `oxblade-laravel` to `"0.6"` as well.
+
 ## [0.1.0] - 2026-12-09
 
 ### Added
