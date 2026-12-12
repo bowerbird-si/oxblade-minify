@@ -1,6 +1,6 @@
 //! The service provider, PHP's `MinifyServiceProvider`.
 
-use laravel::config::{Config, Env};
+use laravel::config::{Config, Env, app::App};
 use laravel::container::{Container, Registrar};
 use laravel::foundation::ServiceProvider;
 
@@ -53,7 +53,7 @@ impl ServiceProvider for MinifyServiceProvider {
         let Some(config) = app
             .config()
             .get::<MinifyConfig>()
-            .filter(|config| config.assets_enabled && !config.assets_route.trim_matches('/').is_empty())
+            .filter(|config| config.assets_enabled && route_prefix(&config.assets_route).is_some())
         else {
             return;
         };
@@ -83,6 +83,35 @@ impl ServiceProvider for MinifyServiceProvider {
             ));
         }
 
+        if config.assets_enabled && route_prefix(&config.assets_route).is_none() {
+            return Err(laravel::Error::msg(
+                "minify.assets_route must contain literal path segments",
+            ));
+        }
+
+        if config.assets_enabled
+            && let Some(base) = app.config().get::<App>()
+            && !crate::assets::valid_storage(&base.base_path, &config.assets_storage)
+        {
+            return Err(laravel::Error::msg(
+                "minify.assets_storage must name a directory under the application base",
+            ));
+        }
+
         Ok(())
     }
+}
+
+/// The prefix is inserted into a router pattern, so accept only literal URL path segments.
+fn route_prefix(route: &str) -> Option<&str> {
+    let prefix = route.trim_matches('/');
+    prefix
+        .split('/')
+        .all(|segment| {
+            !matches!(segment, "" | "." | "..")
+                && segment
+                    .bytes()
+                    .all(|byte| byte.is_ascii_alphanumeric() || b"-._~!$&'()+,;=@".contains(&byte))
+        })
+        .then_some(prefix)
 }

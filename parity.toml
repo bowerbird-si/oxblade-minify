@@ -26,12 +26,12 @@ hand_maintained = ["conformance/fixtures/random-differences.json"]
 
 [fixtures]
 # The number of cases across conformance/fixtures/*.json.
-count = 1008
+count = 1023
 source = "self"
 
 [parity]
 level = "full"
-verified = 2026-12-09
+verified = 2026-12-12
 
 # One row per upstream ability. The plan is design/PLAN.md: its section 4 lists the deliberate
 # differences D1 to D24, the rows whose id starts with `guard.` are those guards, and the rows
@@ -291,6 +291,13 @@ reason = "Not ported: the obfuscator's source has no licence file, so the port s
 tests = ["crates/oxblade-minify/tests/document.rs::obfuscation_is_refused"]
 
 [[ability]]
+id = "obfuscator.html-mode"
+upstream = "JsObfuscator::__construct($Code, $html = true)"
+status = "diverged"
+reason = "The optional mode that obfuscates scripts in HTML is absent along with the rest of the unlicensed obfuscator (D20)."
+tests = ["crates/oxblade-minify/tests/document.rs::obfuscation_is_refused"]
+
+[[ability]]
 id = "obfuscator.set-expiration"
 upstream = "JsObfuscator::setExpiration($expireTime)"
 status = "diverged"
@@ -383,6 +390,8 @@ id = "route.filename-decoding"
 upstream = "HttpConnectionHandler: the file parameter is percent-decoded once by the router"
 status = "covered"
 tests = [
+  "conformance/fixtures/assets.json#css-decode-space",
+  "conformance/fixtures/assets.json#css-decode-literal-percent",
   "crates/oxblade-minify/tests/assets.rs::matches_php",
   "conformance/fixtures/assets.json#css-encoded-space-name",
   "conformance/fixtures/assets.json#traversal-encoded-slash",
@@ -447,6 +456,7 @@ id = "config.enabled"
 upstream = "config('minify.enabled'), default true"
 status = "covered"
 tests = [
+  "crates/oxblade-minify/tests/laravel.rs::the_defaults_are_phps",
   "crates/oxblade-minify/tests/http.rs::matches_php",
   "crates/oxblade-minify/tests/laravel.rs::settings_come_from_the_environment",
   "conformance/fixtures/http.json#enabled-false",
@@ -458,6 +468,7 @@ id = "config.assets-enabled"
 upstream = "config('minify.assets_enabled'), default true"
 status = "covered"
 tests = [
+  "crates/oxblade-minify/tests/laravel.rs::the_defaults_are_phps",
   "crates/oxblade-minify/tests/assets.rs::matches_php",
   "crates/oxblade-minify/tests/laravel.rs::settings_come_from_the_environment",
   "conformance/fixtures/assets.json#route-disabled",
@@ -469,6 +480,7 @@ id = "config.assets-route"
 upstream = "config('minify.assets_route'), default '_minify'"
 status = "covered"
 tests = [
+  "crates/oxblade-minify/tests/laravel.rs::the_defaults_are_phps",
   "crates/oxblade-minify/tests/assets.rs::matches_php",
   "conformance/fixtures/assets.json#route-custom",
   "conformance/fixtures/assets.json#route-custom-nested",
@@ -480,6 +492,7 @@ id = "config.assets-storage"
 upstream = "config('minify.assets_storage'), default 'resources'"
 status = "covered"
 tests = [
+  "crates/oxblade-minify/tests/laravel.rs::the_defaults_are_phps",
   "crates/oxblade-minify/tests/assets.rs::matches_php",
   "conformance/fixtures/assets.json#storage-custom",
 ]
@@ -490,6 +503,7 @@ id = "config.insert-semicolon-css"
 upstream = "config('minify.insert_semicolon.css'), default false (ignored by MinifyCss)"
 status = "covered"
 tests = [
+  "crates/oxblade-minify/tests/laravel.rs::the_defaults_are_phps",
   "crates/oxblade-minify/tests/document.rs::matches_php",
   "crates/oxblade-minify/tests/assets.rs::matches_php",
   "conformance/fixtures/document.json#insert-semicolon-css-true",
@@ -501,6 +515,7 @@ id = "config.insert-semicolon-js"
 upstream = "config('minify.insert_semicolon.js'), default false"
 status = "covered"
 tests = [
+  "crates/oxblade-minify/tests/laravel.rs::the_defaults_are_phps",
   "crates/oxblade-minify/tests/document.rs::matches_php",
   "crates/oxblade-minify/tests/assets.rs::matches_php",
   "conformance/fixtures/document.json#insert-semicolon-javascript",
@@ -512,6 +527,7 @@ id = "config.remove-comments"
 upstream = "config('minify.remove_comments'), default true"
 status = "covered"
 tests = [
+  "crates/oxblade-minify/tests/laravel.rs::the_defaults_are_phps",
   "crates/oxblade-minify/tests/html.rs::matches_php",
   "crates/oxblade-minify/tests/laravel.rs::settings_come_from_the_environment",
   "conformance/fixtures/html.json#comment-keep-inline",
@@ -535,6 +551,7 @@ id = "config.skip-ld-json"
 upstream = "config('minify.skip_ld_json'), default true"
 status = "covered"
 tests = [
+  "crates/oxblade-minify/tests/laravel.rs::the_defaults_are_phps",
   "crates/oxblade-minify/tests/document.rs::matches_php",
   "crates/oxblade-minify/tests/laravel.rs::settings_come_from_the_environment",
   "conformance/fixtures/document.json#ld-json-type-case",
@@ -545,6 +562,7 @@ id = "config.ignore"
 upstream = "config('minify.ignore'), default []"
 status = "covered"
 tests = [
+  "crates/oxblade-minify/tests/laravel.rs::the_defaults_are_phps",
   "crates/oxblade-minify/tests/http.rs::matches_php",
   "crates/oxblade-minify/tests/laravel.rs::settings_come_from_the_environment",
   "conformance/fixtures/http.json#ignore-admin-wildcard",
@@ -555,6 +573,7 @@ id = "config.enable-directive-replacement"
 upstream = "config('minify.enable_directive_replacement'), default false"
 status = "covered"
 tests = [
+  "crates/oxblade-minify/tests/laravel.rs::the_defaults_are_phps",
   "crates/oxblade-minify/tests/document.rs::matches_php",
   "crates/oxblade-minify/tests/laravel.rs::settings_come_from_the_environment",
   "conformance/fixtures/document.json#directives-off",
@@ -646,6 +665,9 @@ upstream = "MinifyHtml::removeComment removes the whitespace around a comment"
 status = "diverged"
 reason = "A removed comment is transparent: the whitespace around it is decided by what is on either side, it never glues two inline parts into one word, and it never makes text into markup: a text < or & it separated from the text after it is written as an entity, unless a browser already reads it as a reference, and then an empty comment keeps the text after it apart (D3)."
 tests = [
+  "conformance/fixtures/html.json#guard-comment-markup-start",
+  "conformance/fixtures/html.json#guard-comment-entity-start",
+  "conformance/fixtures/html.json#guard-comment-before-newline-tag",
   "crates/oxblade-minify/tests/html.rs::guards_hold",
   "crates/oxblade-minify/tests/html.rs::a_removed_comment_never_makes_text_into_markup",
   "crates/oxblade-minify/tests/html.rs::the_page_keeps_its_boundaries",
@@ -662,6 +684,8 @@ upstream = "MinifyHtml::removeComment ends a comment at --> only"
 status = "diverged"
 reason = "A comment ends where a browser ends it, at --> or at --!>. PHP's expression runs from a --!> on to the next --> and takes the text between with the comment (D24)."
 tests = [
+  "conformance/fixtures/html.json#guard-comment-bang-close",
+  "conformance/fixtures/html.json#guard-abrupt-empty-comment",
   "crates/oxblade-minify/tests/html.rs::a_comment_ends_where_a_browser_ends_it",
 ]
 
@@ -800,6 +824,11 @@ upstream = "MinifyHtml::replace removes whitespace between inline elements and a
 status = "diverged"
 reason = "Under the default policy a run between two inline parts stays as one space, so </a> <a> keeps its space and <a> x </a> keeps its text, and a page with a vertical tab, which isn't whitespace to a browser, keeps its markup, as does the text of a title, iframe, noembed and noframes element. HtmlOptions::php_whitespace() gives PHP's bytes (D17)."
 tests = [
+  "conformance/fixtures/html.json#guard-vertical-tab",
+  "conformance/fixtures/html.json#guard-title-text",
+  "conformance/fixtures/html.json#guard-iframe-text",
+  "conformance/fixtures/html.json#guard-noembed-text",
+  "conformance/fixtures/html.json#guard-noframes-text",
   "crates/oxblade-minify/tests/html.rs::guards_hold",
   "crates/oxblade-minify/tests/html.rs::the_safe_policy_trims_a_blocks_text_at_its_edges",
   "crates/oxblade-minify/tests/html.rs::a_vertical_tab_leaves_the_markup_as_it_is",

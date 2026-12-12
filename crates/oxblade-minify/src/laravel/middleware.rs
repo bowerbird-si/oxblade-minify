@@ -38,7 +38,7 @@ use laravel::http::{Middleware, Next, Request, Response};
 
 use crate::document::{self, Pipeline, Stage};
 use crate::laravel::MinifyConfig;
-use crate::response::eligible;
+use crate::response::{eligible, ignored};
 
 /// The minification state of one request, shared by its minify middleware through the request's
 /// extensions.
@@ -274,83 +274,85 @@ impl http_body::Body for Read {
     }
 }
 
-/// Whether a path matches a `minify.ignore` pattern, as Laravel's `$request->is()` matches it: the
-/// path is percent-decoded once and trimmed of its slashes (`/` stands for the root), and a pattern
-/// matches it whole, with `*` as a wildcard. Matching is case-sensitive, and a path that isn't
-/// valid UTF-8 once decoded matches nothing.
-#[must_use]
-pub fn ignored(path: &str, patterns: &[String]) -> bool {
-    let Some(path) = decoded(path) else {
-        return false;
-    };
+#[cfg(test)]
+mod tests {
+    use std::collections::VecDeque;
+    use std::convert::Infallible;
+    use std::sync::atomic::{AtomicUsize, Ordering};
 
-    let path = path.trim_matches('/');
-    let path = if path.is_empty() { "/" } else { path };
+    use laravel::axum::body::{Body, Bytes};
+    use laravel::http::{HeaderMap, HeaderValue};
 
-    patterns.iter().any(|pattern| matches(pattern, path))
-}
+    use super::*;
 
-/// The path with its `%XX` escapes decoded; `None` when the result isn't UTF-8.
-fn decoded(path: &str) -> Option<String> {
-    fn hex(byte: u8) -> Option<u8> {
-        match byte {
-            b'0'..=b'9' => Some(byte - b'0'),
-            b'a'..=b'f' => Some(byte - b'a' + 10),
-            b'A'..=b'F' => Some(byte - b'A' + 10),
-            _ => None,
+    struct Frames {
+        items: VecDeque<Frame<Bytes>>,
+        polled: Arc<AtomicUsize>,
+    }
+
+    impl http_body::Body for Frames {
+        type Data = Bytes;
+        type Error = Infallible;
+
+        fn poll_frame(
+            mut self: Pin<&mut Self>,
+            _: &mut Context<'_>,
+        ) -> Poll<Option<Result<Frame<Bytes>, Self::Error>>> {
+            self.polled.fetch_add(1, Ordering::Relaxed);
+            Poll::Ready(self.items.pop_front().map(Ok))
+        }
+
+        fn size_hint(&self) -> http_body::SizeHint {
+            http_body::SizeHint::with_exact(1)
         }
     }
 
-    let bytes = path.as_bytes();
-    let mut out = Vec::with_capacity(bytes.len());
-    let mut at = 0;
+    #[tokio::test]
+    async fn stopping_at_the_limit_or_at_trailers_replays_every_frame() -> laravel::Result<()> {
+        for stop_at_trailer in [false, true] {
+            let count = Arc::new(AtomicUsize::new(0));
+            let first = Bytes::from_static(b"<html>");
+            let last = Bytes::from_static(b"</html>");
+            let mut trailer = HeaderMap::new();
+            trailer.insert("x-test", HeaderValue::from_static("preserved"));
+            let second = if stop_at_trailer {
+                Frame::trailers(trailer.clone())
+            } else {
+                Frame::data(Bytes::from_static(b"<body>0123456789</body>"))
+            };
+            let mut response = Response::from_http(laravel::axum::http::Response::new(Body::new(Frames {
+                items: VecDeque::from([Frame::data(first.clone()), second, Frame::data(last.clone())]),
+                polled: Arc::clone(&count),
+            })));
+            process(
+                Stage::Html,
+                &mut response,
+                &SharedPipeline::default(),
+                &MinifyConfig {
+                    max_response_bytes: 8,
+                    ..MinifyConfig::default()
+                },
+                "/",
+            )
+            .await?;
+            assert_eq!(count.load(Ordering::Relaxed), 2);
 
-    while at < bytes.len() {
-        if bytes[at] == b'%' {
-            let high = bytes.get(at + 1).and_then(|&byte| hex(byte));
-            let low = bytes.get(at + 2).and_then(|&byte| hex(byte));
-
-            if let (Some(high), Some(low)) = (high, low) {
-                out.push(high * 16 + low);
-                at += 3;
-                continue;
+            let mut body = response.into_http().into_body();
+            let first_out = body.frame().await.transpose().map_err(laravel::Error::from)?;
+            assert_eq!(first_out.as_ref().and_then(Frame::data_ref), Some(&first));
+            let second_out = body.frame().await.transpose().map_err(laravel::Error::from)?;
+            if stop_at_trailer {
+                assert_eq!(second_out.as_ref().and_then(Frame::trailers_ref), Some(&trailer));
+            } else {
+                assert_eq!(
+                    second_out.as_ref().and_then(Frame::data_ref).map(Bytes::as_ref),
+                    Some(b"<body>0123456789</body>".as_slice())
+                );
             }
+            let last_out = body.frame().await.transpose().map_err(laravel::Error::from)?;
+            assert_eq!(last_out.as_ref().and_then(Frame::data_ref), Some(&last));
+            assert!(body.frame().await.is_none());
         }
-
-        out.push(bytes[at]);
-        at += 1;
+        Ok(())
     }
-
-    String::from_utf8(out).ok()
-}
-
-/// Whether a value matches a pattern the way Laravel's `Str::is` matches it.
-fn matches(pattern: &str, value: &str) -> bool {
-    if pattern == "*" || pattern == value {
-        return true;
-    }
-
-    let mut pieces = pattern.split('*');
-    let Some(mut rest) = value.strip_prefix(pieces.next().unwrap_or_default()) else {
-        return false;
-    };
-
-    let mut piece = pieces.next();
-
-    while let Some(current) = piece {
-        match pieces.next() {
-            // the last piece ends the value
-            None => return rest.ends_with(current),
-            Some(next) => match rest.split_once(current) {
-                Some((_, after)) => {
-                    rest = after;
-                    piece = Some(next);
-                }
-                None => return false,
-            },
-        }
-    }
-
-    // the pattern has no `*`: it has to be the whole value
-    rest.is_empty()
 }

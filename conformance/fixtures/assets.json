@@ -421,6 +421,42 @@
             "body": ".a{color:#abc;margin:0}"
         },
         {
+            "id": "css-decode-space",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/css/a%20b.css",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "php",
+            "status": 200,
+            "headers": {
+                "cache-control": "no-cache, private",
+                "content-type": "text/css; charset=UTF-8",
+                "x-content-type-options": "nosniff"
+            },
+            "body": ".space{color:red}"
+        },
+        {
+            "id": "css-decode-literal-percent",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/css/a%2520b.css",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "php",
+            "status": 200,
+            "headers": {
+                "cache-control": "no-cache, private",
+                "content-type": "text/css; charset=UTF-8",
+                "x-content-type-options": "nosniff"
+            },
+            "body": ".percent{color:blue}"
+        },
+        {
             "id": "css-encoded-space-name",
             "ability": "route.assets",
             "tree": "default",

@@ -1,6 +1,6 @@
 //! `minify($file)`: the URL of the asset route for a file under `minify.assets_storage`.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use laravel::config::app::App;
 
@@ -44,7 +44,8 @@ impl core::error::Error for MinifyError {}
 /// count.
 ///
 /// The file has to be one the route serves: a `.css` or `.js` file inside the directory, symlinks
-/// included when they stay inside. PHP checks existence only (D21).
+/// included when they resolve through relative links inside the storage directory. PHP checks
+/// existence only (D21). The URL uses the request origin in request context, and APP_URL otherwise.
 ///
 /// It needs the application's context, as `url::route` does, and panics outside one. In a Blade
 /// template the function is `{{ minify('css/app.css') }}`.
@@ -70,38 +71,16 @@ pub fn minify(file: &str) -> Result<String, MinifyError> {
         return Err(MinifyError::AssetsDisabled);
     }
 
-    // slashes and backslashes at the start don't count
-    let file = file.trim_start_matches(['/', '\\']);
-
     let base = config
         .get::<App>()
-        .map_or_else(PathBuf::new, |app| app.base_path.clone());
-    let storage = base.join(section.assets_storage.trim_start_matches(['/', '\\']));
+        .map_or(Path::new("."), |app| app.base_path.as_path());
+    let (path, _, _) =
+        crate::assets::resolve(base, &section.assets_storage, file).map_err(|_| MinifyError::NotAnAsset)?;
+    let file = path
+        .iter()
+        .map(|part| part.to_str().ok_or(MinifyError::NotAnAsset))
+        .collect::<Result<Vec<_>, _>>()?
+        .join("/");
 
-    if !serves(&storage, file) {
-        return Err(MinifyError::NotAnAsset);
-    }
-
-    laravel::url::route(assets, [("file", file)]).map_err(|_| MinifyError::NoRoute)
-}
-
-/// Whether the asset route would answer this file: a `.css` or `.js` file that resolves inside the
-/// storage directory.
-fn serves(storage: &Path, file: &str) -> bool {
-    let (Ok(directory), Ok(path)) = (
-        std::fs::canonicalize(storage),
-        std::fs::canonicalize(storage.join(file)),
-    ) else {
-        return false;
-    };
-
-    let asset = path
-        .file_name()
-        .and_then(|name| name.to_str())
-        .and_then(|name| name.rsplit_once('.'))
-        .is_some_and(|(_, extension)| {
-            extension.eq_ignore_ascii_case("css") || extension.eq_ignore_ascii_case("js")
-        });
-
-    path.starts_with(&directory) && asset && std::fs::metadata(&path).is_ok_and(|metadata| metadata.is_file())
+    laravel::url::route(assets, [("file", file.as_str())]).map_err(|_| MinifyError::NoRoute)
 }

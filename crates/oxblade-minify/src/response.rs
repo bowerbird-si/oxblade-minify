@@ -97,3 +97,84 @@ fn eq(left: &[u8], right: &[u8]) -> bool {
 fn contains(value: &[u8], part: &[u8]) -> bool {
     value.windows(part.len()).any(|window| eq(window, part))
 }
+
+/// Whether a path matches a `minify.ignore` pattern, as Laravel's `$request->is()` matches it: the
+/// path is percent-decoded once and trimmed of its slashes (`/` stands for the root), and a pattern
+/// matches it whole, with `*` as a wildcard. Matching is case-sensitive, and a path that isn't
+/// valid UTF-8 once decoded matches nothing.
+#[must_use]
+pub fn ignored(path: &str, patterns: &[String]) -> bool {
+    let Some(path) = decoded(path) else {
+        return false;
+    };
+
+    let path = path.trim_matches('/');
+    let path = if path.is_empty() { "/" } else { path };
+
+    patterns.iter().any(|pattern| matches(pattern, path))
+}
+
+/// The path with its `%XX` escapes decoded; `None` when the result isn't UTF-8.
+fn decoded(path: &str) -> Option<String> {
+    fn hex(byte: u8) -> Option<u8> {
+        match byte {
+            b'0'..=b'9' => Some(byte - b'0'),
+            b'a'..=b'f' => Some(byte - b'a' + 10),
+            b'A'..=b'F' => Some(byte - b'A' + 10),
+            _ => None,
+        }
+    }
+
+    let bytes = path.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut at = 0;
+
+    while at < bytes.len() {
+        if bytes[at] == b'%' {
+            let high = bytes.get(at + 1).and_then(|&byte| hex(byte));
+            let low = bytes.get(at + 2).and_then(|&byte| hex(byte));
+
+            if let (Some(high), Some(low)) = (high, low) {
+                out.push(high * 16 + low);
+                at += 3;
+                continue;
+            }
+        }
+
+        out.push(bytes[at]);
+        at += 1;
+    }
+
+    String::from_utf8(out).ok()
+}
+
+/// Whether a value matches a pattern the way Laravel's `Str::is` matches it.
+fn matches(pattern: &str, value: &str) -> bool {
+    if pattern == "*" || pattern == value {
+        return true;
+    }
+
+    let mut pieces = pattern.split('*');
+    let Some(mut rest) = value.strip_prefix(pieces.next().unwrap_or_default()) else {
+        return false;
+    };
+
+    let mut piece = pieces.next();
+
+    while let Some(current) = piece {
+        match pieces.next() {
+            // the last piece ends the value
+            None => return rest.ends_with(current),
+            Some(next) => match rest.split_once(current) {
+                Some((_, after)) => {
+                    rest = after;
+                    piece = Some(next);
+                }
+                None => return false,
+            },
+        }
+    }
+
+    // the pattern has no `*`: it has to be the whole value
+    rest.is_empty()
+}

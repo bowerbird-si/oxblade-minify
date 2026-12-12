@@ -40,8 +40,8 @@ fn matches_php() {
         let expected = expected(case);
 
         assert_eq!(
-            String::from_utf8_lossy(&html::replace(&input, &options(case))),
-            String::from_utf8_lossy(&expected),
+            html::replace(&input, &options(case)),
+            expected,
             "{}\ninput:    {:?}\nexpected: {:?}",
             case.label(),
             String::from_utf8_lossy(&input),
@@ -227,10 +227,8 @@ fn a_removed_comment_never_makes_text_into_markup() {
         (b"<p><<!-- c -->?x></p>", b"<p>&lt;?x></p>"),
         (b"<p>&<!-- c -->amp;x</p>", b"<p>&amp;amp;x</p>"),
         (b"<p>&<!-- c -->#65;x</p>", b"<p>&amp;#65;x</p>"),
-        // the text after it can't open a tag; an `&` before text is always written as an entity,
-        // since the text could have made one
+        // The text after it can't open a tag.
         (b"<p><<!-- c --><x</p>", b"<p><<x</p>"),
-        (b"<p>&<!-- c -->x</p>", b"<p>&amp;x</p>"),
         // a name the text after it would complete into a reference is an entity too
         (b"<p>&am<!-- c -->p;x</p>", b"<p>&amp;amp;x</p>"),
         // one a browser reads without `;` shows the same as it is, and an empty comment keeps the
@@ -475,4 +473,34 @@ fn the_page_keeps_its_boundaries_next_door() {
             String::from_utf8_lossy(page)
         );
     }
+}
+
+/// Named references are recognized across a removed comment only when they can form.
+#[test]
+fn comment_boundaries_protect_only_possible_references() {
+    for (input, expected) in [
+        ("&<!-- c -->x", "&x"),
+        ("&x<!-- c -->ylophone", "&xylophone"),
+        ("&am<!-- c -->p;", "&amp;amp;"),
+        ("&copy<!-- c -->cat", "&copy<!---->cat"),
+    ] {
+        assert_eq!(
+            html::replace(input.as_bytes(), &Options::default()),
+            expected.as_bytes()
+        );
+    }
+}
+
+#[test]
+fn deep_pre_content_stays_intact() {
+    let source = format!(
+        "{} a   b {}<p> c   d </p>",
+        "<pre>".repeat(90),
+        "</pre>".repeat(90)
+    );
+    let expected = format!("{} a   b {}<p>c d</p>", "<pre>".repeat(90), "</pre>".repeat(90));
+    assert_eq!(
+        html::replace(source.as_bytes(), &Options::default()),
+        expected.as_bytes()
+    );
 }

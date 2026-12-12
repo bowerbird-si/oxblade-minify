@@ -900,6 +900,21 @@
             "ability": "middleware.html",
             "html": "<li>\n<!x>\nEnd  ",
             "remove_comments": true
+        },
+        {
+            "id": "random-html-audit-000",
+            "ability": "middleware.html",
+            "html": "<p a=>x</p>"
+        },
+        {
+            "id": "random-html-audit-001",
+            "ability": "middleware.html",
+            "html": "<!-- a --!> kept <!-- b -->"
+        },
+        {
+            "id": "random-html-audit-002",
+            "ability": "middleware.html",
+            "html": "<!-->a<!----->b"
         }
     ]
 }

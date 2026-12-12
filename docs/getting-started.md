@@ -11,7 +11,7 @@ Add the crate to `Cargo.toml`:
 oxblade-minify = "0.2"
 ```
 
-The `laravel` feature is on by default. It brings the middleware, the service provider, the asset route and the `minify()` helper, and needs Laravel for Rust 0.3. Without it the crate is the three minifiers, with no dependencies: [Minify without a request](responses.md#minify-without-a-request).
+The `laravel` feature is on by default. It brings the middleware, the service provider, the asset route and the `minify()` helper, and needs Laravel for Rust 0.3. Without it the crate is the three standalone minifiers: [Minify without a request](responses.md#minify-without-a-request).
 
 ## Register the middleware
 

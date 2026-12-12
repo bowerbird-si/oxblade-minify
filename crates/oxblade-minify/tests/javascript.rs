@@ -60,7 +60,7 @@ fn assert_guards(cases: &[Case]) {
             expected,
             "{}\nexpected: {:?}",
             case.label(),
-            String::from_utf8_lossy(&expected),
+            expected,
         );
         assert_ne!(
             expected,

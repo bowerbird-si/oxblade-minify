@@ -12,8 +12,9 @@ the package itself doesn't build with sanitizers:
 | `document` | `document::minify`, with the stages and the settings its first byte picks | a panic, or an output past four times its input |
 | `middleware_frame` | `response::eligible` on a status and on headers | a bodyless or partial status, or a response with a validator, a digest, a range, a trailer, a transfer encoding or a download is minified, or an ordinary page isn't |
 | `asset_path` | `assets::serve` on a request path, over an application directory with a stylesheet outside the storage directory, symlinks that leave it, loop and dangle, a directory named like a stylesheet, and files of other kinds | something other than a `.css` or `.js` file inside the storage directory is served, or a script's content type doesn't follow the file |
+| `request_path` | `laravel::ignored` on percent-encoded paths and wildcard patterns | panic while decoding or matching |
 
-The first four targets read up to 64 KiB; `middleware_frame` and `asset_path` read any length.
+The first four targets read up to 64 KiB; `middleware_frame` and `asset_path` read any length. `request_path` reads up to 8 KiB.
 
 ## Seeds
 

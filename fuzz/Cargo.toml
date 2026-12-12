@@ -55,3 +55,10 @@ path = "fuzz_targets/asset_path.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "request_path"
+path = "fuzz_targets/request_path.rs"
+test = false
+doc = false
+bench = false

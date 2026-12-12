@@ -138,8 +138,7 @@ fn random_scripts_match_php() {
     check(CORPORA[1]);
 }
 
-/// The seeded markup under PHP's policy: PHP's bytes. The corpus has nothing the port protects, so
-/// nothing may be listed.
+/// The seeded markup and audit cases under PHP's policy: PHP's bytes or a listed guard.
 #[test]
 fn random_markup_matches_php() {
     check(CORPORA[2]);

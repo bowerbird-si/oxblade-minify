@@ -55,6 +55,10 @@ for ($index = 0; $index < 150; $index++) {
     $cases[] = html_case(sprintf('random-html-%03d', $index), $html, ['remove_comments' => !$keep]);
 }
 
+foreach (AUDITED_HTML as $index => $html) {
+    $cases[] = html_case(sprintf('random-html-audit-%03d', $index), $html);
+}
+
 return [
     'description' => 'A seeded corpus of markup without anything the port protects, for the differential test of the HTML stage under PHP\'s policy.',
     'cases' => $cases,

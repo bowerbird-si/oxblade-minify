@@ -1656,6 +1656,24 @@
     "input": "c\n`d`\nvar f = 1 .toString()\r\nb\n\"c\"\n",
     "php": "c;`d`;var f=1.toString();b;\"c\";",
     "rust": "c;`d`;var f=1 .toString();b;\"c\";"
+  },
+  {
+    "group": "random-html",
+    "id": "random-html-audit-001",
+    "guard": "D24",
+    "why": "The PHP expression crosses a browser comment boundary; the Rust PHP policy keeps that comment intact.",
+    "input": "<!-- a --!> kept <!-- b -->",
+    "php": "",
+    "rust": "<!-- a --!> kept <!-- b -->"
+  },
+  {
+    "group": "random-html",
+    "id": "random-html-audit-002",
+    "guard": "D24",
+    "why": "The PHP expression consumes the text after the abruptly closed empty comment.",
+    "input": "<!-->a<!----->b",
+    "php": "b",
+    "rust": "<!-->a<!----->b"
   }
 ]
 }

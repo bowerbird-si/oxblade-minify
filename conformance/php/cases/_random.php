@@ -42,4 +42,5 @@ final class RandomSequence
     }
 }
 
-return 1;
+// Fixed shapes from the release audit, alongside the seeded corpus.
+const AUDITED_HTML = ['<p a=>x</p>', '<!-- a --!> kept <!-- b -->', '<!-->a<!----->b'];

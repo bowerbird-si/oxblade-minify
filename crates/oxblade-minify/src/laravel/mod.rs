@@ -33,5 +33,7 @@ mod provider;
 pub use self::assets::assets;
 pub use self::config::MinifyConfig;
 pub use self::helper::{MinifyError, minify};
-pub use self::middleware::{MinifyCss, MinifyHtml, MinifyJavascript, SkipMinify, ignored};
+pub use self::middleware::{MinifyCss, MinifyHtml, MinifyJavascript, SkipMinify};
 pub use self::provider::MinifyServiceProvider;
+
+pub use crate::response::ignored;

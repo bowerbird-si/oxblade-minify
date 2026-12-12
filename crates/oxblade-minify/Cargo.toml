@@ -17,7 +17,7 @@ authors.workspace = true
 [features]
 default = ["laravel"]
 # the file logic of the asset route, without the framework
-assets = ["dep:cap-std"]
+assets = ["dep:cap-std", "dep:cap-fs-ext", "dep:libc"]
 
 # the middleware, the service provider, the asset route and the `minify()` helper, for Laravel for Rust
 laravel = [
@@ -32,14 +32,19 @@ laravel = [
 blade = ["laravel", "dep:oxblade", "dep:oxblade-laravel"]
 
 [dependencies]
+entities = "1"
 laravel-rust = { version = "0.3", default-features = false, optional = true }
 cap-std = { version = "4", optional = true }
+cap-fs-ext = { version = "4", optional = true }
 http-body = { version = "1", optional = true }
 http-body-util = { version = "0.1", optional = true }
 tokio = { version = "1", default-features = false, features = ["fs"], optional = true }
 tokio-util = { version = "0.7", default-features = false, features = ["io"], optional = true }
 oxblade = { version = "0.6", optional = true }
 oxblade-laravel = { version = "0.6", optional = true }
+
+[target.'cfg(unix)'.dependencies]
+libc = { version = "0.2", optional = true }
 
 [dev-dependencies]
 base64 = "0.22"

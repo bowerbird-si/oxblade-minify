@@ -9,6 +9,8 @@
                 "storage/assets/app.js": "var p = 1;\nvar q = 2;\n",
                 "resources/css/app.css": ".a {\n    color: #aabbcc;\n    margin: 0 0 0 0;\n}\n",
                 "resources/css/nested/theme.css": "@media (min-width: 600px) {\n    .b { color: red !important; }\n}\n",
+                "resources/css/a b.css": ".space { color: red }\n",
+                "resources/css/a%20b.css": ".percent { color: blue }\n",
                 "resources/css/target.css": ".t { color: teal }\n",
                 "resources/css/app.css.bak": ".bak {}\n",
                 "resources/css/empty.css": "",
@@ -243,6 +245,28 @@
             "tree": "default",
             "method": "GET",
             "uri": "/_minify/css/app.css?v=1",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "php"
+        },
+        {
+            "id": "css-decode-space",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/css/a%20b.css",
+            "config": {
+                "obfuscate": false
+            },
+            "assert": "php"
+        },
+        {
+            "id": "css-decode-literal-percent",
+            "ability": "route.assets",
+            "tree": "default",
+            "method": "GET",
+            "uri": "/_minify/css/a%2520b.css",
             "config": {
                 "obfuscate": false
             },

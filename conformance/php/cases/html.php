@@ -11,6 +11,16 @@ $keep = ['remove_comments' => false];
 return [
     'description' => 'MinifyHtml::replace on markup: whitespace between tags, around text and comments, the img and input dummy end tags, and the start-tag slash rule.',
     'cases' => [
+        html_case('guard-comment-bang-close', '<!-- a --!> kept <!-- b -->', guard('D24', 'kept', ['policy' => 'safe'])),
+        html_case('guard-abrupt-empty-comment', '<!-->a<!----->b', guard('D24', 'ab', ['policy' => 'safe'])),
+        html_case('guard-comment-markup-start', '<<!-- c -->b>x', guard('D3', '&lt;b>x')),
+        html_case('guard-comment-entity-start', '&<!-- c -->amp;x', guard('D3', '&amp;amp;x')),
+        html_case('guard-vertical-tab', "<p>  a\v  b</p>", guard('D17', "<p>  a\v  b</p>", ['policy' => 'safe'])),
+        html_case('guard-title-text', "<title>  a   b\n</title>", guard('D17', "<title>  a   b\n</title>", ['policy' => 'safe'])),
+        html_case('guard-iframe-text', "<iframe>  a   b\n</iframe>", guard('D17', "<iframe>  a   b\n</iframe>", ['policy' => 'safe'])),
+        html_case('guard-noembed-text', "<noembed>  a   b\n</noembed>", guard('D17', "<noembed>  a   b\n</noembed>", ['policy' => 'safe'])),
+        html_case('guard-noframes-text', "<noframes>  a   b\n</noframes>", guard('D17', "<noframes>  a   b\n</noframes>", ['policy' => 'safe'])),
+        html_case('guard-comment-before-newline-tag', "a<!-- c -->\n<b>x</b>", guard('D3', "a <b>x</b>", ['policy' => 'php'])),
         html_case('empty', ''),
         html_case('whitespace-only', "  \n\t\r\n"),
         html_case('plain-text', "Hello, world!\n"),

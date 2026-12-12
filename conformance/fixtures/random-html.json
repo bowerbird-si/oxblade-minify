@@ -1138,6 +1138,24 @@
             "html": "<li>\n<!x>\nEnd  ",
             "remove_comments": true,
             "php": "<li><!x>End"
+        },
+        {
+            "id": "random-html-audit-000",
+            "ability": "middleware.html",
+            "html": "<p a=>x</p>",
+            "php": "<p a=>x</p>"
+        },
+        {
+            "id": "random-html-audit-001",
+            "ability": "middleware.html",
+            "html": "<!-- a --!> kept <!-- b -->",
+            "php": ""
+        },
+        {
+            "id": "random-html-audit-002",
+            "ability": "middleware.html",
+            "html": "<!-->a<!----->b",
+            "php": "b"
         }
     ]
 }

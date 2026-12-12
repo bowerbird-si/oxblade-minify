@@ -6,6 +6,18 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-12
+
+### Fixed
+
+- Make `minify()` and the asset route agree on normalized paths and confined lookup. Validate storage and route configuration, and refuse FIFOs and symlink replacements during open.
+- Preserve `noscript` fallback bytes and keep preformatted HTML nesting in constant stack space.
+- Keep literal ampersands when removing a comment cannot form a character reference.
+
+### Added
+
+- Exercise request path decoding and directive replacement in fuzz targets, replay body frames in middleware tests, and compare PHP fixture outputs byte for byte.
+
 ## [0.2.0] - 2026-12-11
 
 Requires `laravel-rust` 0.3 (for the default `laravel` feature) and `oxblade` 0.6 / `oxblade-laravel` 0.6 (for the `blade` feature).

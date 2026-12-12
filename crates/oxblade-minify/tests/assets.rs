@@ -21,7 +21,7 @@ const DIVERGED: &[&str] = &["bare-prefix", "bare-prefix-slash"];
 async fn matches_php() {
     let trees = support::trees("assets");
     let cases = cases("assets");
-    assert_eq!(cases.len(), 68, "conformance/fixtures/assets.json");
+    assert_eq!(cases.len(), 70, "conformance/fixtures/assets.json");
 
     for case in &cases {
         answer(case, &trees).await;
@@ -128,5 +128,45 @@ async fn a_file_that_cannot_be_opened_is_not_found() {
     assert!(
         !String::from_utf8_lossy(&answer.body).contains("locked.css"),
         "the answer names no path"
+    );
+}
+
+/// The helper and route agree about symlinks, and special files are never served.
+#[cfg(unix)]
+#[tokio::test]
+async fn helper_and_route_refuse_absolute_links_and_fifos() {
+    use oxblade_minify::laravel::{MinifyError, minify};
+    use std::os::unix::fs::symlink;
+
+    let base = tempfile::tempdir().unwrap();
+    let resources = base.path().join("resources");
+    std::fs::create_dir(&resources).unwrap();
+    std::fs::write(resources.join("target.css"), b"a { color: red }").unwrap();
+    symlink(resources.join("target.css"), resources.join("absolute.css")).unwrap();
+    symlink("target.css", resources.join("relative.css")).unwrap();
+    assert!(
+        std::process::Command::new("mkfifo")
+            .arg(resources.join("pipe.css"))
+            .status()
+            .unwrap()
+            .success()
+    );
+    let app = support::builder(base.path(), oxblade_minify::laravel::MinifyConfig::default()).create();
+    for file in ["absolute.css", "pipe.css"] {
+        assert_eq!(
+            app.scope(|| async { minify(file) }).await,
+            Err(MinifyError::NotAnAsset)
+        );
+        assert_eq!(
+            support::call(&app, "GET", &format!("/_minify/{file}"))
+                .await
+                .status,
+            404
+        );
+    }
+    assert!(app.scope(|| async { minify("relative.css") }).await.is_ok());
+    assert_eq!(
+        support::call(&app, "GET", "/_minify/relative.css").await.status,
+        200
     );
 }

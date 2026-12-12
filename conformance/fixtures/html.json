@@ -90,6 +90,104 @@
     "description": "MinifyHtml::replace on markup: whitespace between tags, around text and comments, the img and input dummy end tags, and the start-tag slash rule.",
     "cases": [
         {
+            "id": "guard-comment-bang-close",
+            "ability": "middleware.html",
+            "html": "<!-- a --!> kept <!-- b -->",
+            "guard": "D24",
+            "assert": "rust",
+            "rust": "kept",
+            "policy": "safe",
+            "php": ""
+        },
+        {
+            "id": "guard-abrupt-empty-comment",
+            "ability": "middleware.html",
+            "html": "<!-->a<!----->b",
+            "guard": "D24",
+            "assert": "rust",
+            "rust": "ab",
+            "policy": "safe",
+            "php": "b"
+        },
+        {
+            "id": "guard-comment-markup-start",
+            "ability": "middleware.html",
+            "html": "<<!-- c -->b>x",
+            "guard": "D3",
+            "assert": "rust",
+            "rust": "&lt;b>x",
+            "php": "<b>x"
+        },
+        {
+            "id": "guard-comment-entity-start",
+            "ability": "middleware.html",
+            "html": "&<!-- c -->amp;x",
+            "guard": "D3",
+            "assert": "rust",
+            "rust": "&amp;amp;x",
+            "php": "&amp;x"
+        },
+        {
+            "id": "guard-vertical-tab",
+            "ability": "middleware.html",
+            "html": "<p>  a\u000b  b</p>",
+            "guard": "D17",
+            "assert": "rust",
+            "rust": "<p>  a\u000b  b</p>",
+            "policy": "safe",
+            "php": "<p>a b</p>"
+        },
+        {
+            "id": "guard-title-text",
+            "ability": "middleware.html",
+            "html": "<title>  a   b\n</title>",
+            "guard": "D17",
+            "assert": "rust",
+            "rust": "<title>  a   b\n</title>",
+            "policy": "safe",
+            "php": "<title>a b</title>"
+        },
+        {
+            "id": "guard-iframe-text",
+            "ability": "middleware.html",
+            "html": "<iframe>  a   b\n</iframe>",
+            "guard": "D17",
+            "assert": "rust",
+            "rust": "<iframe>  a   b\n</iframe>",
+            "policy": "safe",
+            "php": "<iframe>a b</iframe>"
+        },
+        {
+            "id": "guard-noembed-text",
+            "ability": "middleware.html",
+            "html": "<noembed>  a   b\n</noembed>",
+            "guard": "D17",
+            "assert": "rust",
+            "rust": "<noembed>  a   b\n</noembed>",
+            "policy": "safe",
+            "php": "<noembed>a b</noembed>"
+        },
+        {
+            "id": "guard-noframes-text",
+            "ability": "middleware.html",
+            "html": "<noframes>  a   b\n</noframes>",
+            "guard": "D17",
+            "assert": "rust",
+            "rust": "<noframes>  a   b\n</noframes>",
+            "policy": "safe",
+            "php": "<noframes>a b</noframes>"
+        },
+        {
+            "id": "guard-comment-before-newline-tag",
+            "ability": "middleware.html",
+            "html": "a<!-- c -->\n<b>x</b>",
+            "guard": "D3",
+            "assert": "rust",
+            "rust": "a <b>x</b>",
+            "policy": "php",
+            "php": "a<b>x</b>"
+        },
+        {
             "id": "empty",
             "ability": "middleware.html",
             "html": "",

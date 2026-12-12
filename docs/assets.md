@@ -25,7 +25,7 @@ The route serves a file when all of this holds:
 - it is a regular file, not a directory;
 - its name ends in `.css` or `.js`, in any letter case.
 
-Anything else answers `404`, and the answer names no path: a missing file, `..` in the path, a symlink to a file outside, a `.txt` or a `.blade.php` file, or the bare `/_minify`. The path is used as the router decoded it and isn't decoded again.
+Anything else answers `404`, and the answer names no path: a missing file, an escaping dot segment, a symlink to a file outside, a `.txt` or a `.blade.php` file, or the bare `/_minify`. The path is used as the router decoded it and isn't decoded again.
 
 A stylesheet comes back through `css::replace`, a script through `javascript::replace`, each with its `insert_semicolon` setting. A file larger than `minify.max_asset_bytes` (2 MiB) is streamed as it is, with its `Content-Length`.
 
@@ -35,7 +35,7 @@ A script is never obfuscated: with `minify.obfuscate` on, the application doesn'
 
 ## Change the prefix or the directory
 
-`minify.assets_route` sets the prefix and `minify.assets_storage` the directory. The directory is always joined under the application's base directory, so an absolute path can't replace the root:
+`minify.assets_route` sets the prefix and `minify.assets_storage` the directory. Storage is resolved from the application's base directory and cannot escape it. A literal `.` selects the base directory. Use literal URL segments for the prefix, such as `static/assets`:
 
 ```dotenv
 MINIFY_ASSETS_ROUTE=assets
@@ -65,7 +65,7 @@ async fn page() -> Html {
 <!DOCTYPE html><html lang="en"><head><link rel="stylesheet" href="http://localhost/_minify/css/app.css"></head><body></body></html>
 ```
 
-The URL starts with the application's `APP_URL`. `minify()` needs the application's context, as `url::route()` does: call it while a request is handled or inside `Application::scope`. Outside an application it panics.
+The URL starts with the request origin when called during a request. It uses `APP_URL` outside request context. `minify()` needs the application's context, as `url::route()` does: call it while a request is handled or inside `Application::scope`. Outside an application it panics.
 
 ### Errors
 
@@ -91,7 +91,7 @@ async fn page() -> laravel::Result<Html> {
 
 PHP builds a URL for a directory, a text file or a path that leaves the directory, and its route then answers `404`. `minify()` refuses those with `MinifyError::NotAnAsset` instead.
 
-The framework escapes URLs its own way: a dot segment in a path comes out as `%2E%2E`, and `/css/../css/app.css` gives `http://localhost/_minify/css/%2E%2E/css/app.css`, which the route answers with the same file.
+The helper and route normalize dot segments within storage. For example, `/css/../css/app.css` gives `http://localhost/_minify/css/app.css`. A dot segment that escapes storage is refused. Relative symlinks are supported when their targets remain inside storage.
 
 ## Cache headers
 

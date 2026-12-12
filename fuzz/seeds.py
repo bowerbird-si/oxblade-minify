@@ -132,6 +132,15 @@ def main() -> int:
     documents()
     frames()
     paths()
+    for name, data in {
+        "root": b"/\\0/",
+        "encoded-slash": b"/a%2Fb\\0a/b\\0a%2Fb",
+        "decoded-once": b"/a%252Fb\\0a%2Fb",
+        "invalid-utf8": b"/%ff\\0*",
+        "invalid-percent": b"/a%2%bb\\0a*",
+        "unicode": "/%C3%BC/x\\0ü/*".encode(),
+    }.items():
+        seed("request_path", name, data)
     counts = {directory.name: len(list(directory.iterdir())) for directory in sorted(CORPUS.iterdir())}
     print(", ".join(f"{name}: {count}" for name, count in counts.items()))
 

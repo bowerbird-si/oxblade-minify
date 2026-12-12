@@ -14,19 +14,19 @@ The package has two parts that take input from outside: the middleware, which re
 
 ## What the package enforces
 
-**The asset route can't leave its directory.** The storage directory is opened once and every path is resolved and opened relative to that handle, so the operating system keeps the open inside the directory whatever the path or a symlink says. `..`, an absolute path, a backslash, a percent-encoded variant, a NUL byte and a symlink to the outside all answer the same 404, whose body is the framework's and names no path. Only a regular file named `*.css` or `*.js` is served, with `X-Content-Type-Options: nosniff` and the exact content type. Validation, reading and streaming all use the one handle the confined open produced.
+**The asset route can't leave its directory.** The storage directory is opened once and every path is resolved and opened relative to that handle, so the operating system keeps the open inside the directory whatever the path or a symlink says. An escaping dot segment, an absolute symlink, a NUL byte or a symlink to the outside all answer the same 404, whose body is the framework's and names no path. Only a regular file named `*.css` or `*.js` is served, with `X-Content-Type-Options: nosniff` and the exact content type. The resolved name is reopened without following symlinks, and the same handle is checked, read and streamed. On Unix the open is nonblocking, so a FIFO cannot hold up an asset worker.
 
-**Minification doesn't generate code.** The package ships no packer and no `eval`. Its rewrites only remove whitespace and comments where that can't matter, and leave ambiguous syntax alone. Literal contents are never changed, entities are never decoded or encoded, and attribute values are never touched. A tokenizer rule follows the browser's for where a tag, a comment or a `script` ends; a construct it can't end is copied unchanged.
+**Minification doesn't generate code.** The package ships no packer and no `eval`. Its rewrites only remove whitespace and comments where that can't matter, and leave ambiguous syntax alone. Literal contents and attribute values stay intact. Removing a comment can escape a text character to keep it from forming markup. A tokenizer rule follows the browser's for where a tag, a comment or a `script` ends; a construct it can't end is copied unchanged.
 
-**Work is bounded.** A body is read only when its size is known exactly and is at most `minify.max_response_bytes`; a file is read to at most `minify.max_asset_bytes` and streamed above that. Every scanner makes one pass and no search scans a byte twice. There is no regular-expression engine in the package, so nothing can backtrack catastrophically: PHP's 1.2.5 is a ReDoS security release of the expressions this port replaces. Nesting has a depth cap, a stage that would grow its output past four times its input returns the input, and at most 64 elements marked `ignore--minify` are tracked at once.
+**Work is bounded.** A body is read only when its size is known exactly and is at most `minify.max_response_bytes`; a file is read to at most `minify.max_asset_bytes` and streamed above that. The scanners use working memory proportional to the input. On a 64-bit build, five JavaScript offset tables take about 40 bytes per byte of script. The HTML pass allocates several arrays per token. A debug run on a 1 MiB table page peaked at about 30 MiB RSS. There is no regular-expression engine in the package, so nothing can backtrack catastrophically: PHP's 1.2.5 is a ReDoS security release of the expressions this port replaces. JavaScript template nesting and tracked opt-out elements are capped at 64. Preformatted HTML nesting uses counters and constant stack space. A stage that would grow its output past four times its input returns the input.
 
 **Validators stay true.** A response with an `ETag`, a digest, a byte range, a trailer, a non-identity encoding, a `Content-Disposition`, or a `Content-Security-Policy` that hashes its scripts is sent as it is. Minified bytes would no longer match what the validator or the hash was computed over.
 
-**The configuration can't become a path.** `assets_storage` is always joined under the application's base directory, so an absolute value can't replace the root. `assets_route` becomes part of a route URI that the framework validates when the route is registered, and an empty one stops the application. `obfuscate = true` is refused at startup rather than ignored.
+**The asset configuration is checked.** `assets_storage` is resolved through a handle to the application's base directory. `assets_route` accepts literal URL segments and rejects router placeholders. The application rejects `obfuscate = true` at boot.
 
-**No unsafe code.** The crate is `#![forbid(unsafe_code)]`, and its minifiers have no dependencies.
+**No unsafe code.** The crate is `#![forbid(unsafe_code)]`, and the HTML minifier uses the HTML named-reference table to check comment boundaries.
 
-**It's fuzzed.** The minifiers, the pipeline, the skip rule and the asset route's file logic have fuzz targets under `fuzz/`, with seed inputs written from the conformance cases. They fail on a panic, on an output past the budget, and when the skip rule minifies a response it shouldn't or the asset route serves a file it shouldn't. [`fuzz/README.md`](https://github.com/bowerbird-si/oxblade-minify/blob/main/fuzz/README.md) says how to run them.
+**It's fuzzed.** The minifiers, the pipeline, the skip rule, request path parser and the asset route's file logic have fuzz targets under `fuzz/`, with seed inputs written from the conformance cases. They fail on a panic, on an output past the budget, and when the skip rule minifies a response it shouldn't or the asset route serves a file it shouldn't. [`fuzz/README.md`](https://github.com/bowerbird-si/oxblade-minify/blob/main/fuzz/README.md) says how to run them.
 
 ## What the application must still do
 
@@ -39,3 +39,7 @@ The package has two parts that take input from outside: the middleware, which re
 ## Reporting a vulnerability
 
 See the [security policy](../SECURITY.md).
+
+## HTML tokenizer limits
+
+`noscript` contents are copied as written, so scripts and styles in a fallback aren't minified. The tokenizer uses HTML raw-text rules for elements inside SVG and MathML. Use `ignore--minify` on a subtree that depends on foreign-content parsing or changes an element's display class. Both whitespace policies treat a form feed as whitespace, following PHP's PCRE rules. On malformed lists with unclosed formatting elements, whitespace removal can affect where browsers reconstruct those elements. Mark the list with `ignore--minify` if its styles depend on the reconstructed boxes.

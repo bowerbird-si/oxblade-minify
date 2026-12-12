@@ -87,8 +87,8 @@ fn matches_php() {
             case.label()
         );
         assert_eq!(
-            String::from_utf8_lossy(&minify(case, &input)),
-            String::from_utf8_lossy(expected),
+            minify(case, &input).as_slice(),
+            expected,
             "{}\ninput:    {:?}\nexpected: {:?}",
             case.label(),
             String::from_utf8_lossy(&input),

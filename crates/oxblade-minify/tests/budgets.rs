@@ -17,11 +17,11 @@ use oxblade_minify::document::{self, DirectiveReplacement, Options as DocumentOp
 use oxblade_minify::html::{self, Options as HtmlOptions, Policy};
 
 /// The size the smaller input starts at, and how many times larger the other one is.
-const SMALL: usize = 8 * 1024;
+const SMALL: usize = 4 * 1024;
 const GROWTH: usize = 8;
 
 /// A time too short to compare another one with. A scan that takes less is timed again on an input
-/// twice the size, until it takes longer or the input reaches `LARGEST`: a release build is checked
+/// four times the size, until it takes longer or the input reaches `LARGEST`: a release build is checked
 /// like a debug one.
 const MEASURABLE: Duration = Duration::from_micros(100);
 const LARGEST: usize = 256 * 1024;
@@ -128,7 +128,7 @@ fn filled(unit: &str, size: usize) -> Vec<u8> {
     let unit = unit.as_bytes();
     let mut input = unit.repeat(size.div_ceil(unit.len()).max(1));
 
-    input.shrink_to(size.max(unit.len()));
+    input.truncate(size.max(unit.len()));
 
     input
 }
@@ -222,11 +222,11 @@ fn every_scanner_stays_linear() {
 
                 loop {
                     let input = filled(text, small);
-                    let large = filled(text, small * GROWTH);
                     let (short, _) = fastest(&shaped(&input, in_page), scan);
-                    let (long, _) = fastest(&shaped(&large, in_page), scan);
 
                     if short >= MEASURABLE {
+                        let large = filled(text, small * GROWTH);
+                        let (long, _) = fastest(&shaped(&large, in_page), scan);
                         assert!(
                             long <= short * MARGIN,
                             "{scanner} on {unit}, {shape}: {} KiB took {long:?} where {} KiB took {short:?}: the work grows faster than the input",
@@ -239,7 +239,7 @@ fn every_scanner_stays_linear() {
                         break;
                     }
 
-                    small *= 2;
+                    small *= 4;
                 }
             }
         }

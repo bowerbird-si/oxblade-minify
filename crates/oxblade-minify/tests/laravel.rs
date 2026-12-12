@@ -273,7 +273,7 @@ async fn a_marked_response_is_left_alone_and_the_pipeline_stays_with_its_request
             routes.routes(|route| {
                 route.get("/first", script).middleware(ALL);
                 route.get("/marked", marked).middleware(ALL);
-                route.get("/again", script).middleware(ALL);
+                route.get("/again", script).middleware(MinifyJavascript);
             });
         })
         .create();
@@ -293,7 +293,7 @@ async fn a_marked_response_is_left_alone_and_the_pipeline_stays_with_its_request
     assert_eq!(
         again.text().as_bytes(),
         SCRIPT_MINIFIED,
-        "the next request minifies again"
+        "the JS-only response must not inherit the previous HTML stage and append a newline"
     );
 }
 
@@ -580,8 +580,7 @@ async fn an_asset_over_the_limit_is_sent_as_it_is() {
     );
 }
 
-/// The URL of a path with dot segments escapes them, as the framework escapes URLs, and serves the
-/// file (D21).
+/// The helper normalizes dot segments and both URL spellings serve the same file (D21).
 #[tokio::test]
 async fn a_dot_segment_url_still_serves_the_file() {
     let (base, builder) = application();
@@ -589,7 +588,7 @@ async fn a_dot_segment_url_still_serves_the_file() {
     let app = builder.create();
 
     let url = app.scope(async || minify("/css/../css/app.css")).await.unwrap();
-    assert_eq!(url, "http://localhost/_minify/css/%2E%2E/css/app.css");
+    assert_eq!(url, "http://localhost/_minify/css/app.css");
 
     let answer = support::call(&app, "GET", "/_minify/css/%2E%2E/css/app.css").await;
     assert_eq!(answer.status, 200);
@@ -704,4 +703,26 @@ async fn invalid_settings_stop_the_application() {
             .is_some_and(|error| error.contains("`MINIFY_ENABLED` is set to `maybe`")),
         "{flag:?}"
     );
+}
+
+/// The provider rejects router syntax and storage paths outside the application base.
+#[tokio::test]
+async fn invalid_asset_settings_stop_the_application() {
+    for (field, value) in [("route", "{section}"), ("storage", ".."), ("storage", "")] {
+        let (_, builder) = application();
+        let error = builder
+            .with_config(move |config, _| {
+                let config = config.section_mut::<MinifyConfig>();
+                match field {
+                    "route" => config.assets_route = value.to_owned(),
+                    _ => config.assets_storage = value.to_owned(),
+                }
+            })
+            .create()
+            .boot()
+            .await
+            .err()
+            .map(|error| error.to_string());
+        assert!(error.is_some_and(|error| error.contains(&format!("minify.assets_{field}"))));
+    }
 }

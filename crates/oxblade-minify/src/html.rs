@@ -136,11 +136,19 @@ pub(crate) fn splice<'a>(html: &[u8], edits: impl IntoIterator<Item = &'a Edit>)
 // ---------------------------------------------------------------------------------------------------------------
 // Elements
 
-const RAW_TEXT: [&[u8]; 6] = [b"script", b"style", b"xmp", b"iframe", b"noembed", b"noframes"];
+const RAW_TEXT: [&[u8]; 7] = [
+    b"script",
+    b"style",
+    b"xmp",
+    b"iframe",
+    b"noembed",
+    b"noframes",
+    b"noscript",
+];
 const RCDATA: [&[u8]; 2] = [b"title", b"textarea"];
 
 /// Elements whose content is character data that stays as it is, under both policies.
-const PRESERVED: [&[u8]; 3] = [b"textarea", b"xmp", b"plaintext"];
+const PRESERVED: [&[u8]; 4] = [b"textarea", b"xmp", b"plaintext", b"noscript"];
 
 /// Elements whose markup content stays as it is.
 const PRE_FORMATTED: [&[u8]; 2] = [b"pre", b"listing"];
@@ -880,37 +888,50 @@ impl<'a> View<'a> {
         // the content of `pre` and `listing` elements, and of an element marked `ignore--minify`,
         // which stays as it is
         let mut preserved: Vec<Range<usize>> = Vec::new();
-        // the content start of each open `pre` and of each open `listing`: an end tag closes the
-        // innermost element of its own name, as in a browser, so `</listing>` leaves a `pre` open
-        let (mut pres, mut listings): (Vec<usize>, Vec<usize>) = (Vec::new(), Vec::new());
-
+        // A single range covers all nested elements of the same name. Counts match the closing
+        // tags without allocating a stack, even beyond the nesting limit in ADR 0006.
+        let mut preformatted = [(0usize, 0usize); PRE_FORMATTED.len()];
         for part in &tokens.parts {
-            let name = match &part.kind {
-                Kind::Start { name, .. } | Kind::End { name, .. } => Some(tokens.name(html, name)),
-                _ => None,
+            let (name, starts) = match &part.kind {
+                Kind::Start { name, .. } => (name, true),
+                Kind::End { name, .. } => (name, false),
+                _ => continue,
             };
-            let name = name.filter(|name| is_any(name, &PRE_FORMATTED));
-
-            match (&part.kind, name) {
-                (Kind::Start { .. }, Some(name)) if eq(name, b"pre") => pres.push(part.range.end),
-                (Kind::Start { .. }, Some(_)) => listings.push(part.range.end),
-                (Kind::End { .. }, Some(name)) if eq(name, b"pre") => {
-                    if let Some(start) = pres.pop() {
-                        preserved.push(start..part.range.start);
-                    }
+            let name = tokens.name(html, name);
+            let Some(index) = PRE_FORMATTED.iter().position(|candidate| eq(name, candidate)) else {
+                continue;
+            };
+            let (depth, start) = &mut preformatted[index];
+            if starts {
+                if *depth == 0 {
+                    *start = part.range.end;
                 }
-                (Kind::End { .. }, Some(_)) => {
-                    if let Some(start) = listings.pop() {
-                        preserved.push(start..part.range.start);
-                    }
+                *depth += 1;
+            } else if *depth > 0 {
+                *depth -= 1;
+                if *depth == 0 {
+                    preserved.push(*start..part.range.start);
                 }
-                _ => {}
             }
         }
         preserved.extend(ignored_subtrees(html, tokens));
-        preserved.extend(pres.into_iter().chain(listings).map(|start| start..html.len()));
+        preserved.extend(
+            preformatted
+                .into_iter()
+                .filter_map(|(depth, start)| (depth > 0).then_some(start..html.len())),
+        );
         preserved.retain(|range: &Range<usize>| !range.is_empty());
         preserved.sort_by_key(|range| range.start);
+        let preserved = preserved
+            .into_iter()
+            .fold(Vec::<Range<usize>>::new(), |mut ranges, range| {
+                if let Some(last) = ranges.last_mut().filter(|last| range.start < last.end) {
+                    last.end = last.end.max(range.end);
+                } else {
+                    ranges.push(range);
+                }
+                ranges
+            });
 
         let mut next_preserved = 0usize;
         let mut covered_until = 0usize;
@@ -1179,6 +1200,58 @@ fn markup_start(text: &[u8], next: u8) -> Option<(usize, bool)> {
     (next.is_ascii_alphanumeric() || next == b';').then_some((amp, is_any(&text[amp + 1..], &LEGACY)))
 }
 
+/// Check the actual reference across a text boundary under the safe policy. A name can be at
+/// most 32 bytes including its semicolon. Keep an ambiguous prefix apart if another removed
+/// comment could expose more name characters.
+fn safe_markup_start(text: &[u8], right: &[u8], may_continue: bool) -> Option<(usize, bool)> {
+    let (at, legacy) = markup_start(text, *right.first()?)?;
+    if text[at] != b'&' {
+        return Some((at, legacy));
+    }
+
+    let left = &text[at + 1..];
+    if left.starts_with(b"#") || (left.is_empty() && right.starts_with(b"#")) {
+        // Numeric references have no length bound. A reference already containing digits must
+        // keep its delimiter if a removed comment would extend it.
+        let numeric = left.strip_prefix(b"#").unwrap_or_default();
+        let digit = if numeric.starts_with(b"x") || numeric.starts_with(b"X") {
+            numeric.get(1)
+        } else {
+            numeric.first()
+        };
+        return Some((at, digit.is_some()));
+    }
+
+    const MAX_NAME: usize = 32;
+    if left.len() >= MAX_NAME {
+        return None;
+    }
+    let size = right.len().min(MAX_NAME - left.len());
+    let mut name = [0; MAX_NAME];
+    name[..left.len()].copy_from_slice(left);
+    name[left.len()..left.len() + size].copy_from_slice(&right[..size]);
+    let joined = &name[..left.len() + size];
+
+    static NAMES: std::sync::LazyLock<Vec<&'static [u8]>> = std::sync::LazyLock::new(|| {
+        let mut names: Vec<_> = entities::ENTITIES
+            .iter()
+            .map(|entity| &entity.entity.as_bytes()[1..])
+            .collect();
+        names.sort_unstable();
+        names
+    });
+    let old_reference = (1..=left.len()).any(|end| NAMES.binary_search(&&left[..end]).is_ok());
+    let new_reference =
+        (left.len() + 1..=joined.len()).any(|end| NAMES.binary_search(&&joined[..end]).is_ok());
+    let possible_prefix = may_continue
+        && size == right.len()
+        && NAMES
+            .get(NAMES.partition_point(|name| *name < joined))
+            .is_some_and(|name| name.starts_with(joined));
+
+    (old_reference || new_reference || possible_prefix).then_some((at, old_reference))
+}
+
 /// The character references a browser reads in text without `;` after them. A text that ends
 /// with one of their names shows the same whether or not text follows it.
 const LEGACY: [&[u8]; 106] = [
@@ -1326,9 +1399,9 @@ fn safe(view: &View<'_>) -> Vec<u8> {
 
                     // a comment that went was all that separated the texts: the byte stays text
                     // and a browser shows the same
-                    if let Some(&next) = view.html.get(range.start + span.start)
-                        && let Some((at, legacy)) = markup_start(&out[tail.clone()], next)
-                    {
+                    let right = &view.html[range.start + span.start..range.start + span.end];
+                    let may_continue = view.roles.get(index + 1) == Some(&Role::Removed);
+                    if let Some((at, legacy)) = safe_markup_start(&out[tail.clone()], right, may_continue) {
                         if legacy {
                             // an empty comment keeps what follows from completing a longer reference
                             out.extend_from_slice(b"<!---->");

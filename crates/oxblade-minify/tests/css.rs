@@ -59,7 +59,7 @@ fn guards_keep_the_stylesheet_intact() {
             expected,
             "{}\nexpected: {:?}",
             case.label(),
-            String::from_utf8_lossy(&expected),
+            expected,
         );
         assert_ne!(
             expected,

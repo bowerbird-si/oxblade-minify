@@ -8,7 +8,12 @@
 //! the path.
 
 use std::io::{Read, Seek, SeekFrom};
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
+
+use cap_fs_ext::{DirExt, FollowSymlinks, OpenOptionsFollowExt};
+use cap_std::fs::OpenOptions;
+#[cfg(unix)]
+use cap_std::fs::OpenOptionsExt as _;
 
 use cap_std::{ambient_authority, fs::Dir};
 
@@ -77,13 +82,7 @@ pub struct AssetSettings<'a> {
 /// [`Refused::NotFound`] for anything the route doesn't serve, [`Refused::Obfuscation`] for a
 /// script with `obfuscate` on, and [`Refused::Unreadable`] for a file that fails while it's read.
 pub fn serve(base: &Path, file: &str, settings: &AssetSettings<'_>) -> Result<Served, Refused> {
-    // null bytes are never valid in a path
-    if file.contains('\0') {
-        return Err(Refused::NotFound);
-    }
-
-    let storage = base.join(settings.storage.trim_start_matches(['/', '\\']));
-    let (mut file, javascript) = open(&storage, file.trim_start_matches(['/', '\\']))?;
+    let (_, mut file, javascript) = resolve(base, settings.storage, file)?;
 
     // up to the limit, plus one byte to know that there is more
     let limit = settings.max_bytes;
@@ -127,28 +126,93 @@ pub fn serve(base: &Path, file: &str, settings: &AssetSettings<'_>) -> Result<Se
     }
 }
 
-/// Opens the file through a directory handle that keeps it inside `storage`: its extension and
-/// kind are checked on the resolved name, so a symlink can't disguise another file.
-fn open(storage: &Path, file: &str) -> Result<(cap_std::fs::File, bool), Refused> {
-    let dir = Dir::open_ambient_dir(storage, ambient_authority()).map_err(|_| Refused::NotFound)?;
-    let resolved: PathBuf = dir.canonicalize(file).map_err(|_| Refused::NotFound)?;
+/// A relative path with redundant separators and dot segments removed.
+fn normalized(path: &str) -> Option<PathBuf> {
+    let path = path.trim_start_matches(['/', '\\']);
+    if path.is_empty() || path.contains('\0') {
+        return None;
+    }
 
-    // the extension after the resolved name's last dot, lowercased: `.css` is `css`
-    let javascript = match resolved
-        .file_name()
-        .and_then(|name| name.to_str())
-        .and_then(|name| name.rsplit_once('.'))
-    {
+    let mut relative = PathBuf::new();
+    for component in Path::new(path).components() {
+        match component {
+            Component::Normal(segment) => relative.push(segment),
+            Component::CurDir => {}
+            Component::ParentDir if relative.pop() => {}
+            _ => return None,
+        }
+    }
+
+    Some(relative)
+}
+
+/// Resolve storage relative to the application, even when it contains symlinks.
+fn storage_dir(base: &Path, storage: &str) -> std::io::Result<Dir> {
+    let relative =
+        normalized(storage).ok_or_else(|| std::io::Error::from(std::io::ErrorKind::InvalidInput))?;
+    let dir = Dir::open_ambient_dir(base, ambient_authority())?;
+    if relative.as_os_str().is_empty() {
+        // A literal "." explicitly selects the base, as in PHP.
+        if storage.trim_matches(['/', '\\']) == "." {
+            return Ok(dir);
+        }
+        return Err(std::io::ErrorKind::InvalidInput.into());
+    }
+    dir.open_dir(relative)
+}
+
+#[cfg(feature = "laravel")]
+pub(crate) fn valid_storage(base: &Path, storage: &str) -> bool {
+    match storage_dir(base, storage) {
+        Ok(_) => true,
+        // The application can create the directory after boot.
+        Err(error) => error.kind() == std::io::ErrorKind::NotFound,
+    }
+}
+
+/// Open the asset and return the normalized route parameter for the helper.
+pub(crate) fn resolve(
+    base: &Path,
+    storage: &str,
+    file: &str,
+) -> Result<(PathBuf, cap_std::fs::File, bool), Refused> {
+    if file.ends_with('/') {
+        return Err(Refused::NotFound);
+    }
+    let relative = normalized(file).ok_or(Refused::NotFound)?;
+    let dir = storage_dir(base, storage).map_err(|_| Refused::NotFound)?;
+    let resolved = dir.canonicalize(&relative).map_err(|_| Refused::NotFound)?;
+    let name = resolved.file_name().ok_or(Refused::NotFound)?;
+
+    // The extension after the resolved name's last dot, lowercased: ".css" is "css".
+    let javascript = match name.to_str().and_then(|name| name.rsplit_once('.')) {
         Some((_, extension)) if extension.eq_ignore_ascii_case("css") => false,
         Some((_, extension)) if extension.eq_ignore_ascii_case("js") => true,
         _ => return Err(Refused::NotFound),
     };
 
-    let handle = dir.open(&resolved).map_err(|_| Refused::NotFound)?;
+    // Refuse a symlink introduced anywhere in the canonical path after resolution.
+    let mut parent = dir;
+    for segment in resolved.parent().into_iter().flat_map(Path::components) {
+        parent = parent
+            .open_dir_nofollow(segment.as_os_str())
+            .map_err(|_| Refused::NotFound)?;
+    }
+    let mut options = OpenOptions::new();
+    options.read(true).follow(FollowSymlinks::No);
+    #[cfg(unix)]
+    options.custom_flags(libc::O_NONBLOCK);
 
+    if !parent
+        .symlink_metadata(name)
+        .is_ok_and(|metadata| metadata.is_file())
+    {
+        return Err(Refused::NotFound);
+    }
+    let handle = parent.open_with(name, &options).map_err(|_| Refused::NotFound)?;
     if !handle.metadata().is_ok_and(|metadata| metadata.is_file()) {
         return Err(Refused::NotFound);
     }
 
-    Ok((handle, javascript))
+    Ok((relative, handle, javascript))
 }
