@@ -330,19 +330,24 @@ also answers `HEAD`). The bare prefix has no route and is a 404 (D21). `assets_r
 the route URI; `assets_storage` is joined under the application's base path after its leading
 slashes are trimmed, as `join_paths` does in PHP, so it can never name an absolute directory.
 
-`assets::serve` does open, validation and reading as one operation, confined to the storage
-directory; the handler only turns its answer into a response:
+`assets::resolve` is shared by the asset route (`assets::serve`) and the `minify()` helper so
+both perform confinement, symlink handling and file opening identically:
 
-1. A NUL byte in the parameter: 404. The parameter is used as the framework decoded it; it isn't
-   decoded again.
-2. `Dir::open_ambient_dir(base_path/assets_storage)`, then `dir.canonicalize(file)`: missing,
+1. A trailing `/` or `\`, empty path, or NUL byte in the parameter: 404. The parameter is used as
+   the framework decoded it; it isn't decoded again.
+2. `Dir::open_ambient_dir(base_path)`, then `canonicalize(assets_storage)` + `open_dir` under
+   `base_path` (preserving relative symlink traversal without pre-stripping dot segments while
+   confining storage inside the application base), then `dir.canonicalize(file)`: missing,
    escaping or not decodable: 404. The extension comes from the resolved name (after its last
    dot; `.css` is `css`), ASCII-lowercased; anything but `css` and `js`: 404.
-3. `dir.open(resolved)` and `metadata()` on the handle: not a regular file: 404.
-4. At most `max_asset_bytes + 1` bytes are read. Up to the limit the content is minified with
-   `css::replace` or `javascript::replace` and the configured `insert_semicolon`; above it, and
-   when the file grew meanwhile, the file is streamed from the same handle on a blocking thread,
-   with `Content-Length` from the handle's metadata.
+3. Walk each resolved parent segment with `open_dir_nofollow`, verify the final entry with
+   `symlink_metadata(name).is_file()`, open with `FollowSymlinks::No` (and `O_NONBLOCK` on Unix),
+   and re-check `handle.metadata().is_file()`: any symlink or non-regular file (such as a FIFO)
+   introduced before reopen: 404.
+4. In `assets::serve`, at most `max_asset_bytes + 1` bytes are read. Up to the limit the content
+   is minified with `css::replace` or `javascript::replace` and the configured `insert_semicolon`;
+   above it, and when the file grew meanwhile, the file is streamed from the same handle on a
+   blocking thread, with `Content-Length` from the handle's metadata.
 5. Both ways answer 200 with PHP's two headers. A file that can't be opened answers 404, like any
    other file the route won't serve; one that fails while it is read is the framework's error, a
    500. Neither names the path (D21).
@@ -352,11 +357,12 @@ later. `Refused::Unreadable` is the framework's error, and names no path either.
 
 ### 3.8 Helper
 
-`minify(file)` checks `assets_enabled`, trims leading slashes and backslashes, checks that the
-file resolves inside the storage directory and that the route would serve it (regular file,
-extension `css` or `js`); otherwise `Error::AssetsDisabled` or `Error::NotAnAsset`. It returns
-`laravel::url::route(assets, [("file", file)])`, so it needs an application context and panics
-outside one, as `url::route` does. PHP checks existence only (D21). Blade's `minify()` wraps it.
+`minify(file)` checks `assets_enabled`, resolves the file through the shared `assets::resolve`
+path (confined storage directory, no-follow reopen, regular file, extension `css` or `js`), and
+returns `Error::AssetsDisabled` or `Error::NotAnAsset` on refusal. It builds the URL with
+`laravel::url::route(assets, [("file", file.trim_start_matches(['/', '\\']))])`, so it needs an
+application context, panics outside one as `url::route` does, and keeps the framework's `%2E%2E`
+escaping for dot segments. PHP checks existence only (D21). Blade's `minify()` wraps it.
 
 ### 3.9 Configuration
 

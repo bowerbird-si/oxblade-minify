@@ -127,6 +127,7 @@ pub fn serve(base: &Path, file: &str, settings: &AssetSettings<'_>) -> Result<Se
 }
 
 /// A relative path with redundant separators and dot segments removed.
+#[cfg(feature = "laravel")]
 fn normalized(path: &str) -> Option<PathBuf> {
     let path = path.trim_start_matches(['/', '\\']);
     if path.is_empty() || path.contains('\0') {
@@ -146,27 +147,33 @@ fn normalized(path: &str) -> Option<PathBuf> {
     Some(relative)
 }
 
-/// Resolve storage relative to the application, even when it contains symlinks.
+/// Resolve storage relative to the application through the confined base handle, without
+/// pre-stripping dot segments so symlink traversal (for example `alias/../assets` where
+/// `alias -> nested/styles`) follows filesystem semantics while staying inside `base`.
 fn storage_dir(base: &Path, storage: &str) -> std::io::Result<Dir> {
-    let relative =
-        normalized(storage).ok_or_else(|| std::io::Error::from(std::io::ErrorKind::InvalidInput))?;
-    let dir = Dir::open_ambient_dir(base, ambient_authority())?;
-    if relative.as_os_str().is_empty() {
-        // A literal "." explicitly selects the base, as in PHP.
-        if storage.trim_matches(['/', '\\']) == "." {
-            return Ok(dir);
-        }
+    let raw = storage.trim_start_matches(['/', '\\']);
+    if raw.is_empty() || raw.contains('\0') {
         return Err(std::io::ErrorKind::InvalidInput.into());
     }
-    dir.open_dir(relative)
+    let dir = Dir::open_ambient_dir(base, ambient_authority())?;
+    if storage.trim_matches(['/', '\\']) == "." {
+        // A literal "." explicitly selects the base, as in PHP.
+        return Ok(dir);
+    }
+    let resolved = dir.canonicalize(raw)?;
+    if resolved.as_os_str().is_empty() || resolved == Path::new(".") {
+        return Ok(dir);
+    }
+    dir.open_dir(resolved)
 }
 
 #[cfg(feature = "laravel")]
 pub(crate) fn valid_storage(base: &Path, storage: &str) -> bool {
     match storage_dir(base, storage) {
         Ok(_) => true,
-        // The application can create the directory after boot.
-        Err(error) => error.kind() == std::io::ErrorKind::NotFound,
+        // The application can create the directory after boot, as long as the path does not
+        // lexically escape the application base.
+        Err(error) => error.kind() == std::io::ErrorKind::NotFound && normalized(storage).is_some(),
     }
 }
 

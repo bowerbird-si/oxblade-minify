@@ -181,4 +181,28 @@ async fn helper_and_route_refuse_absolute_links_and_fifos() {
     let answer = support::call(&app, "GET", "/_minify/alias/%2E%2E/app.css").await;
     assert_eq!(answer.status, 200);
     assert_eq!(answer.body, b".nested{color:blue}");
+
+    // Storage configuration also resolves dot segments after relative symlinks against the target.
+    std::fs::create_dir_all(base.path().join("assets")).unwrap();
+    std::fs::write(base.path().join("assets/app.css"), b".root { color: red }").unwrap();
+    std::fs::create_dir_all(base.path().join("nested/styles")).unwrap();
+    std::fs::create_dir_all(base.path().join("nested/assets")).unwrap();
+    std::fs::write(
+        base.path().join("nested/assets/app.css"),
+        b".nested { color: green }",
+    )
+    .unwrap();
+    symlink("nested/styles", base.path().join("storage_alias")).unwrap();
+
+    let storage_settings = oxblade_minify::laravel::MinifyConfig {
+        assets_storage: "storage_alias/../assets".to_owned(),
+        ..Default::default()
+    };
+    let storage_app = support::builder(base.path(), storage_settings).create();
+    storage_app.boot().await.unwrap();
+    let url = storage_app.scope(|| async { minify("app.css") }).await.unwrap();
+    assert_eq!(url, "http://localhost/_minify/app.css");
+    let answer = support::call(&storage_app, "GET", "/_minify/app.css").await;
+    assert_eq!(answer.status, 200);
+    assert_eq!(answer.body, b".nested{color:green}");
 }

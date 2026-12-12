@@ -26,8 +26,9 @@ const REFUSED: &[&str] = &[
     "outside-storage",
 ];
 
-/// The case whose URL differs by normalization of dot segments (D21).
-const NORMALIZED: &[&str] = &["dot-segments"];
+/// The case whose URL differs by the framework's escaping: a dot segment comes out as `%2E%2E`
+/// (D21). `a_dot_segment_url_still_serves` in `tests/laravel.rs` requests it.
+const ESCAPED: &[&str] = &["dot-segments"];
 
 #[tokio::test]
 async fn matches_php() {
@@ -49,10 +50,10 @@ async fn matches_php() {
         let php_error = case.text("error");
 
         match (result, php_url, php_error) {
-            (Ok(url), Some(php), None) if NORMALIZED.contains(&id) => {
+            (Ok(url), Some(php), None) if ESCAPED.contains(&id) => {
                 assert_eq!(
-                    url, "http://localhost/_minify/css/app.css",
-                    "{label}: the path still contains dot segments"
+                    url, "http://localhost/_minify/css/%2E%2E/css/app.css",
+                    "{label}: the escaping isn't the framework's"
                 );
                 assert_eq!(
                     php, "http://localhost/_minify/css/../css/app.css",
