@@ -16,7 +16,9 @@ still unbounded work, and obfuscation (now dropped) would have multiplied its in
 - An asset is minified only when its size is at most `max_asset_bytes` (default 2 MiB). A larger
   file is streamed unchanged from the handle that was validated.
 - A stage never grows its output past four times its input; past that it returns the input.
-- Nesting (template literals, `pre`) has a depth cap of 64.
+- Template-literal nesting has a depth cap of 64; preformatted HTML elements (`pre`, `listing`)
+  track nesting with fixed-size O(1) counters rather than a heap stack, keeping memory constant at
+  any depth.
 
 ## Consequences
 

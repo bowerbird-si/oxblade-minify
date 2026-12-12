@@ -13,13 +13,15 @@ fn assert_php_output(cases: &[Case], insert_semicolon: bool) {
     }) {
         let input = case.bytes("css");
         let expected = case.bytes("php");
+        let actual = css::replace(&input, insert_semicolon);
 
         assert_eq!(
-            String::from_utf8_lossy(&css::replace(&input, insert_semicolon)),
-            String::from_utf8_lossy(&expected),
-            "{}\ninput:    {:?}\nexpected: {:?}",
+            actual,
+            expected,
+            "{}\ninput:    {:?}\nactual:   {:?}\nexpected: {:?}",
             case.label(),
             String::from_utf8_lossy(&input),
+            String::from_utf8_lossy(&actual),
             String::from_utf8_lossy(&expected),
         );
         checked += 1;

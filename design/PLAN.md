@@ -2,7 +2,6 @@
 
 A Rust port of [`fahlisaputra/laravel-minify`](https://github.com/fahlisaputra/laravel-minify)
 v1.2.5 (commit `5b7e810a1f51334a4343404ee387608b719fdd7a`, MIT) for Laravel for Rust 0.2.
-Linear issue: GIN-4788.
 
 Revision 3, after the build: revision 2 followed the read-only review by Codex `gpt-6.2-sol`
 (xhigh), whose changes section 9 lists; what the build changed is at the end of section 9.

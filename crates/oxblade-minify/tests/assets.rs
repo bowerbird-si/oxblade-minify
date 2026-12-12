@@ -169,4 +169,16 @@ async fn helper_and_route_refuse_absolute_links_and_fifos() {
         support::call(&app, "GET", "/_minify/relative.css").await.status,
         200
     );
+
+    // Dot segments after a relative symlink resolve against the symlink target, not lexically.
+    std::fs::create_dir_all(resources.join("nested/styles")).unwrap();
+    std::fs::write(resources.join("app.css"), b".root { color: red }").unwrap();
+    std::fs::write(resources.join("nested/app.css"), b".nested { color: blue }").unwrap();
+    symlink("nested/styles", resources.join("alias")).unwrap();
+
+    let url = app.scope(|| async { minify("alias/../app.css") }).await.unwrap();
+    assert_eq!(url, "http://localhost/_minify/alias/%2E%2E/app.css");
+    let answer = support::call(&app, "GET", "/_minify/alias/%2E%2E/app.css").await;
+    assert_eq!(answer.status, 200);
+    assert_eq!(answer.body, b".nested{color:blue}");
 }

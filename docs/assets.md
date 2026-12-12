@@ -91,7 +91,7 @@ async fn page() -> laravel::Result<Html> {
 
 PHP builds a URL for a directory, a text file or a path that leaves the directory, and its route then answers `404`. `minify()` refuses those with `MinifyError::NotAnAsset` instead.
 
-The helper and route normalize dot segments within storage. For example, `/css/../css/app.css` gives `http://localhost/_minify/css/app.css`. A dot segment that escapes storage is refused. Relative symlinks are supported when their targets remain inside storage.
+The framework escapes URLs its own way: a dot segment in a path comes out as `%2E%2E`, and `/css/../css/app.css` gives `http://localhost/_minify/css/%2E%2E/css/app.css`, which the route answers with the same file. A dot segment that escapes storage is refused. Relative symlinks are resolved through storage when their targets remain inside storage.
 
 ## Cache headers
 

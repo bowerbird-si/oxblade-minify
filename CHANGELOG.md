@@ -10,7 +10,7 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ### Fixed
 
-- Make `minify()` and the asset route agree on normalized paths and confined lookup. Validate storage and route configuration, and refuse FIFOs and symlink replacements during open.
+- Make `minify()` and the asset route share one confined lookup while preserving existing URL spelling. Validate storage and route configuration, and refuse FIFOs and symlink replacements during open.
 - Preserve `noscript` fallback bytes and keep preformatted HTML nesting in constant stack space.
 - Keep literal ampersands when removing a comment cannot form a character reference.
 

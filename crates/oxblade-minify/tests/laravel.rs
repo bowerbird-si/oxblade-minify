@@ -580,7 +580,7 @@ async fn an_asset_over_the_limit_is_sent_as_it_is() {
     );
 }
 
-/// The helper normalizes dot segments and both URL spellings serve the same file (D21).
+/// Both the helper and the route keep `%2E%2E` URL spelling and serve the same file (D21).
 #[tokio::test]
 async fn a_dot_segment_url_still_serves_the_file() {
     let (base, builder) = application();
@@ -588,7 +588,7 @@ async fn a_dot_segment_url_still_serves_the_file() {
     let app = builder.create();
 
     let url = app.scope(async || minify("/css/../css/app.css")).await.unwrap();
-    assert_eq!(url, "http://localhost/_minify/css/app.css");
+    assert_eq!(url, "http://localhost/_minify/css/%2E%2E/css/app.css");
 
     let answer = support::call(&app, "GET", "/_minify/css/%2E%2E/css/app.css").await;
     assert_eq!(answer.status, 200);

@@ -170,18 +170,23 @@ pub(crate) fn valid_storage(base: &Path, storage: &str) -> bool {
     }
 }
 
-/// Open the asset and return the normalized route parameter for the helper.
+/// Open the asset through the confined storage directory handle without pre-stripping dot segments,
+/// so symlink traversal (for example `alias/../app.css` where `alias -> nested/styles`) follows
+/// filesystem semantics while staying inside storage.
 pub(crate) fn resolve(
     base: &Path,
     storage: &str,
     file: &str,
 ) -> Result<(PathBuf, cap_std::fs::File, bool), Refused> {
-    if file.ends_with('/') {
+    if file.ends_with('/') || file.ends_with('\\') {
         return Err(Refused::NotFound);
     }
-    let relative = normalized(file).ok_or(Refused::NotFound)?;
+    let raw = file.trim_start_matches(['/', '\\']);
+    if raw.is_empty() || raw.contains('\0') {
+        return Err(Refused::NotFound);
+    }
     let dir = storage_dir(base, storage).map_err(|_| Refused::NotFound)?;
-    let resolved = dir.canonicalize(&relative).map_err(|_| Refused::NotFound)?;
+    let resolved = dir.canonicalize(raw).map_err(|_| Refused::NotFound)?;
     let name = resolved.file_name().ok_or(Refused::NotFound)?;
 
     // The extension after the resolved name's last dot, lowercased: ".css" is "css".
@@ -214,5 +219,5 @@ pub(crate) fn resolve(
         return Err(Refused::NotFound);
     }
 
-    Ok((relative, handle, javascript))
+    Ok((resolved, handle, javascript))
 }

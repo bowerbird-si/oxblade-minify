@@ -74,13 +74,9 @@ pub fn minify(file: &str) -> Result<String, MinifyError> {
     let base = config
         .get::<App>()
         .map_or(Path::new("."), |app| app.base_path.as_path());
-    let (path, _, _) =
+    let _ =
         crate::assets::resolve(base, &section.assets_storage, file).map_err(|_| MinifyError::NotAnAsset)?;
-    let file = path
-        .iter()
-        .map(|part| part.to_str().ok_or(MinifyError::NotAnAsset))
-        .collect::<Result<Vec<_>, _>>()?
-        .join("/");
+    let file = file.trim_start_matches(['/', '\\']);
 
-    laravel::url::route(assets, [("file", file.as_str())]).map_err(|_| MinifyError::NoRoute)
+    laravel::url::route(assets, [("file", file)]).map_err(|_| MinifyError::NoRoute)
 }
