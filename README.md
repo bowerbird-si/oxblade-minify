@@ -1,7 +1,7 @@
 # oxblade-minify
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/oxblade-minify/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/oxblade-minify/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/oxblade-minify?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/oxblade-minify) [![docs.rs](https://img.shields.io/docsrs/oxblade-minify?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/oxblade-minify) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%201%2C023%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/oxblade-minify/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/oxblade-minify/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/oxblade-minify?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/oxblade-minify) [![docs.rs](https://img.shields.io/docsrs/oxblade-minify?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/oxblade-minify) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%201%2C023%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE) [![Discord](https://img.shields.io/badge/community-Discord-5865F2?style=flat&logo=discord)](https://bowerbird.si/community)
 <!-- /kit:badges -->
 
 Rust port of [`fahlisaputra/laravel-minify`](https://github.com/fahlisaputra/laravel-minify): minify HTML responses, inline CSS and inline JS, and serve minified CSS and JS assets. Community package, not affiliated with Laravel.
@@ -13,7 +13,7 @@ that PHP itself generates.
 
 ```toml
 [dependencies]
-oxblade-minify = "0.3"
+oxblade-minify = "0.4"
 ```
 
 ```rust
@@ -165,7 +165,7 @@ For oxblade templates, the `blade` feature adds `minify()` as a function of the 
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `oxblade-minify` | `laravel-rust` 0.4 | 0.4.0 | 0.4.0 | 1.99 |
+| `oxblade-minify` | `laravel-rust` 0.5 | 0.5.0 | 0.5.0 | 1.99 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
